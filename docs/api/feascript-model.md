@@ -69,7 +69,7 @@ supported by each model.
 The top-level `maxIterations` and `tolerance` apply to the Newton–Raphson method in nonlinear models, and to the
 Jacobi solvers when `solver` does not set them; see [Solvers](../fundamentals/solvers.mdx) for their defaults.
 
-The model names of FEAScript 0.3, with a `Script` suffix (e.g. `"heatConductionScript"`), still work, with a
+The model names of FEAScript 0.3, with a `Script` suffix (for example `"heatConductionScript"`), still work, with a
 warning; they will be removed in a future version, in 0.7.0 at the earliest.
 
 ```javascript
@@ -123,19 +123,19 @@ Adds a boundary condition, or replaces the condition of a boundary that already 
 
 | Parameter     | Type     | Description                                                                                                                                                                      |
 | ------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `boundaryKey` | `string` | The name of a boundary of the geometry or the mesh (e.g. `"top"`, see [Boundary names](../fundamentals/mesh.md#boundary-names)), or the node number for the Euler–Bernoulli beam |
-| `condition`   | `object` | The condition type and its named parameters, e.g. `{ type: "convection", h: 1, ambientTemperature: 20 }`; for the Euler–Bernoulli beam, one such object or a list of them        |
+| `boundaryKey` | `string` | The name of a boundary of the geometry or the mesh (for example `"top"`, see [Boundary names](../fundamentals/mesh.md#boundary-names)), or the node number for the Euler–Bernoulli beam |
+| `condition`   | `object` | The condition type and its named parameters, for example `{ type: "convection", h: 1, ambientTemperature: 20 }`; for the Euler–Bernoulli beam, one such object or a list of them        |
 
 See [Boundary conditions](../fundamentals/boundary-conditions.md) for the condition types of each model. A
 condition object with no or an unknown type, or with a missing or unknown parameter, throws a `FEAScriptError`
 with the code `INVALID_INPUT` when it is added; the other problems (a type that the selected model does not
 have, a value that is not a number, a boundary that is not in the mesh) are reported when `solve()` runs (see
-[Checks](../fundamentals/boundary-conditions.md#checks)). The array form of FEAScript 0.3, e.g.
+[Checks](../fundamentals/boundary-conditions.md#checks)). The array form of FEAScript 0.3, for example
 `["convection", 1, 20]`, still works, with a warning.
 
 ### `setSolverMethod(solverMethod)`
 
-Deprecated: use the `solver` option of `setModelConfig`, e.g.
+Deprecated: use the `solver` option of `setModelConfig`, for example
 `setModelConfig("heatConduction", { solver: { method: "jacobi" } })`. `setSolverMethod` still selects the
 linear system solver, with a warning, and will be removed in a future version.
 
@@ -168,7 +168,7 @@ node: `fields` holds each of them as a `Float64Array` with one value per node, r
 
 | Property     | Type             | Description                                                                                                                                                          |
 | ------------ | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `method`     | `string`         | The linear solver method used, e.g. `"lusolve"`                                                                                                                      |
+| `method`     | `string`         | The linear solver method used, for example `"lusolve"`                                                                                                                      |
 | `converged`  | `boolean`        | Always `true`: a solve that does not converge throws a `FEAScriptError` with the code `NOT_CONVERGED`                                                                |
 | `iterations` | `number \| null` | Iterations of the linear solver (`"jacobi"`, `"jacobi-gpu"`), summed over the Newton–Raphson iterations of a nonlinear model; `null` for `"lusolve"` and `"frontal"` |
 | `residual`   | `number \| null` | $\lVert R - \mathcal{J} u \rVert_2 / \lVert R \rVert_2$ of the linear system, in 64-bit floats for every method; `null` for `"frontal"` and for nonlinear models     |

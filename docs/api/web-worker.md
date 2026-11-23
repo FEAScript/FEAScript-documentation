@@ -94,7 +94,7 @@ D: (x, u) => Da * u ** 2,
 D: (x, u) => 0.5 * u ** 2,
 ```
 
-Use functions defined in your own code: built-in functions such as `Math.sin` must be wrapped, e.g.
+Use functions defined in your own code: built-in functions such as `Math.sin` must be wrapped, for example
 `(x) => Math.sin(x)`. Rebuilding the functions requires `eval`, so a page with a
 [Content Security Policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP) must allow `'unsafe-eval'`.
 

@@ -12,9 +12,11 @@ Boundary conditions are added with `model.addBoundaryCondition(boundaryKey, cond
 model.addBoundaryCondition("bottom", { type: "constantTemperature", temperature: 200 });
 ```
 
-- `boundaryKey` is the name of the boundary: `"left"` and `"right"` for a line, `"bottom"`, `"right"`, `"top"`
-  and `"left"` for a rectangle, the names given to the edges of a polygon, or the names of the physical groups
-  of a Gmsh mesh (see [Boundary names](./mesh.md#boundary-names)).
+- `boundaryKey` is the name of the boundary (see [Boundary names](./mesh.md#boundary-names)):
+  - a line: `"left"` and `"right"`;
+  - a rectangle: `"bottom"`, `"right"`, `"top"` and `"left"`;
+  - a polygon: the names given to its edges;
+  - a Gmsh mesh: the names of its physical groups.
 - `condition` is an object with the condition `type` and its parameters, named as in the table below.
 
 Each boundary holds one condition: calling `addBoundaryCondition` again with the same key replaces the previous

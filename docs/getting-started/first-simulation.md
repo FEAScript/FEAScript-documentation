@@ -6,8 +6,8 @@ sidebar_position: 2
 
 <img className="topic-logo" src="/assets/topics/first-simulation.svg" alt="" />
 
-This page walks through a complete simulation: steady-state heat conduction in a 2D fin, solved in the browser and
-plotted with Plotly. The same steps apply to every model.
+This page shows a complete simulation: steady-state heat conduction in a 2D fin. FEAScript solves it in the
+browser, and Plotly plots the result. The same steps apply to every model.
 
 ## The problem
 
@@ -24,8 +24,8 @@ source), with:
 
 ## The code
 
-Save the following as an `.html` file and open it through a local web server (for example
-`npx serve` in the same folder):
+Save the code below as an `.html` file. Open the file through a local web server, for example `npx serve` in
+the same folder:
 
 ```html
 <!DOCTYPE html>
@@ -67,17 +67,17 @@ Save the following as an `.html` file and open it through a local web server (fo
 ## Step by step
 
 1. **Create the model and select the physics.** [`FEAScriptModel`](../api/feascript-model.md) holds the whole
-   configuration of the simulation. `setModelConfig` takes the model name and, optionally, its coefficients. Here the
-   defaults of the [heat conduction](../models/heat-conduction.md) model are used ($k = 1$, $Q = 0$).
-2. **Define the geometry and the mesh.** `setGeometry` describes the domain, here a rectangle, and
-   `setMeshConfig` how it is meshed: quadrilaterals or triangles, their order and their size or number (see
-   [Mesh](../fundamentals/mesh.md)). A mesh imported from Gmsh is given with `setMesh` instead.
-3. **Apply the boundary conditions.** The sides of a rectangle are named `"bottom"`, `"right"`, `"top"` and
-   `"left"`. Each condition is an object with its `type` and its named parameters, e.g.
-   `{ type: "convection", h: 1, ambientTemperature: 20 }`. See [Boundary conditions](../fundamentals/boundary-conditions.md) for the condition types of every
-   model.
-4. **Solve.** The `solver` option of `setModelConfig` is optional (the default method is `"lusolve"`). `solve()` returns the
-   `solutionVector` and the `nodesCoordinates` of the mesh (see [Solvers](../fundamentals/solvers.mdx)).
+   configuration of the simulation. `setModelConfig` takes the model name and, optionally, its coefficients. This
+   example uses the defaults of the [heat conduction](../models/heat-conduction.md) model ($k = 1$, $Q = 0$).
+2. **Define the geometry and the mesh.** `setGeometry` describes the domain, here a rectangle. `setMeshConfig`
+   sets how to mesh it: quadrilaterals or triangles, their order, and their size or number (see
+   [Mesh](../fundamentals/mesh.md)). To use a mesh from Gmsh, call `setMesh` instead.
+3. **Apply the boundary conditions.** The sides of a rectangle have the names `"bottom"`, `"right"`, `"top"` and
+   `"left"`. Each condition is an object with its `type` and its named parameters, for example
+   `{ type: "convection", h: 1, ambientTemperature: 20 }`. For the condition types of each model, see
+   [Boundary conditions](../fundamentals/boundary-conditions.md).
+4. **Solve.** `solve()` returns the `solutionVector` and the `nodesCoordinates` of the mesh. The `solver` option
+   of `setModelConfig` is optional; the default method is `"lusolve"` (see [Solvers](../fundamentals/solvers.mdx)).
 5. **Plot the results.** [`plotSolution`](../api/visualization.md) draws the result in the `resultsCanvas` element.
 
 ## The result

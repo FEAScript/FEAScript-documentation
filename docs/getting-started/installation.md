@@ -23,7 +23,9 @@ Import the ES module build from the jsDelivr CDN or from the hosted build:
 ```
 
 :::note
-Both URLs above always serve the latest FEAScript release, so your page updates automatically when a new version is published (new versions may include breaking changes). To freeze your page to a specific version, add a version tag to the jsDelivr URL:
+Both URLs above always serve the latest FEAScript release. Your page changes to each new version when it is
+published, and a new version can include breaking changes. To keep your page on one version, add a version tag
+to the jsDelivr URL:
 
 ```html
 <script type="module">
@@ -46,8 +48,8 @@ Pages that do not use ES modules can load the UMD build with a classic `<script>
 </script>
 ```
 
-`FEAScriptWorker` works with this build too: it loads `feascript-worker.esm.js` from the same folder as
-`feascript.umd.js`, so keep the files of `dist/` together when you host the library yourself.
+`FEAScriptWorker` also works with this build. It loads `feascript-worker.esm.js` from the same folder as
+`feascript.umd.js`. If you host the library yourself, keep all the files of `dist/` in one folder.
 
 ## With Node.js
 
@@ -63,9 +65,9 @@ FEAScript is built as an ES module. In a new project, set `"type": "module"` in 
 
 ### TypeScript and editors
 
-The npm package ships TypeScript declarations, so TypeScript projects are type-checked against the FEAScript API,
-and editors such as VS Code show the options of each method and complete them as you type, in JavaScript too.
-A misspelled model name, solver method or boundary condition parameter is marked before the code runs:
+The npm package includes TypeScript declarations. TypeScript projects are type-checked against the FEAScript
+API. Editors such as VS Code show the options of each method and complete them as you type, also in JavaScript.
+The editor marks a misspelled model name, solver method or boundary condition parameter before the code runs:
 
 ```typescript
 import { FEAScriptModel } from "feascript";

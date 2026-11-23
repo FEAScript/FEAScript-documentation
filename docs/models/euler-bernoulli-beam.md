@@ -107,7 +107,7 @@ placed at interior nodes as well as at the ends:
 
 - The key is the 1-based node number as a string. With $n_e$ = `divisions` elements on a line of length $L$,
   node $j$ is at $x = (j - 1) \cdot L / n_e$, from `"1"` at $x = 0$ to `"n_e + 1"` at $x = L$.
-- The condition is a condition object, e.g. `{ type: "fixed" }`, or a **list** of them, since a node can carry
+- The condition is a condition object, for example `{ type: "fixed" }`, or a **list** of them, since a node can carry
   more than one (for example a support and a load): `[{ type: "pinned" }, { type: "moment", moment: 1250 }]`.
 
 | Condition                                            | Kind      | Effect                                                                                                 |
@@ -125,7 +125,7 @@ A node without conditions is free (zero shear force and bending moment at the en
 both an essential condition and a load or spring on the same unknown, the essential condition takes precedence.
 An unknown condition type, or a missing or unknown parameter, throws a `FEAScriptError` with the code
 `INVALID_INPUT`. Set the model with `setModelConfig` before adding the conditions, so that a single condition
-object is read as the condition of a node. The array form of FEAScript 0.3, e.g. `[["fixed"]]` or
+object is read as the condition of a node. The array form of FEAScript 0.3, for example `[["fixed"]]` or
 `[["pinned"], ["moment", 1250]]`, still works, with a warning.
 
 ### Solvers
