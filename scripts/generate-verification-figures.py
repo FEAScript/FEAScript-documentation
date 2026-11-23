@@ -1,8 +1,8 @@
 """Generate the geometry and mesh figures of the verification pages.
 
-The figures follow the style of the other figures in static/assets: black line art on a transparent background
-(inverted in dark mode by src/css/custom.css), sans-serif 15 px labels, boundary keys in grey 12 px, dashed
-dimension lines with arrows, and thin grey mesh edges.
+The figures follow the style of the other figures in static/assets (see figure_style.py): boundaries colored by the
+type of their condition, boundary names in muted 12 px, dashed dimension lines with arrows, and thin mesh edges on
+the domain fill.
 
 Gmsh meshes are read from the tests of FEAScript-core, so the script expects both repositories side by side:
 
@@ -31,13 +31,13 @@ def nafems_t4():
     x1, y1 = frame(0.6, 1.0)
     xe, ye = frame(0.6, 0.2)
     xm = (x0 + x1) / 2
-    body = [rectangle(frame, 0.6, 1.0)]
-    body += label(xm, y0, f"{italic('T')} = 100 °C", 'boundary "0"', "bottom")
-    body += label(x0, (y0 + y1) / 2, "Insulated", 'boundary "1" (unspecified)', "left")
+    body = [rectangle(frame, 0.6, 1.0)] + rectangle_edges(frame, 0.6, 1.0, (VALUE, ZERO, ROBIN, ROBIN))
+    body += label(xm, y0, f"{italic('T')} = 100 °C", bname("bottom"), "bottom")
+    body += label(x0, (y0 + y1) / 2, "Insulated", '"left" (no condition)', "left")
     body += label(
-        xm, y1, f"Convection, {italic('h')} = 750 W/(m²·K), {italic('T')}{sub('∞')} = 0 °C", 'boundary "2"', "top"
+        xm, y1, f"Convection, {italic('h')} = 750 W/(m²·K), {italic('T')}{sub('∞')} = 0 °C", bname("top"), "top"
     )
-    body += label(x1, (y0 + y1) / 2, "Convection", 'boundary "3"', "right")
+    body += label(x1, (y0 + y1) / 2, "Convection", bname("right"), "right")
     body += [text(xm, (y0 + y1) / 2 + 5, f"{italic('k')} = 52 W/(m·K)")]
     body += [dot(xe, ye, 4), text(xe - 10, ye + 5, "E", anchor="end"), text(xe - 10, ye + 21, "(0.6, 0.2)", 12, "#666", "end")]
     body += origin(frame)
@@ -50,7 +50,7 @@ def nafems_t4_mesh():
     frame = Frame(240, 330, 260)
     x0, y0 = frame(0, 0)
     x1, _ = frame(0.6, 1.0)
-    body = structured_mesh(frame, 0.6, 1.0, 12, 20) + [rectangle(frame, 0.6, 1.0)]
+    body = structured_mesh(frame, 0.6, 1.0, 12, 20) + [rectangle(frame, 0.6, 1.0, filled=False)]
     xe, ye = frame(0.6, 0.2)
     body += [dot(xe, ye, 4), text(xe + 10, ye + 5, "E", anchor="start")]
     body += [text((x0 + x1) / 2, y0 + 26, "12 × 20 quadratic quadrilaterals (25 × 41 nodes)")]
@@ -83,8 +83,12 @@ def zigzag(x0, x1, y):
     return f'<polyline points="{points}" fill="none" stroke="#000" stroke-width="1"/>'
 
 
-def strip_outline(x0, y0, x1, y_cut, y_resume, y_top):
-    return [
+def strip_outline(x0, y0, x1, y_cut, y_resume, y_top, filled=True):
+    areas = [
+        f'<rect x="{fmt(x0)}" y="{fmt(y_cut)}" width="{fmt(x1 - x0)}" height="{fmt(y0 - y_cut)}" fill="{AREA}"/>',
+        f'<rect x="{fmt(x0)}" y="{fmt(y_top)}" width="{fmt(x1 - x0)}" height="{fmt(y_resume - y_top)}" fill="{AREA}"/>',
+    ] if filled else []
+    return areas + [
         f'<polyline points="{fmt(x0)},{fmt(y_cut)} {fmt(x0)},{fmt(y0)} {fmt(x1)},{fmt(y0)} {fmt(x1)},{fmt(y_cut)}" '
         'fill="none" stroke="#000" stroke-width="2" stroke-linejoin="round"/>',
         f'<polyline points="{fmt(x0)},{fmt(y_resume)} {fmt(x0)},{fmt(y_top)} {fmt(x1)},{fmt(y_top)} {fmt(x1)},{fmt(y_resume)}" '
@@ -98,10 +102,13 @@ def tplp302():
     frame, x0, y0, x1, y_cut, y_resume, y_top = strip_frame()
     xm = (x0 + x1) / 2
     body = strip_outline(x0, y0, x1, y_cut, y_resume, y_top)
-    body += label(xm, y0, f"{italic('T')} = 100 °C", 'boundary "0"', "bottom")
-    body += label(x0, (y0 + y_cut) / 2, f"{italic('T')} = 0 °C", 'boundary "1"', "left")
-    body += label(xm, y_top, "Insulated", 'boundary "2" (unspecified)', "top")
-    body += label(x1, (y0 + y_cut) / 2, f"{italic('T')} = 0 °C", 'boundary "3"', "right")
+    body += [edge([(x0, y_cut), (x0, y0), (x1, y0), (x1, y_cut)], VALUE)]
+    body += [edge([(x0, y_resume), (x0, y_top + 2)], VALUE), edge([(x1, y_resume), (x1, y_top + 2)], VALUE)]
+    body += [edge([(x0, y_top), (x1, y_top)], ZERO)]
+    body += label(xm, y0, f"{italic('T')} = 100 °C", bname("bottom"), "bottom")
+    body += label(x0, (y0 + y_cut) / 2, f"{italic('T')} = 0 °C", bname("left"), "left")
+    body += label(xm, y_top, "Insulated", '"top" (no condition)', "top")
+    body += label(x1, (y0 + y_cut) / 2, f"{italic('T')} = 0 °C", bname("right"), "right")
     for name, x, y in TPLP302_POINTS:
         px, py = frame(x, y)
         body += [dot(px, py), text(px + 7, py - 5, name, 13, anchor="start")]
@@ -123,8 +130,9 @@ def tplp302_mesh():
         _, y = frame(0, 0.025 * j)
         lines.append(f'<line x1="{fmt(x0)}" y1="{fmt(y)}" x2="{fmt(x1)}" y2="{fmt(y)}"/>')
     lines.append(f'<line x1="{fmt(x0)}" y1="{fmt(y_top + 25)}" x2="{fmt(x1)}" y2="{fmt(y_top + 25)}"/>')
-    body = [f"<g {MESH_STYLE}>"] + ["  " + line for line in lines] + ["</g>"]
-    body += strip_outline(x0, y0, x1, y_cut, y_resume, y_top)
+    body = strip_outline(x0, y0, x1, y_cut, y_resume, y_top)
+    body += [f"<g {MESH_STYLE}>"] + ["  " + line for line in lines] + ["</g>"]
+    body += strip_outline(x0, y0, x1, y_cut, y_resume, y_top, filled=False)
     for name, x, y in TPLP302_POINTS:
         px, py = frame(x, y)
         body += [dot(px, py)]
@@ -139,13 +147,15 @@ TPLP01_POINTS += [(0.6, y) for y in (0.4, 0.6, 0.8)]
 
 def tplp01():
     frame = Frame(170, 400, 400)
-    body = [outline([frame(x, y) for x, y in LSHAPE])]
-    body += label(*frame(0, 0.4), f"{italic('T')} = 10 °C", 'boundary "0"', "left")
-    body += label(*frame(0.8, 0.6), f"{italic('T')} = 0 °C", 'boundary "1"', "right")
-    body += label(*frame(0.4, 0.8), "Insulated", 'boundary "2"', "top")
-    body += label(*frame(0.2, 0), "Insulated", 'boundary "2"', "bottom")
+    body = [outline([frame(x, y) for x, y in LSHAPE], filled=True)]
+    body += [edge([frame(0, 0), frame(0.4, 0), frame(0.4, 0.4), frame(0.8, 0.4)], ZERO), edge([frame(0.8, 0.8), frame(0, 0.8)], ZERO)]
+    body += [edge([frame(0, 0.8), frame(0, 0)], VALUE), edge([frame(0.8, 0.4), frame(0.8, 0.8)], VALUE)]
+    body += label(*frame(0, 0.4), f"{italic('T')} = 10 °C", bname("left"), "left")
+    body += label(*frame(0.8, 0.6), f"{italic('T')} = 0 °C", bname("right"), "right")
+    body += label(*frame(0.4, 0.8), "Insulated", bname("insulated"), "top")
+    body += label(*frame(0.2, 0), "Insulated", bname("insulated"), "bottom")
     bx, by = frame(0.4, 0.2)
-    body += [text(bx + 14, by + 5, "Insulated", anchor="start"), text(bx + 14, by + 21, 'boundary "2"', 12, "#666", "start")]
+    body += [text(bx + 14, by + 5, "Insulated", anchor="start"), text(bx + 14, by + 21, bname("insulated"), 12, "#666", "start")]
     for x, y in TPLP01_POINTS:
         body += [dot(*frame(x, y))]
     for name, (x, y), (dx, dy) in [
@@ -184,20 +194,22 @@ def varying_coefficients():
     xb, _ = frame(1, 0)
     body += [f'<line x1="{fmt(xa)}" y1="{fmt(y)}" x2="{fmt(xb)}" y2="{fmt(y)}" stroke="#000" stroke-width="2"/>']
     body += [dot(frame(i / 8, 0)[0], y, 4, filled=False) for i in range(9)]
-    body += [text(xa, y - 25, f"{italic('T')}(0)"), text(xa, y - 43, 'boundary "0"', 12, "#666")]
-    body += [text(xb, y - 25, f"{italic('T')}(1)"), text(xb, y - 43, 'boundary "1"', 12, "#666")]
+    body += [dot(xa, y, 5, color=VALUE), dot(xb, y, 5, color=VALUE)]
+    body += [text(xa, y - 25, f"{italic('T')}(0)"), text(xa, y - 43, bname("left"), 12, "#666")]
+    body += [text(xb, y - 25, f"{italic('T')}(1)"), text(xb, y - 43, bname("right"), 12, "#666")]
     body += dimension(xa, y + 35, xb, y + 35, "1", offset_y=20)
     body += [text((xa + xb) / 2, y + 85, "8 elements", 13, "#666")]
 
     body += [text(400, 40, "2D", 16, anchor="start", weight="bold")]
     frame = Frame(450, 230, 160)
-    body += structured_mesh(frame, 1, 1, 4, 3) + [rectangle(frame, 1, 1)]
+    body += structured_mesh(frame, 1, 1, 4, 3) + [rectangle(frame, 1, 1, filled=False)]
+    body += rectangle_edges(frame, 1, 1, (ZERO, VALUE, ZERO, VALUE))
     x0, y0 = frame(0, 0)
     x1, y1 = frame(1, 1)
-    body += label(x0, (y0 + y1) / 2, f"{italic('T')} = 0", 'boundary "1"', "left")
-    body += label(x1, (y0 + y1) / 2, f"{italic('T')} = 1", 'boundary "3"', "right")
-    body += label((x0 + x1) / 2, y0, "Insulated", 'boundary "0"', "bottom")
-    body += label((x0 + x1) / 2, y1, "Insulated", 'boundary "2"', "top")
+    body += label(x0, (y0 + y1) / 2, f"{italic('T')} = 0", bname("left"), "left")
+    body += label(x1, (y0 + y1) / 2, f"{italic('T')} = 1", bname("right"), "right")
+    body += label((x0 + x1) / 2, y0, "Insulated", bname("bottom"), "bottom")
+    body += label((x0 + x1) / 2, y1, "Insulated", bname("top"), "top")
     body += [text((x0 + x1) / 2, y0 + 70, "4 × 3 quadratic quadrilaterals, case 1", 13, "#666")]
     return svg(720, 320, body, "Spatially varying coefficients: 1D domain [0, 1] and 2D unit square, case 1")
 
@@ -209,16 +221,15 @@ def couette():
     frame = Frame(150, 290, 100)
     x0, y0 = frame(0, 0)
     x1, y1 = frame(4, 2)
-    body = [rectangle(frame, 4, 2)]
-    body += [f'<line x1="{fmt(x0)}" y1="{fmt(y1)}" x2="{fmt(x1)}" y2="{fmt(y1)}" stroke="#000" stroke-width="4"/>']
+    body = [rectangle(frame, 4, 2)] + rectangle_edges(frame, 4, 2, (VALUE, ZERO, VALUE, ZERO))
     body += ['<g stroke="#000" stroke-width="1">']
     body += [f'  <line x1="{fmt(x)}" y1="{fmt(y0)}" x2="{fmt(x - 12)}" y2="{fmt(y0 + 12)}"/>' for x in range(int(x0) + 12, int(x1) + 1, 16)]
     body += ["</g>"]
     body += [f'<line x1="{fmt(x1 - 120)}" y1="{fmt(y1 - 34)}" x2="{fmt(x1 - 20)}" y2="{fmt(y1 - 34)}" stroke="#000" stroke-width="2" marker-end="url(#arrow)"/>']
-    body += label((x0 + x1) / 2, y1, f"Moving wall, {italic('u')} = 1, {italic('v')} = 0", 'boundary "2"', "top")
-    body += [text((x0 + x1) / 2, y0 + 30, f"Fixed wall, {italic('u')} = {italic('v')} = 0"), text((x0 + x1) / 2, y0 + 46, 'boundary "0"', 12, "#666")]
-    body += label(x0, (y0 + y1) / 2, "Stress-free", 'boundary "1"', "left")
-    body += label(x1, (y0 + y1) / 2, "Stress-free", 'boundary "3"', "right")
+    body += label((x0 + x1) / 2, y1, f"Moving wall, {italic('u')} = 1, {italic('v')} = 0", bname("top"), "top")
+    body += [text((x0 + x1) / 2, y0 + 30, f"Fixed wall, {italic('u')} = {italic('v')} = 0"), text((x0 + x1) / 2, y0 + 46, bname("bottom"), 12, "#666")]
+    body += label(x0, (y0 + y1) / 2, "Stress-free", bname("left"), "left")
+    body += label(x1, (y0 + y1) / 2, "Stress-free", bname("right"), "right")
     xp, _ = frame(1.2, 0)
     body += [f'<line x1="{fmt(xp)}" y1="{fmt(y0)}" x2="{fmt(xp)}" y2="{fmt(y1)}" stroke="#000" stroke-width="1"/>']
     body += [f'<line x1="{fmt(xp)}" y1="{fmt(y0)}" x2="{fmt(xp + 100)}" y2="{fmt(y1)}" stroke="#000" stroke-width="1" stroke-dasharray="4 3"/>']
@@ -227,7 +238,7 @@ def couette():
         _, py = frame(0, y_model)
         length = 100 * y_model / 2
         if length > 8:
-            body += [f'<line x1="{fmt(xp)}" y1="{fmt(py)}" x2="{fmt(xp + length)}" y2="{fmt(py)}" stroke="#000" stroke-width="1.5" marker-end="url(#arrow)"/>']
+            body += [f'<line x1="{fmt(xp)}" y1="{fmt(py)}" x2="{fmt(xp + length)}" y2="{fmt(py)}" stroke="{FLUX}" stroke-width="2" marker-end="url(#arrow-flux)"/>']
     body += [text(xp + 140, (y0 + y1) / 2 + 5, f"{italic('u')} = {italic('y')} / 2", anchor="start")]
     body += [text(xp + 140, (y0 + y1) / 2 + 25, f"{italic('μ')} = 1", anchor="start")]
     body += dimension(x0, y0 + 80, x1, y0 + 80, "4 m", offset_y=20)
@@ -250,7 +261,7 @@ def mesh_panels(panels, columns, comment, panel_width=190, scale=45):
             body += structured_mesh(frame, 4, 2, *mesh)
         else:
             body += gmsh_mesh(frame, read_gmsh(os.path.join(MESHES, mesh)))
-        body += [rectangle(frame, 4, 2)]
+        body += [rectangle(frame, 4, 2, filled=False)]
         body += [text(x0 + 2 * scale, y0 + 22, title, 13)]
         body += [text(x0 + 2 * scale, y0 + 38, subtitle, 12, "#666")]
     return svg(width, 30 + rows * panel_height, body, comment)
@@ -277,9 +288,9 @@ def planar_front():
     xa, y = frame(0, 0)
     xb, _ = frame(2, 0)
     body += [f'<line x1="{fmt(xa)}" y1="{fmt(y)}" x2="{fmt(xb)}" y2="{fmt(y)}" stroke="#000" stroke-width="2"/>']
-    body += [dot(xa, y, 4, filled=False), dot(xb, y, 4, filled=False)]
-    body += [text(xa, y - 25, f"{italic('u')} = 0"), text(xa, y - 43, 'boundary "0"', 12, "#666")]
-    body += [text(xb, y - 25, "Zero gradient"), text(xb, y - 43, 'boundary "1"', 12, "#666")]
+    body += [dot(xa, y, 5, color=VALUE), dot(xb, y, 5, color=ZERO)]
+    body += [text(xa, y - 25, f"{italic('u')} = 0"), text(xa, y - 43, bname("left"), 12, "#666")]
+    body += [text(xb, y - 25, "Zero gradient"), text(xb, y - 43, bname("right"), 12, "#666")]
     body += [f'<line x1="{fmt(xa + 40)}" y1="{fmt(y + 25)}" x2="{fmt(xa + 120)}" y2="{fmt(y + 25)}" stroke="#000" stroke-width="1.5" marker-end="url(#arrow)"/>']
     body += [text(xa + 80, y + 45, "front", 13, "#666")]
     body += dimension(xa, y + 75, xb, y + 75, "2", offset_y=20)
@@ -289,12 +300,13 @@ def planar_front():
     x0, y0 = frame(0, 0)
     x1, y1 = frame(4, 2)
     body += [rectangle(frame, 4, 2)]
-    body += [f'<rect x="{fmt(x0)}" y="{fmt(y1)}" width="{fmt(x1 - x0)}" height="12" fill="#000" fill-opacity="0.12"/>']
+    body += [f'<rect x="{fmt(x0)}" y="{fmt(y1)}" width="{fmt(x1 - x0)}" height="12" fill="{ROBIN}" fill-opacity="0.35"/>']
+    body += rectangle_edges(frame, 4, 2, (VALUE, ZERO, ZERO, ZERO))
     body += [text(x1 - 6, y1 + 26, "boundary layer", 12, "#666", "end")]
-    body += label((x0 + x1) / 2, y0, f"{italic('u')} = 0", 'boundary "0"', "bottom")
-    body += label(x0, (y0 + y1) / 2, "Zero gradient", 'boundary "1"', "left")
-    body += label((x0 + x1) / 2, y1, "Zero gradient", 'boundary "2"', "top")
-    body += label(x1, (y0 + y1) / 2, "Zero gradient", 'boundary "3"', "right")
+    body += label((x0 + x1) / 2, y0, f"{italic('u')} = 0", bname("bottom"), "bottom")
+    body += label(x0, (y0 + y1) / 2, "Zero gradient", bname("left"), "left")
+    body += label((x0 + x1) / 2, y1, "Zero gradient", bname("top"), "top")
+    body += label(x1, (y0 + y1) / 2, "Zero gradient", bname("right"), "right")
     for x in (1, 2, 3):
         px, _ = frame(x, 0)
         body += [f'<line x1="{fmt(px)}" y1="{fmt(y0 - 15)}" x2="{fmt(px)}" y2="{fmt(y0 - 60)}" stroke="#000" stroke-width="1.5" marker-end="url(#arrow)"/>']
@@ -322,11 +334,11 @@ def planar_front_meshes():
 
 
 def cantilever():
-    body = ['<rect x="100" y="115" width="400" height="10" fill="#fff" stroke="#000" stroke-width="2"/>']
-    body += ['<line x1="100" y1="65" x2="100" y2="175" stroke="#000" stroke-width="2"/>', '<g stroke="#000" stroke-width="1">']
+    body = [f'<rect x="100" y="115" width="400" height="10" fill="{AREA}" stroke="#000" stroke-width="2"/>']
+    body += [f'<line x1="100" y1="65" x2="100" y2="175" stroke="{VALUE}" stroke-width="4"/>', '<g stroke="#000" stroke-width="1">']
     body += [f'  <line x1="100" y1="{71 + 14 * k}" x2="88" y2="{83 + 14 * k}"/>' for k in range(8)]
     body += ["</g>", dot(100, 120), dot(500, 120)]
-    body += ['<line x1="500" y1="40" x2="500" y2="110" stroke="#000" stroke-width="2" marker-end="url(#arrow)"/>']
+    body += [f'<line x1="500" y1="40" x2="500" y2="110" stroke="{FLUX}" stroke-width="2.5" marker-end="url(#arrow-flux)"/>']
     body += [text(512, 58, f"{italic('P')} = −1000", anchor="start"), text(512, 76, 'node "2"', 12, "#666", "start")]
     body += [text(100, 196, "Clamped"), text(100, 212, 'node "1"', 12, "#666")]
     body += [text(300, 90, f"{italic('EI')} = 10<tspan dy=\"-6\" font-size=\"11\">5</tspan><tspan dy=\"6\">, one element</tspan>")]

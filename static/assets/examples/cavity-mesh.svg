@@ -1,11 +1,38 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740.0 420" width="740.0" height="420" font-family="sans-serif" font-size="15" fill="#000">
+<svg xmlns="http://www.w3.org/2000/svg" class="fig" viewBox="0 0 740.0 420" width="740.0" height="420" font-family="Roboto Mono, monospace" font-size="13" fill="#000">
   <!-- Lid-driven cavity: structured mesh -->
+  <style>
+    .fig { font-family: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .fig[fill="#000"], .fig [fill="#000"] { fill: var(--fig-ink, #333333); }
+    .fig [stroke="#000"] { stroke: var(--fig-ink, #333333); }
+    .fig [fill="#666"] { fill: var(--fig-muted, #6b6960); }
+    .fig [fill="#fff"] { fill: var(--fig-bg, #fdfaf2); }
+    .fig [stroke="#fff"] { stroke: var(--fig-bg, #fdfaf2); }
+    .fig [fill="#f6efd9"] { fill: var(--fig-area, #f6efd9); }
+    .fig [stroke="#f6efd9"] { stroke: var(--fig-area, #f6efd9); }
+    .fig [stroke="#c8003f"] { stroke: var(--fig-value, #c8003f); }
+    .fig [fill="#c8003f"] { fill: var(--fig-value, #c8003f); }
+    .fig [stroke="#d4aa00"] { stroke: var(--fig-robin, #d4aa00); }
+    .fig [fill="#d4aa00"] { fill: var(--fig-robin, #d4aa00); }
+    .fig [stroke="#0086d4"] { stroke: var(--fig-flux, #0086d4); }
+    .fig [fill="#0086d4"] { fill: var(--fig-flux, #0086d4); }
+    .fig [stroke="#00a86b"] { stroke: var(--fig-zero, #00a86b); }
+    .fig [fill="#00a86b"] { fill: var(--fig-zero, #00a86b); }
+    .fig [fill="#8f7200"] { fill: var(--fig-gold-ink, #8f7200); }
+    .fig [font-size="11"] { font-size: 10px; }
+    .fig [font-size="12"] { font-size: 11px; }
+    .fig [font-size="13"] { font-size: 12px; }
+    .fig [font-size="16"] { font-size: 14px; }
+    .fig [font-size="18"] { font-size: 15px; }
+  </style>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="#000"/>
     </marker>
+    <marker id="arrow-flux" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0086d4"/>
+    </marker>
   </defs>
-  <g fill="none" stroke="#000" stroke-width="0.6" stroke-opacity="0.45" stroke-linejoin="round">
+  <g fill="#f6efd9" stroke="#000" stroke-width="0.6" stroke-opacity="0.45" stroke-linejoin="round">
     <polygon points="110,330 131.67,330 153.33,330 153.33,308.33 153.33,286.67 131.67,286.67 110,286.67 110,308.33"/>
     <polygon points="110,286.67 131.67,286.67 153.33,286.67 153.33,265 153.33,243.33 131.67,243.33 110,243.33 110,265"/>
     <polygon points="110,243.33 131.67,243.33 153.33,243.33 153.33,221.67 153.33,200 131.67,200 110,200 110,221.67"/>
@@ -80,15 +107,15 @@
     <polygon points="586.67,113.33 608.33,113.33 630,113.33 630,91.67 630,70 608.33,70 586.67,70 586.67,91.67"/>
   </g>
   <path d="M110,330 L131.67,330 M131.67,330 L153.33,330 M110,308.33 L110,286.67 M110,330 L110,308.33 M110,265 L110,243.33 M110,286.67 L110,265 M110,221.67 L110,200 M110,243.33 L110,221.67 M110,178.33 L110,156.67 M110,200 L110,178.33 M110,135 L110,113.33 M110,156.67 L110,135 M131.67,70 L153.33,70 M110,70 L131.67,70 M110,91.67 L110,70 M110,113.33 L110,91.67 M153.33,330 L175,330 M175,330 L196.67,330 M175,70 L196.67,70 M153.33,70 L175,70 M196.67,330 L218.33,330 M218.33,330 L240,330 M218.33,70 L240,70 M196.67,70 L218.33,70 M240,330 L261.67,330 M261.67,330 L283.33,330 M261.67,70 L283.33,70 M240,70 L261.67,70 M283.33,330 L305,330 M305,330 L326.67,330 M305,70 L326.67,70 M283.33,70 L305,70 M326.67,330 L348.33,330 M348.33,330 L370,330 M348.33,70 L370,70 M326.67,70 L348.33,70 M370,330 L391.67,330 M391.67,330 L413.33,330 M391.67,70 L413.33,70 M370,70 L391.67,70 M413.33,330 L435,330 M435,330 L456.67,330 M435,70 L456.67,70 M413.33,70 L435,70 M456.67,330 L478.33,330 M478.33,330 L500,330 M478.33,70 L500,70 M456.67,70 L478.33,70 M500,330 L521.67,330 M521.67,330 L543.33,330 M521.67,70 L543.33,70 M500,70 L521.67,70 M543.33,330 L565,330 M565,330 L586.67,330 M565,70 L586.67,70 M543.33,70 L565,70 M586.67,330 L608.33,330 M608.33,330 L630,330 M630,330 L630,308.33 M630,308.33 L630,286.67 M630,286.67 L630,265 M630,265 L630,243.33 M630,243.33 L630,221.67 M630,221.67 L630,200 M630,200 L630,178.33 M630,178.33 L630,156.67 M630,156.67 L630,135 M630,135 L630,113.33 M630,113.33 L630,91.67 M630,91.67 L630,70 M608.33,70 L630,70 M586.67,70 L608.33,70" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round"/>
-  <text x="370" y="352" text-anchor="middle">bottom</text>
-  <text x="370" y="368" font-size="12" fill="#666" text-anchor="middle">boundary "0"</text>
-  <text x="96" y="200" text-anchor="middle" transform="rotate(-90 96 200)">left</text>
-  <text x="80" y="200" font-size="12" fill="#666" text-anchor="middle" transform="rotate(-90 80 200)">boundary "1"</text>
-  <text x="370" y="58" text-anchor="middle">top</text>
-  <text x="370" y="40" font-size="12" fill="#666" text-anchor="middle">boundary "2"</text>
-  <text x="650" y="200" text-anchor="middle" transform="rotate(90 650 200)">right</text>
-  <text x="666" y="200" font-size="12" fill="#666" text-anchor="middle" transform="rotate(90 666 200)">boundary "3"</text>
-  <circle cx="110" cy="330" r="3" fill="#000" stroke="#000" stroke-width="1"/>
+  <text x="370" y="352" text-anchor="middle">"bottom"</text>
+  <text x="370" y="368" font-size="12" fill="#666" text-anchor="middle"></text>
+  <text x="96" y="200" text-anchor="middle" transform="rotate(-90 96 200)">"left"</text>
+  <text x="80" y="200" font-size="12" fill="#666" text-anchor="middle" transform="rotate(-90 80 200)"></text>
+  <text x="370" y="58" text-anchor="middle">"top"</text>
+  <text x="370" y="40" font-size="12" fill="#666" text-anchor="middle"></text>
+  <text x="650" y="200" text-anchor="middle" transform="rotate(90 650 200)">"right"</text>
+  <text x="666" y="200" font-size="12" fill="#666" text-anchor="middle" transform="rotate(90 666 200)"></text>
+  <circle cx="110" cy="330" r="3" fill="#000" stroke="#000" stroke-width="1.2"/>
   <text x="102" y="350" font-size="13" text-anchor="end">(0, 0)</text>
   <text x="370" y="400" font-size="13" fill="#666" text-anchor="middle">12 × 6 Q2-Q1 quadrilaterals, 325 velocity nodes, 91 pressure nodes</text>
 </svg>

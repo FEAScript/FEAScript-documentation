@@ -1,18 +1,63 @@
-"""Shared drawing helpers of the documentation figures.
+"""Shared drawing helpers of the FEAScript figures (documentation and website tutorials).
 
-Black line art on a transparent background (inverted in dark mode by src/css/custom.css), sans-serif 15 px labels,
-boundary keys in grey 12 px, dashed dimension lines with arrows, and thin grey mesh edges.
+The same file is in FEAScript-documentation/scripts and FEAScript-website/scripts; keep the two copies identical.
+
+Style: line art in the FEAScript colors, Roboto Mono labels, a sunken fill for domains, and boundaries colored by the
+type of their condition. Every SVG carries a small stylesheet that maps a few fixed colors to CSS variables:
+
+    #000 ink, #666 muted text, #fff background, #f6efd9 domain fill,
+    #c8003f given value (Dirichlet), #d4aa00 convection or spring (Robin), #0086d4 given flux, force or load,
+    #00a86b zero flux (symmetry, insulated, zero gradient, stress-free), #8f7200 gold text.
+
+The variables (--fig-ink, --fig-muted, --fig-bg, --fig-area, --fig-value, --fig-robin, --fig-flux, --fig-zero,
+--fig-gold-ink) are set by the page for its light and dark themes, and the pages inline the SVG so that it follows the
+theme. Opened on its own, an SVG falls back to the light colors. The fixed colors double as names: draw with them,
+never with other colors, so that every figure stays in the scheme.
+
+Series in plots: FEAScript results in flow blue (#0086d4), references and exact solutions in ink, dashed.
 """
 
 import math
+
+INK, MUTED, BG, AREA = "#000", "#666", "#fff", "#f6efd9"
+VALUE, ROBIN, FLUX, ZERO, GOLD_TEXT = "#c8003f", "#d4aa00", "#0086d4", "#00a86b", "#8f7200"
+SERIES = [FLUX, VALUE, ROBIN]  # Colors of the first, second and third series of a plot
+
+STYLE = """  <style>
+    .fig { font-family: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .fig[fill="#000"], .fig [fill="#000"] { fill: var(--fig-ink, #333333); }
+    .fig [stroke="#000"] { stroke: var(--fig-ink, #333333); }
+    .fig [fill="#666"] { fill: var(--fig-muted, #6b6960); }
+    .fig [fill="#fff"] { fill: var(--fig-bg, #fdfaf2); }
+    .fig [stroke="#fff"] { stroke: var(--fig-bg, #fdfaf2); }
+    .fig [fill="#f6efd9"] { fill: var(--fig-area, #f6efd9); }
+    .fig [stroke="#f6efd9"] { stroke: var(--fig-area, #f6efd9); }
+    .fig [stroke="#c8003f"] { stroke: var(--fig-value, #c8003f); }
+    .fig [fill="#c8003f"] { fill: var(--fig-value, #c8003f); }
+    .fig [stroke="#d4aa00"] { stroke: var(--fig-robin, #d4aa00); }
+    .fig [fill="#d4aa00"] { fill: var(--fig-robin, #d4aa00); }
+    .fig [stroke="#0086d4"] { stroke: var(--fig-flux, #0086d4); }
+    .fig [fill="#0086d4"] { fill: var(--fig-flux, #0086d4); }
+    .fig [stroke="#00a86b"] { stroke: var(--fig-zero, #00a86b); }
+    .fig [fill="#00a86b"] { fill: var(--fig-zero, #00a86b); }
+    .fig [fill="#8f7200"] { fill: var(--fig-gold-ink, #8f7200); }
+    .fig [font-size="11"] { font-size: 10px; }
+    .fig [font-size="12"] { font-size: 11px; }
+    .fig [font-size="13"] { font-size: 12px; }
+    .fig [font-size="16"] { font-size: 14px; }
+    .fig [font-size="18"] { font-size: 15px; }
+  </style>"""
 
 DEFS = """  <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="#000"/>
     </marker>
+    <marker id="arrow-flux" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0086d4"/>
+    </marker>
   </defs>"""
 
-HALO = 'stroke="#fff" stroke-width="4" stroke-linejoin="round" paint-order="stroke"'  # white outline behind labels
+HALO = 'stroke="#fff" stroke-width="4" stroke-linejoin="round" paint-order="stroke"'  # Background outline behind labels
 
 MESH_STYLE = 'fill="none" stroke="#000" stroke-width="0.6" stroke-opacity="0.45" stroke-linejoin="round"'
 
@@ -23,8 +68,9 @@ def fmt(value):
 
 def svg(width, height, body, comment):
     return (
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}" '
-        f'font-family="sans-serif" font-size="15" fill="#000">\n  <!-- {comment} -->\n{DEFS}\n'
+        f'<svg xmlns="http://www.w3.org/2000/svg" class="fig" viewBox="0 0 {width} {height}" width="{width}" '
+        f'height="{height}" font-family="Roboto Mono, monospace" font-size="13" fill="#000">\n  <!-- {comment} -->\n'
+        f"{STYLE}\n{DEFS}\n"
         + "\n".join("  " + line for line in body)
         + "\n</svg>\n"
     )
@@ -55,6 +101,31 @@ def text(x, y, content, size=15, fill="#000", anchor="middle", rotate=None, weig
     return f"<text {attributes}>{content}</text>"
 
 
+def bname(boundary):
+    """A boundary name as it is written in code, for the key line under a condition: "bottom"."""
+    return f'"{boundary}"'
+
+
+def kind(condition):
+    """The color of a boundary from the wording of its condition (see the module docstring)."""
+    plain = condition.lower()
+    for tag in ("<tspan", "</tspan>"):
+        plain = plain.replace(tag, " ")
+    if "convection" in plain or "spring" in plain:
+        return ROBIN
+    if any(word in plain for word in ("symmetry", "insulated", "zero gradient", "stress-free", "∂", "d<")):
+        return ZERO
+    if "force" in plain or "load" in plain:
+        return FLUX
+    return VALUE
+
+
+def edge(points, color, width=4):
+    """A boundary drawn over the outline in the color of its condition."""
+    path = " ".join(f"{fmt(x)},{fmt(y)}" for x, y in points)
+    return f'<polyline points="{path}" fill="none" stroke="{color}" stroke-width="{width}" stroke-linecap="round" stroke-linejoin="round"/>'
+
+
 def label(x, y, condition, key, side):
     """Boundary condition and its key, placed outside a domain edge (side: bottom, top, left or right)."""
     if side == "bottom":
@@ -74,14 +145,15 @@ def dimension(x1, y1, x2, y2, content, offset_x=0, offset_y=0, rotate=None):
     return [line, text((x1 + x2) / 2 + offset_x, (y1 + y2) / 2 + offset_y, content, rotate=rotate)]
 
 
-def outline(points, width=2):
+def outline(points, width=2, filled=False):
     path = " ".join(f"{fmt(x)},{fmt(y)}" for x, y in points)
-    return f'<polygon points="{path}" fill="none" stroke="#000" stroke-width="{width}" stroke-linejoin="round"/>'
+    fill = AREA if filled else "none"
+    return f'<polygon points="{path}" fill="{fill}" stroke="#000" stroke-width="{width}" stroke-linejoin="round"/>'
 
 
-def dot(x, y, radius=3, filled=True):
-    fill = "#000" if filled else "#fff"
-    return f'<circle cx="{fmt(x)}" cy="{fmt(y)}" r="{radius}" fill="{fill}" stroke="#000" stroke-width="1"/>'
+def dot(x, y, radius=3, filled=True, color="#000"):
+    fill = color if filled else "#fff"
+    return f'<circle cx="{fmt(x)}" cy="{fmt(y)}" r="{radius}" fill="{fill}" stroke="{color}" stroke-width="1.2"/>'
 
 
 def origin(frame):
@@ -98,16 +170,20 @@ def sub(content):
 
 
 def structured_mesh(frame, width, height, nx, ny):
-    lines = []
+    """Grid lines of an nx x ny mesh on a filled rectangle; draw the outline after it."""
+    x0, y0 = frame(0, 0)
+    x1, y1 = frame(width, height)
+    lines = [f'<rect x="{fmt(min(x0, x1))}" y="{fmt(min(y0, y1))}" width="{fmt(abs(x1 - x0))}" height="{fmt(abs(y1 - y0))}" fill="{AREA}"/>']
+    grid = []
     for i in range(1, nx):
-        x1, y1 = frame(width * i / nx, 0)
-        x2, y2 = frame(width * i / nx, height)
-        lines.append(f'<line x1="{fmt(x1)}" y1="{fmt(y1)}" x2="{fmt(x2)}" y2="{fmt(y2)}"/>')
+        xa, ya = frame(width * i / nx, 0)
+        xb, yb = frame(width * i / nx, height)
+        grid.append(f'<line x1="{fmt(xa)}" y1="{fmt(ya)}" x2="{fmt(xb)}" y2="{fmt(yb)}"/>')
     for j in range(1, ny):
-        x1, y1 = frame(0, height * j / ny)
-        x2, y2 = frame(width, height * j / ny)
-        lines.append(f'<line x1="{fmt(x1)}" y1="{fmt(y1)}" x2="{fmt(x2)}" y2="{fmt(y2)}"/>')
-    return [f"<g {MESH_STYLE}>"] + ["  " + line for line in lines] + ["</g>"]
+        xa, ya = frame(0, height * j / ny)
+        xb, yb = frame(width, height * j / ny)
+        grid.append(f'<line x1="{fmt(xa)}" y1="{fmt(ya)}" x2="{fmt(xb)}" y2="{fmt(yb)}"/>')
+    return lines + [f"<g {MESH_STYLE}>"] + ["  " + line for line in grid] + ["</g>"]
 
 
 def read_gmsh(path):
@@ -141,15 +217,26 @@ def read_gmsh(path):
 
 
 def gmsh_mesh(frame, polygons):
-    body = [f"<g {MESH_STYLE}>"]
+    body = [f'<g fill="{AREA}" stroke="#000" stroke-width="0.6" stroke-opacity="0.45" stroke-linejoin="round">']
     for polygon in polygons:
         points = " ".join(f"{fmt(px)},{fmt(py)}" for px, py in (frame(x, y) for x, y in polygon))
         body.append(f'  <polygon points="{points}"/>')
     return body + ["</g>"]
 
 
-def rectangle(frame, width, height):
-    return outline([frame(0, 0), frame(width, 0), frame(width, height), frame(0, height)])
+def rectangle(frame, width, height, filled=True):
+    return outline([frame(0, 0), frame(width, 0), frame(width, height), frame(0, height)], filled=filled)
+
+
+def rectangle_edges(frame, width, height, colors):
+    """The four sides of a rectangle in the colors of their conditions: colors = (bottom, left, top, right)."""
+    corners = {"bottom": ((0, 0), (width, 0)), "left": ((0, 0), (0, height)), "top": ((0, height), (width, height)), "right": ((width, 0), (width, height))}
+    return [edge([frame(*a), frame(*b)], color) for (a, b), color in zip(corners.values(), colors) if color]
+
+
+def series_style(k):
+    """Color and dash pattern of the k-th series of a plot."""
+    return SERIES[k % len(SERIES)], ["", ' stroke-dasharray="5 4"', ' stroke-dasharray="1.5 3"'][k % 3]
 
 
 def log_plot(series, x_label, y_label, comment, width=640, height=360, padding=0.25):
@@ -158,9 +245,8 @@ def log_plot(series, x_label, y_label, comment, width=640, height=360, padding=0
     Gridlines and ticks are at the decades, labelled as powers of ten; an axis that spans less than two decades
     gets ticks at 1, 2 and 5 times the decades instead, labelled as plain numbers.
 
-    series: list of (name, points), at most three. The first is a solid line with open circles, the second a
-    dashed line with filled circles, as in the line plots of the example pages, and the third a dotted line with
-    open squares.
+    series: list of (name, points), at most three, in flow blue, crimson and gold; the first is a solid line with
+    open circles, the second a dashed line with filled circles and the third a dotted line with open squares.
     """
     left, right, top, bottom = 90, width - 40, 30, height - 60
     xs = [math.log10(x) for _, points in series for x, _ in points]
@@ -191,7 +277,7 @@ def log_plot(series, x_label, y_label, comment, width=640, height=360, padding=0
         return [(v, f"{v:g}") for v in values if low <= math.log10(v) <= high]
 
     x_ticks, y_ticks = ticks(x_min, x_max), ticks(y_min, y_max)
-    body = ['<g stroke="#000" stroke-width="0.6" stroke-opacity="0.25">']
+    body = ['<g stroke="#000" stroke-width="0.6" stroke-opacity="0.2">']
     body += [f'  <line x1="{fmt(px(v))}" y1="{top}" x2="{fmt(px(v))}" y2="{bottom}"/>' for v, _ in x_ticks]
     body += [f'  <line x1="{left}" y1="{fmt(py(v))}" x2="{right}" y2="{fmt(py(v))}"/>' for v, _ in y_ticks]
     body += ["</g>"]
@@ -201,18 +287,20 @@ def log_plot(series, x_label, y_label, comment, width=640, height=360, padding=0
     body += [text(left - 8, py(v) + 4, label, 13, anchor="end") for v, label in y_ticks]
     body += [text((left + right) / 2, height - 14, x_label)]
     body += [text(24, (top + bottom) / 2, y_label, rotate=-90)]
-    def marker(k, x, y):
-        if k == 2:  # Open square
-            return f'<rect x="{fmt(x - 3.5)}" y="{fmt(y - 3.5)}" width="7" height="7" fill="#fff" stroke="#000" stroke-width="1"/>'
-        return dot(x, y, 3.5, filled=k == 1)
 
-    for k, (name, points) in enumerate(series):
-        dash = ["", ' stroke-dasharray="5 4"', ' stroke-dasharray="1.5 3"'][k]
+    def marker(k, x, y):
+        color, _ = series_style(k)
+        if k == 2:  # Open square
+            return f'<rect x="{fmt(x - 3.5)}" y="{fmt(y - 3.5)}" width="7" height="7" fill="#fff" stroke="{color}" stroke-width="1.2"/>'
+        return dot(x, y, 3.5, filled=k == 1, color=color)
+
+    for k, (name_, points) in enumerate(series):
+        color, dash = series_style(k)
         path = " ".join(f"{fmt(px(x))},{fmt(py(y))}" for x, y in points)
-        body.append(f'<polyline points="{path}" fill="none" stroke="#000" stroke-width="1.5"{dash}/>')
+        body.append(f'<polyline points="{path}" fill="none" stroke="{color}" stroke-width="2"{dash}/>')
         body += [marker(k, px(x), py(y)) for x, y in points]
         ly = top + 18 + 22 * k
-        body.append(f'<line x1="{left + 18}" y1="{ly}" x2="{left + 50}" y2="{ly}" stroke="#000" stroke-width="1.5"{dash}/>')
+        body.append(f'<line x1="{left + 18}" y1="{ly}" x2="{left + 50}" y2="{ly}" stroke="{color}" stroke-width="2"{dash}/>')
         body.append(marker(k, left + 34, ly))
-        body.append(f'<text x="{left + 60}" y="{ly + 4}" font-size="13" {HALO}>{name}</text>')
+        body.append(f'<text x="{left + 60}" y="{ly + 4}" font-size="13" {HALO}>{name_}</text>')
     return svg(width, height, body, comment)

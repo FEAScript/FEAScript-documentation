@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="fig" viewBox="0 0 580 307" width="580" height="307" font-family="Roboto Mono, monospace" font-size="13" fill="#000">
+  <!-- Taylor-Hood elements: velocity at every node, pressure at the corner nodes -->
+  <style>
+    .fig { font-family: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .fig[fill="#000"], .fig [fill="#000"] { fill: var(--fig-ink, #333333); }
+    .fig [stroke="#000"] { stroke: var(--fig-ink, #333333); }
+    .fig [fill="#666"] { fill: var(--fig-muted, #6b6960); }
+    .fig [fill="#fff"] { fill: var(--fig-bg, #fdfaf2); }
+    .fig [stroke="#fff"] { stroke: var(--fig-bg, #fdfaf2); }
+    .fig [fill="#f6efd9"] { fill: var(--fig-area, #f6efd9); }
+    .fig [stroke="#f6efd9"] { stroke: var(--fig-area, #f6efd9); }
+    .fig [stroke="#c8003f"] { stroke: var(--fig-value, #c8003f); }
+    .fig [fill="#c8003f"] { fill: var(--fig-value, #c8003f); }
+    .fig [stroke="#d4aa00"] { stroke: var(--fig-robin, #d4aa00); }
+    .fig [fill="#d4aa00"] { fill: var(--fig-robin, #d4aa00); }
+    .fig [stroke="#0086d4"] { stroke: var(--fig-flux, #0086d4); }
+    .fig [fill="#0086d4"] { fill: var(--fig-flux, #0086d4); }
+    .fig [stroke="#00a86b"] { stroke: var(--fig-zero, #00a86b); }
+    .fig [fill="#00a86b"] { fill: var(--fig-zero, #00a86b); }
+    .fig [fill="#8f7200"] { fill: var(--fig-gold-ink, #8f7200); }
+    .fig [font-size="11"] { font-size: 10px; }
+    .fig [font-size="12"] { font-size: 11px; }
+    .fig [font-size="13"] { font-size: 12px; }
+    .fig [font-size="16"] { font-size: 14px; }
+    .fig [font-size="18"] { font-size: 15px; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#000"/>
+    </marker>
+    <marker id="arrow-flux" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0086d4"/>
+    </marker>
+  </defs>
+  <rect x="70" y="40" width="160" height="160" fill="#f6efd9" stroke="#000" stroke-width="2"/>
+  <circle cx="70" cy="40" r="5" fill="#0086d4"/>
+  <circle cx="70" cy="120" r="5" fill="#0086d4"/>
+  <circle cx="70" cy="200" r="5" fill="#0086d4"/>
+  <circle cx="150" cy="40" r="5" fill="#0086d4"/>
+  <circle cx="150" cy="120" r="5" fill="#0086d4"/>
+  <circle cx="150" cy="200" r="5" fill="#0086d4"/>
+  <circle cx="230" cy="40" r="5" fill="#0086d4"/>
+  <circle cx="230" cy="120" r="5" fill="#0086d4"/>
+  <circle cx="230" cy="200" r="5" fill="#0086d4"/>
+  <rect x="61" y="31" width="18" height="18" fill="none" stroke="#c8003f" stroke-width="2"/>
+  <rect x="61" y="191" width="18" height="18" fill="none" stroke="#c8003f" stroke-width="2"/>
+  <rect x="221" y="31" width="18" height="18" fill="none" stroke="#c8003f" stroke-width="2"/>
+  <rect x="221" y="191" width="18" height="18" fill="none" stroke="#c8003f" stroke-width="2"/>
+  <text x="150" y="240" font-size="14" text-anchor="middle" font-weight="bold">Q2–Q1 (quadrilateral)</text>
+  <polygon points="330,200 490,200 330,40" fill="#f6efd9" stroke="#000" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="330" cy="200" r="5" fill="#0086d4"/>
+  <circle cx="490" cy="200" r="5" fill="#0086d4"/>
+  <circle cx="330" cy="40" r="5" fill="#0086d4"/>
+  <circle cx="410" cy="200" r="5" fill="#0086d4"/>
+  <circle cx="410" cy="120" r="5" fill="#0086d4"/>
+  <circle cx="330" cy="120" r="5" fill="#0086d4"/>
+  <rect x="321" y="191" width="18" height="18" fill="none" stroke="#c8003f" stroke-width="2"/>
+  <rect x="481" y="191" width="18" height="18" fill="none" stroke="#c8003f" stroke-width="2"/>
+  <rect x="321" y="31" width="18" height="18" fill="none" stroke="#c8003f" stroke-width="2"/>
+  <text x="410" y="240" font-size="14" text-anchor="middle" font-weight="bold">P2–P1 (triangle)</text>
+  <circle cx="120" cy="282" r="5" fill="#0086d4"/>
+  <text x="134" y="287" font-size="13">velocity <tspan font-style="italic">u</tspan>, <tspan font-style="italic">v</tspan> (quadratic)</text>
+  <rect x="351" y="273" width="18" height="18" fill="none" stroke="#c8003f" stroke-width="2"/>
+  <text x="378" y="287" font-size="13">pressure <tspan font-style="italic">p</tspan> (linear)</text>
+</svg>

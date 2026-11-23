@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="fig" viewBox="0 0 690 400" width="690" height="400" font-family="Roboto Mono, monospace" font-size="13" fill="#000">
+  <!-- 6 x 4 linear quadrilaterals mapped onto a trapezoid whose sides lean at 60 and 75 degrees -->
+  <style>
+    .fig { font-family: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .fig[fill="#000"], .fig [fill="#000"] { fill: var(--fig-ink, #333333); }
+    .fig [stroke="#000"] { stroke: var(--fig-ink, #333333); }
+    .fig [fill="#666"] { fill: var(--fig-muted, #6b6960); }
+    .fig [fill="#fff"] { fill: var(--fig-bg, #fdfaf2); }
+    .fig [stroke="#fff"] { stroke: var(--fig-bg, #fdfaf2); }
+    .fig [fill="#f6efd9"] { fill: var(--fig-area, #f6efd9); }
+    .fig [stroke="#f6efd9"] { stroke: var(--fig-area, #f6efd9); }
+    .fig [stroke="#c8003f"] { stroke: var(--fig-value, #c8003f); }
+    .fig [fill="#c8003f"] { fill: var(--fig-value, #c8003f); }
+    .fig [stroke="#d4aa00"] { stroke: var(--fig-robin, #d4aa00); }
+    .fig [fill="#d4aa00"] { fill: var(--fig-robin, #d4aa00); }
+    .fig [stroke="#0086d4"] { stroke: var(--fig-flux, #0086d4); }
+    .fig [fill="#0086d4"] { fill: var(--fig-flux, #0086d4); }
+    .fig [stroke="#00a86b"] { stroke: var(--fig-zero, #00a86b); }
+    .fig [fill="#00a86b"] { fill: var(--fig-zero, #00a86b); }
+    .fig [fill="#8f7200"] { fill: var(--fig-gold-ink, #8f7200); }
+    .fig [font-size="11"] { font-size: 10px; }
+    .fig [font-size="12"] { font-size: 11px; }
+    .fig [font-size="13"] { font-size: 12px; }
+    .fig [font-size="16"] { font-size: 14px; }
+    .fig [font-size="18"] { font-size: 15px; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#000"/>
+    </marker>
+    <marker id="arrow-flux" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0086d4"/>
+    </marker>
+  </defs>
+  <polygon points="120,300 560,300 501.04,80 247.05,80" fill="#f6efd9" stroke="#000" stroke-width="2" stroke-linejoin="round"/>
+  <g fill="none" stroke="#000" stroke-width="0.6" stroke-opacity="0.45" stroke-linejoin="round">
+    <line x1="193.33" y1="300" x2="289.38" y2="80"/>
+    <line x1="266.67" y1="300" x2="331.71" y2="80"/>
+    <line x1="340" y1="300" x2="374.04" y2="80"/>
+    <line x1="413.33" y1="300" x2="416.38" y2="80"/>
+    <line x1="486.67" y1="300" x2="458.71" y2="80"/>
+    <line x1="151.76" y1="245" x2="545.26" y2="245"/>
+    <line x1="183.53" y1="190" x2="530.52" y2="190"/>
+    <line x1="215.29" y1="135" x2="515.78" y2="135"/>
+  </g>
+  <polygon points="120,300 560,300 501.04,80 247.05,80" fill="none" stroke="#000" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M154,300 A34,34 0 0 0 137,270.56" fill="none" stroke="#000" stroke-width="1"/>
+  <text x="154" y="290" font-size="12">60°</text>
+  <path d="M526,300 A34,34 0 0 1 551.2,267.16" fill="none" stroke="#000" stroke-width="1"/>
+  <text x="514" y="290" font-size="12">75°</text>
+  <text x="340" y="327.5" font-size="12" fill="#666" text-anchor="middle">"bottom"</text>
+  <text x="373" y="70" font-size="12" fill="#666" text-anchor="middle">"top"</text>
+  <text x="140.5" y="190" font-size="12" fill="#666" text-anchor="end">"left"</text>
+  <text x="548.5" y="190" font-size="12" fill="#666">"right"</text>
+  <circle cx="120" cy="300" r="3" fill="#000" stroke="#000" stroke-width="1.2"/>
+  <text x="114" y="320" font-size="13" text-anchor="end">(0, 0)</text>
+  <line x1="120" y1="360" x2="560" y2="360" stroke="#000" stroke-width="1" stroke-dasharray="4 3" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text x="340" y="380" text-anchor="middle">4</text>
+  <line x1="630" y1="300" x2="630" y2="80" stroke="#000" stroke-width="1" stroke-dasharray="4 3" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text x="644" y="190" text-anchor="middle" transform="rotate(90 644 190)">2</text>
+</svg>

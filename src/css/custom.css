@@ -941,17 +941,44 @@ code {
   }
 }
 
-/* ── Figures: black line art SVGs from static/assets, inverted in dark mode ───
+/* ── Figures ─────────────────────────────────────────────────────────────────
+   The figures of the current docs (scripts/figure_style.py) carry the class "fig" and are inlined by
+   src/clientModules/inlineFigures.js, so their colors follow these variables. The figures of the 0.2.0 and 0.3.1
+   docs are black line art and stay images, inverted in dark mode; the hue rotation keeps the colors of a figure that
+   is shown as an image for a moment before it is inlined.
    Small SVGs are inlined as data URIs at build time, so match both forms */
+:root {
+  --fig-ink: var(--ink);
+  --fig-muted: #6b6960;
+  --fig-bg: var(--bg);
+  --fig-area: var(--bg-sunken);
+  --fig-value: #c8003f;
+  --fig-robin: #d4aa00;
+  --fig-flux: #0086d4;
+  --fig-zero: #00a86b;
+  --fig-gold-ink: var(--gold-ink);
+}
+
+[data-theme="dark"] {
+  --fig-muted: var(--muted);
+  --fig-value: #ff5c8d;
+  --fig-robin: #e6c230;
+  --fig-flux: #5aa2ec;
+  --fig-zero: #2fcf93;
+}
+
 .markdown img[src^="data:image/svg+xml"],
-.markdown img[src$=".svg"] {
+.markdown img[src$=".svg"],
+.markdown svg.fig {
   display: block;
+  max-width: 100%;
+  height: auto;
   margin: 1.5rem auto;
 }
 
 [data-theme="dark"] .markdown img[src^="data:image/svg+xml"],
 [data-theme="dark"] .markdown img[src$=".svg"] {
-  filter: invert(0.88);
+  filter: invert(0.88) hue-rotate(180deg);
 }
 
 /* The physics logos (on the page of each model and beside its name in the sidebar) and the topic logos */

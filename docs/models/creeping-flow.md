@@ -33,7 +33,7 @@ Velocity and pressure are approximated with different basis functions: quadratic
 and linear for the pressure. This pairing satisfies the inf–sup (LBB) stability condition, so no stabilization
 is needed.
 
-![Taylor–Hood Q2–Q1 and P2–P1 elements: velocity at every node, pressure at the corner nodes](/assets/taylor-hood-elements.svg)
+![Taylor–Hood Q2–Q1 and P2–P1 elements: velocity at every node, pressure at the corner nodes](/assets/fundamentals/taylor-hood-elements.svg)
 
 | Element shape | Velocity                  | Pressure                      |
 | ------------- | ------------------------- | ----------------------------- |

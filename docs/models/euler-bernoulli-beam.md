@@ -58,7 +58,7 @@ A 10 m beam, clamped at the left end, supported by a roller at midspan and by a 
 carries a uniform load over the first span, a moment at the roller and a point force at the right end (example
 from J. N. Reddy, _An Introduction to the Finite Element Method_, 3rd ed., McGraw-Hill, 2006):
 
-![Beam with a clamped end, a roller with an applied moment, and a spring with an applied force](/assets/beam-conditions.svg)
+![Beam with a clamped end, a roller with an applied moment, and a spring with an applied force](/assets/fundamentals/beam-conditions.svg)
 
 ```javascript
 import { FEAScriptModel } from "feascript";

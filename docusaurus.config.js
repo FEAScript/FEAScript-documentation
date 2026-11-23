@@ -98,6 +98,9 @@ const config = {
     },
   ],
 
+  // Inline the figures of the current docs, so that they follow the light and dark themes
+  clientModules: ["./src/clientModules/inlineFigures.js"],
+
   themes: [
     [
       "@easyops-cn/docusaurus-search-local",

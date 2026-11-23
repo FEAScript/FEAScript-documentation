@@ -2,7 +2,9 @@
 
 Run scripts/export-example-results.mjs first: it runs the Node.js examples of FEAScript-core and records each mesh
 and solution in scripts/.example-results/. This script reads those records and writes the figures to
-static/assets/examples/, in the style of the other figures (see figure_style.py).
+static/assets/examples/, in the style of the other figures (see figure_style.py): boundaries colored by the type
+of their condition, temperature contours in crimson, front contours in gold, velocities and FEAScript results in
+blue.
 
     node scripts/export-example-results.mjs
     python3 scripts/generate-example-figures.py
@@ -84,7 +86,7 @@ class Fit:
 
 def mesh_body(record, fit):
     xs, ys = record["x"], record["y"]
-    body = [f"<g {MESH_STYLE}>"]
+    body = [f"<g {MESH_STYLE.replace('fill="none"', f'fill="{AREA}"')}>"]
     for outline_nodes, _ in elements(record):
         points = " ".join(f"{fmt(px)},{fmt(py)}" for px, py in (fit(xs[k], ys[k]) for k in outline_nodes))
         body.append(f'  <polygon points="{points}"/>')
@@ -117,12 +119,13 @@ RHOMBOID_RIGHT = (-63.43, (2 / math.sqrt(5), 1 / math.sqrt(5)))
 def side_labels(fit, sides):
     """sides: list of (x, y, name, key, side) in model coordinates; side is a name or (angle, normal)."""
     body = []
-    for x, y, name, key, side in sides:
+    for x, y, name_, key, side in sides:
         px, py = fit(x, y)
+        # The boundary name is the key of its conditions, so it is written once, as in code
         if isinstance(side, tuple):
-            body += slanted_label(px, py, name, f'boundary "{key}"', *side)
+            body += slanted_label(px, py, bname(key), "", *side)
         else:
-            body += label(px, py, name, f'boundary "{key}"', side)
+            body += label(px, py, bname(key), "", side)
     return body
 
 
@@ -218,10 +221,15 @@ def format_level(value):
     return f"{value:g}"
 
 
-def contour_figure(record, values, levels, title, comment, markers=(), extra=None):
+def contour_figure(record, values, levels, title, comment, markers=(), extra=None, color=VALUE):
     """Contour lines of a nodal field, labeled with their values, on the outline of the domain."""
     fit = Fit(record, top=60)
     body = [text(fit.left + fit.width / 2, 30, title)]
+    xs, ys = record["x"], record["y"]
+    body += [f'<g fill="{AREA}" stroke="{AREA}" stroke-width="0.5">'] + [
+        f'  <polygon points="{" ".join(f"{fmt(fit(xs[k], ys[k])[0])},{fmt(fit(xs[k], ys[k])[1])}" for k in outline_nodes)}"/>'
+        for outline_nodes, _ in elements(record)
+    ] + ["</g>"]
     if extra:
         body += extra(fit)
     placed = []
@@ -232,7 +240,7 @@ def contour_figure(record, values, levels, title, comment, markers=(), extra=Non
         path = " ".join(
             f"M{fmt(fit(*p)[0])},{fmt(fit(*p)[1])} L{fmt(fit(*q)[0])},{fmt(fit(*q)[1])}" for p, q in segments
         )
-        body.append(f'<path d="{path}" fill="none" stroke="#000" stroke-width="1" stroke-linecap="round"/>')
+        body.append(f'<path d="{path}" fill="none" stroke="{color}" stroke-width="1.4" stroke-linecap="round"/>')
         # Label the segment nearest the middle of the contour line, away from earlier labels and the outline
         midpoints = sorted(((p[0] + q[0]) / 2, (p[1] + q[1]) / 2) for p, q in segments)
         for candidate in midpoints[len(midpoints) // 2 :] + midpoints[: len(midpoints) // 2][::-1]:
@@ -272,12 +280,12 @@ def velocity_arrows(record, spacing=1, length_per_speed=0.8):
                 continue
             ex, ey = px + length_per_speed * fit.scale * u[k], py - length_per_speed * fit.scale * v[k]
             lines.append(
-                f'<line x1="{fmt(px)}" y1="{fmt(py)}" x2="{fmt(ex)}" y2="{fmt(ey)}" stroke="#000" '
-                'stroke-width="1" stroke-opacity="0.6" marker-end="url(#arrow-small)"/>'
+                f'<line x1="{fmt(px)}" y1="{fmt(py)}" x2="{fmt(ex)}" y2="{fmt(ey)}" stroke="{FLUX}" '
+                'stroke-width="1.2" marker-end="url(#arrow-small)"/>'
             )
         marker = (
             '<defs><marker id="arrow-small" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" '
-            'orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#000" fill-opacity="0.6"/></marker></defs>'
+            'orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0086d4"/></marker></defs>'
         )
         return [marker] + lines
 
@@ -301,7 +309,7 @@ def line_plot(series, x_label, y_label, x_ticks, y_ticks, comment, width=640, he
     def py(y):
         return bottom - (y - y_min) / (y_max - y_min) * (bottom - top)
 
-    body = [f'<g stroke="#000" stroke-width="0.6" stroke-opacity="0.25">']
+    body = [f'<g stroke="#000" stroke-width="0.6" stroke-opacity="0.2">']
     body += [f'  <line x1="{fmt(px(t))}" y1="{top}" x2="{fmt(px(t))}" y2="{bottom}"/>' for t in x_ticks]
     body += [f'  <line x1="{left}" y1="{fmt(py(t))}" x2="{right}" y2="{fmt(py(t))}"/>' for t in y_ticks]
     body += ["</g>"]
@@ -313,21 +321,22 @@ def line_plot(series, x_label, y_label, x_ticks, y_ticks, comment, width=640, he
     body += [text(24, (top + bottom) / 2, y_label, rotate=-90)]
     for points, dashed, markers, name, name_at in series:
         dash = ' stroke-dasharray="5 4"' if dashed else ""
+        color = INK if dashed else FLUX  # References dashed in ink, FEAScript in flow blue
         if points:
             path = " ".join(f"{fmt(px(x))},{fmt(py(y))}" for x, y in points)
-            body.append(f'<polyline points="{path}" fill="none" stroke="#000" stroke-width="1.5"{dash}/>')
+            body.append(f'<polyline points="{path}" fill="none" stroke="{color}" stroke-width="2"{dash}/>')
         if markers:
-            body += [dot(px(x), py(y), 3.5, filled=False) for x, y in markers]
+            body += [dot(px(x), py(y), 3.5, filled=False, color=FLUX) for x, y in markers]
         if name:
             x, y = points[name_at]
             body.append(f'<text x="{fmt(px(x) + 8)}" y="{fmt(py(y) - 8)}" font-size="13" {HALO}>{name}</text>')
     for k, (dashed, marker, name) in enumerate(legend):
         ly = top + 18 + 22 * k
         if marker:
-            body.append(dot(left + 34, ly, 3.5, filled=False))
+            body.append(dot(left + 34, ly, 3.5, filled=False, color=FLUX))
         else:
             dash = ' stroke-dasharray="5 4"' if dashed else ""
-            body.append(f'<line x1="{left + 18}" y1="{ly}" x2="{left + 50}" y2="{ly}" stroke="#000" stroke-width="1.5"{dash}/>')
+            body.append(f'<line x1="{left + 18}" y1="{ly}" x2="{left + 50}" y2="{ly}" stroke="{INK if dashed else FLUX}" stroke-width="2"{dash}/>')
         body.append(f'<text x="{left + 60}" y="{ly + 4}" font-size="13" {HALO}>{name}</text>')
     return svg(width, height, body, comment)
 
@@ -376,8 +385,9 @@ def domain_1d(record, left, right, length_label, comment, regions=None, title=No
             body.append(f'<circle cx="{fmt(px(x))}" cy="{y}" r="2"/>')
         else:
             body.append(dot(px(x), y, 4, filled=False))
-    body += [text(x0, y - 26, left), text(x0, y - 44, 'boundary "0"', 12, "#666")]
-    body += [text(x1, y - 26, right), text(x1, y - 44, 'boundary "1"', 12, "#666")]
+    body += [dot(x0, y, 5, color=kind(left)), dot(x1, y, 5, color=kind(right))]
+    body += [text(x0, y - 26, left), text(x0, y - 44, bname("left"), 12, "#666")]
+    body += [text(x1, y - 26, right), text(x1, y - 44, bname("right"), 12, "#666")]
     body += dimension(x0, y + 55, x1, y + 55, length_label, offset_y=20)
     return svg(580, y + 105, body, comment)
 
@@ -393,12 +403,13 @@ def rect_geometry(width, height, sides, inside, comment, scale=None, extra=None)
     x1, y1 = frame(width, height)
     xm, ym = (x0 + x1) / 2, (y0 + y1) / 2
     body = [rectangle(frame, width, height)]
+    body += rectangle_edges(frame, width, height, [kind(condition) for condition, _ in sides])
     if extra:
         body += extra(frame)
     for (condition, key), side, (x, y) in zip(
         sides, ("bottom", "left", "top", "right"), ((xm, y0), (x0, ym), (xm, y1), (x1, ym))
     ):
-        body += label(x, y, condition, f'boundary "{key}"', side)
+        body += label(x, y, condition, bname(key), side)
     for content, (x, y) in inside:
         px, py = frame(x, y)
         body.append(text(px, py, content))
@@ -410,7 +421,7 @@ def rect_geometry(width, height, sides, inside, comment, scale=None, extra=None)
 
 T = italic("T")
 H_CONV = f"Convection, {italic('h')} = 1 W/(m²·K), {T}{sub('∞')} = 20 °C"
-FIN_SIDES = ((f"{T} = 200 °C", 0), ("Symmetry", 1), (H_CONV, 2), (f"{T} = 200 °C", 3))
+FIN_SIDES = ((f"{T} = 200 °C", "bottom"), ("Symmetry", "left"), (H_CONV, "top"), (f"{T} = 200 °C", "right"))
 
 
 def fin_geometry():
@@ -439,11 +450,13 @@ def fin_varying_geometry():
 def rhomboid_geometry():
     frame = Frame(140, 260, 80)
     corners = [(0, 0), (4, 0), (5, 2), (1, 2)]
-    body = [outline([frame(x, y) for x, y in corners])]
-    body += label(*frame(2, 0), f"{T} = 200 °C", 'boundary "0"', "bottom")
-    body += label(*frame(3, 2), H_CONV, 'boundary "2"', "top")
-    body += slanted_label(*frame(0.5, 1), "Symmetry", 'boundary "1"', *RHOMBOID_LEFT)
-    body += slanted_label(*frame(4.5, 1), f"{T} = 200 °C", 'boundary "3"', *RHOMBOID_RIGHT)
+    body = [outline([frame(x, y) for x, y in corners], filled=True)]
+    body += [edge([frame(0, 0), frame(4, 0)], VALUE), edge([frame(4, 0), frame(5, 2)], VALUE)]
+    body += [edge([frame(5, 2), frame(1, 2)], ROBIN), edge([frame(1, 2), frame(0, 0)], ZERO)]
+    body += label(*frame(2, 0), f"{T} = 200 °C", bname("bottom"), "bottom")
+    body += label(*frame(3, 2), H_CONV, bname("top"), "top")
+    body += slanted_label(*frame(0.5, 1), "Symmetry", bname("left"), *RHOMBOID_LEFT)
+    body += slanted_label(*frame(4.5, 1), f"{T} = 200 °C", bname("right"), *RHOMBOID_RIGHT)
     body += origin(frame)
     body += dimension(*frame(0, 0)[:1], frame(0, 0)[1] + 70, frame(4, 0)[0], frame(0, 0)[1] + 70, "4 m", offset_y=20)
     body += dimension(frame(5, 0)[0] + 60, frame(0, 0)[1], frame(5, 0)[0] + 60, frame(0, 2)[1], "2 m", offset_x=14, rotate=90)
@@ -453,10 +466,10 @@ def rhomboid_geometry():
 
 def cavity_geometry():
     sides = (
-        (f"No slip, {italic('u')} = {italic('v')} = 0", 0),
-        (f"No slip, {italic('u')} = {italic('v')} = 0", 1),
-        (f"Moving lid, {italic('u')} = 1, {italic('v')} = 0", 2),
-        (f"No slip, {italic('u')} = {italic('v')} = 0", 3),
+        (f"No slip, {italic('u')} = {italic('v')} = 0", "bottom"),
+        (f"No slip, {italic('u')} = {italic('v')} = 0", "left"),
+        (f"Moving lid, {italic('u')} = 1, {italic('v')} = 0", "top"),
+        (f"No slip, {italic('u')} = {italic('v')} = 0", "right"),
     )
 
     def lid(frame):
@@ -470,10 +483,10 @@ def cavity_geometry():
 
 def solidification_geometry():
     sides = (
-        (f"Initial front, {italic('u')} = 0", 0),
-        (f"Initial front, {italic('u')} = 0", 1),
-        (f"Zero gradient, ∂{italic('u')}/∂{italic('n')} = 0", 2),
-        (f"Initial front, {italic('u')} = 0", 3),
+        (f"Initial front, {italic('u')} = 0", "bottom"),
+        (f"Initial front, {italic('u')} = 0", "left"),
+        (f"Zero gradient, ∂{italic('u')}/∂{italic('n')} = 0", "top"),
+        (f"Initial front, {italic('u')} = 0", "right"),
     )
     return rect_geometry(4, 2, sides, [(f"|∇{italic('u')}| = 1", (2, 1))], "Solidification front: 4 m x 2 m")
 
@@ -481,7 +494,7 @@ def solidification_geometry():
 def wall_geometry(name, left, right, regions, comment):
     """A wall of width 0.15 m, hatched, with its left and right conditions."""
     x0, x1, y0, y1 = 210, 350, 50, 230
-    body = []
+    body = [f'<rect x="{x0}" y="{y0}" width="{x1 - x0}" height="{y1 - y0}" fill="{AREA}"/>']
     for start, end, hatch in regions:
         a, b = x0 + (x1 - x0) * start / 0.15, x0 + (x1 - x0) * end / 0.15
         body.append(f'<clipPath id="{name}-{start}"><rect x="{fmt(a)}" y="{y0}" width="{fmt(b - a)}" height="{y1 - y0}"/></clipPath>')
@@ -490,16 +503,17 @@ def wall_geometry(name, left, right, regions, comment):
             f'<line x1="{fmt(a + k)}" y1="{y1}" x2="{fmt(a + k + (y1 - y0))}" y2="{y0}"/>'
             for k in range(-(y1 - y0), int(b - a) + 1, step)
         )
-        body.append(f'<g clip-path="url(#{name}-{start})" stroke="#000" stroke-width="1">{lines}</g>')
+        body.append(f'<g clip-path="url(#{name}-{start})" stroke="#000" stroke-width="0.8" stroke-opacity="0.45">{lines}</g>')
         if start > 0:
             body.append(f'<line x1="{fmt(a)}" y1="{y0}" x2="{fmt(a)}" y2="{y1}" stroke="#000" stroke-width="1" stroke-dasharray="5 4"/>')
     body.append(f'<rect x="{x0}" y="{y0}" width="{x1 - x0}" height="{y1 - y0}" fill="none" stroke="#000" stroke-width="2"/>')
+    body += [edge([(x0, y0), (x0, y1)], kind(" ".join(left))), edge([(x1, y0), (x1, y1)], kind(" ".join(right)))]
     for k, content in enumerate(left):
         body.append(text(x0 - 16, 115 + 21 * k, content, anchor="end"))
-    body.append(text(x0 - 16, 115 + 21 * len(left), 'boundary "0"', 12, "#666", "end"))
+    body.append(text(x0 - 16, 115 + 21 * len(left), '"left"', 12, "#666", "end"))
     for k, content in enumerate(right):
         body.append(text(x1 + 16, 125 + 21 * k, content, anchor="start"))
-    body.append(text(x1 + 16, 125 + 21 * len(right), 'boundary "1"', 12, "#666", "start"))
+    body.append(text(x1 + 16, 125 + 21 * len(right), '"right"', 12, "#666", "start"))
     for start, end, hatch in regions:
         if len(regions) > 1:
             a, b = x0 + (x1 - x0) * start / 0.15, x0 + (x1 - x0) * end / 0.15
@@ -517,8 +531,9 @@ def line_domain_geometry(length_label, left, right, equation, comment, source=No
     body += [f'<line x1="{x0}" y1="{y}" x2="{x1}" y2="{y}" stroke="#000" stroke-width="2"/>', dot(x0, y, 4, filled=False), dot(x1, y, 4, filled=False)]
     if source:
         body += source(x0, x1, y)
-    body += [text(x0, y + 28, left), text(x0, y + 44, 'boundary "0"', 12, "#666")]
-    body += [text(x1, y + 28, right), text(x1, y + 44, 'boundary "1"', 12, "#666")]
+    body += [dot(x0, y, 5, color=kind(left)), dot(x1, y, 5, color=kind(right))]
+    body += [text(x0, y + 28, left), text(x0, y + 44, bname("left"), 12, "#666")]
+    body += [text(x1, y + 28, right), text(x1, y + 44, bname("right"), 12, "#666")]
     body += dimension(x0, y + 75, x1, y + 75, length_label, offset_y=20)
     return svg(580, y + 115, body, comment)
 
@@ -538,11 +553,11 @@ def second_derivative(variable="u"):
 
 
 def cantilever_geometry():
-    body = ['<rect x="100" y="115" width="400" height="10" fill="#fff" stroke="#000" stroke-width="2"/>']
-    body += ['<line x1="100" y1="65" x2="100" y2="175" stroke="#000" stroke-width="2"/>', '<g stroke="#000" stroke-width="1">']
+    body = [f'<rect x="100" y="115" width="400" height="10" fill="{AREA}" stroke="#000" stroke-width="2"/>']
+    body += [f'<line x1="100" y1="65" x2="100" y2="175" stroke="{VALUE}" stroke-width="4"/>', '<g stroke="#000" stroke-width="1">']
     body += [f'  <line x1="100" y1="{71 + 14 * k}" x2="88" y2="{83 + 14 * k}"/>' for k in range(8)]
     body += ["</g>"] + [dot(100 + 100 * k, 120) for k in range(5)]
-    body += ['<line x1="500" y1="40" x2="500" y2="110" stroke="#000" stroke-width="2" marker-end="url(#arrow)"/>']
+    body += [f'<line x1="500" y1="40" x2="500" y2="110" stroke="{FLUX}" stroke-width="2.5" marker-end="url(#arrow-flux)"/>']
     body += [text(512, 58, f"{italic('P')} = −1000 N", anchor="start"), text(512, 76, 'node "5"', 12, "#666", "start")]
     body += [text(100, 196, "Clamped"), text(100, 212, 'node "1"', 12, "#666")]
     body += [text(300, 90, f"{italic('EI')} = 10<tspan dy=\"-6\" font-size=\"11\">5</tspan><tspan dy=\"6\">&#160;N·m²</tspan>")]
@@ -552,7 +567,7 @@ def cantilever_geometry():
 
 # ── Figures ─────────────────────────────────────────────────────────────────
 
-RECT_SIDES = [(2, 0, "bottom", 0, "bottom"), (0, 1, "left", 1, "left"), (2, 2, "top", 2, "top"), (4, 1, "right", 3, "right")]
+RECT_SIDES = [(2, 0, "bottom", "bottom", "bottom"), (0, 1, "left", "left", "left"), (2, 2, "top", "top", "top"), (4, 1, "right", "right", "right")]
 
 
 def figures():
@@ -578,7 +593,7 @@ def figures():
 
     rhomboid = load("heatConduction2DRhomFinGmsh")
     out["rhomboid-fin-geometry"] = rhomboid_geometry()
-    rhomboid_sides = [(2, 0, "bottom", 0, "bottom"), (0.5, 1, "left", 1, RHOMBOID_LEFT), (3, 2, "top", 2, "top"), (4.5, 1, "right", 3, RHOMBOID_RIGHT)]
+    rhomboid_sides = [(2, 0, "bottom", "bottom", "bottom"), (0.5, 1, "left", "left", RHOMBOID_LEFT), (3, 2, "top", "top", "top"), (4.5, 1, "right", "right", RHOMBOID_RIGHT)]
     out["rhomboid-fin-mesh"] = mesh_figure(rhomboid, rhomboid_sides, "24 quadratic quadrilaterals, 117 nodes (rhom_quad.msh)", "2D rhomboid fin: Gmsh mesh rhom_quad.msh")
     out["rhomboid-fin-results"] = contour_figure(rhomboid, rhomboid["solution"], nice_levels(85, 200, 12), f"Temperature {T} (°C)", "2D rhomboid fin: temperature contours")
 
@@ -600,7 +615,7 @@ def figures():
     front = load("solidificationFront2D")
     out["solidification-geometry"] = solidification_geometry()
     out["solidification-mesh"] = mesh_figure(front, RECT_SIDES, "12 × 8 quadratic quadrilaterals, 425 nodes", "Solidification front: structured mesh")
-    out["solidification-results"] = contour_figure(front, front["solution"], [0.25 * k for k in range(1, 8)], f"Front arrival {italic('u')} (distance from the initial front)", "Solidification front: contours of u")
+    out["solidification-results"] = contour_figure(front, front["solution"], [0.25 * k for k in range(1, 8)], f"Front arrival {italic('u')} (distance from the initial front)", "Solidification front: contours of u", color=ROBIN)
 
     cavity = load("lidDrivenCavity2DCreepingFlow")
     out["cavity-geometry"] = cavity_geometry()

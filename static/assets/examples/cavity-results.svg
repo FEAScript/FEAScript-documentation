@@ -1,65 +1,166 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740.0 360" width="740.0" height="360" font-family="sans-serif" font-size="15" fill="#000">
+<svg xmlns="http://www.w3.org/2000/svg" class="fig" viewBox="0 0 740.0 360" width="740.0" height="360" font-family="Roboto Mono, monospace" font-size="13" fill="#000">
   <!-- Lid-driven cavity: velocity vectors -->
+  <style>
+    .fig { font-family: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .fig[fill="#000"], .fig [fill="#000"] { fill: var(--fig-ink, #333333); }
+    .fig [stroke="#000"] { stroke: var(--fig-ink, #333333); }
+    .fig [fill="#666"] { fill: var(--fig-muted, #6b6960); }
+    .fig [fill="#fff"] { fill: var(--fig-bg, #fdfaf2); }
+    .fig [stroke="#fff"] { stroke: var(--fig-bg, #fdfaf2); }
+    .fig [fill="#f6efd9"] { fill: var(--fig-area, #f6efd9); }
+    .fig [stroke="#f6efd9"] { stroke: var(--fig-area, #f6efd9); }
+    .fig [stroke="#c8003f"] { stroke: var(--fig-value, #c8003f); }
+    .fig [fill="#c8003f"] { fill: var(--fig-value, #c8003f); }
+    .fig [stroke="#d4aa00"] { stroke: var(--fig-robin, #d4aa00); }
+    .fig [fill="#d4aa00"] { fill: var(--fig-robin, #d4aa00); }
+    .fig [stroke="#0086d4"] { stroke: var(--fig-flux, #0086d4); }
+    .fig [fill="#0086d4"] { fill: var(--fig-flux, #0086d4); }
+    .fig [stroke="#00a86b"] { stroke: var(--fig-zero, #00a86b); }
+    .fig [fill="#00a86b"] { fill: var(--fig-zero, #00a86b); }
+    .fig [fill="#8f7200"] { fill: var(--fig-gold-ink, #8f7200); }
+    .fig [font-size="11"] { font-size: 10px; }
+    .fig [font-size="12"] { font-size: 11px; }
+    .fig [font-size="13"] { font-size: 12px; }
+    .fig [font-size="16"] { font-size: 14px; }
+    .fig [font-size="18"] { font-size: 15px; }
+  </style>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="#000"/>
     </marker>
+    <marker id="arrow-flux" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0086d4"/>
+    </marker>
   </defs>
   <text x="370" y="30" text-anchor="middle">Velocity vectors at the element corners (the lid moves at 1 m/s)</text>
-  <defs><marker id="arrow-small" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#000" fill-opacity="0.6"/></marker></defs>
-  <line x1="153.33" y1="276.67" x2="149.97" y2="273.45" stroke="#000" stroke-width="1" stroke-opacity="0.6" marker-end="url(#arrow-small)"/>
-  <line x1="153.33" y1="233.33" x2="147.34" y2="221.84" stroke="#000" stroke-width="1" stroke-opacity="0.6" marker-end="url(#arrow-small)"/>
-  <line x1="153.33" y1="190" x2="145.57" y2="167.88" stroke="#000" stroke-width="1" stroke-opacity="0.6" marker-end="url(#arrow-small)"/>
-  <line x1="153.33" y1="146.67" x2="143.9" y2="111.38" stroke="#000" stroke-width="1" stroke-opacity="0.6" marker-end="url(#arrow-small)"/>
-  <line x1="153.33" y1="103.33" x2="150.63" y2="72.93" stroke="#000" stroke-width="1" stroke-opacity="0.6" marker-end="url(#arrow-small)"/>
-  <line x1="196.67" y1="276.67" x2="186.19" y2="272.34" stroke="#000" stroke-width="1" stroke-opacity="0.6" marker-end="url(#arrow-small)"/>
-  <line x1="196.67" y1="233.33" x2="180.09" y2="219.75" stroke="#000" stroke-width="1" stroke-opacity="0.6" marker-end="url(#arrow-small)"/>
-  <line x1="196.67" y1="190" x2="178.25" y2="166.8" stroke="#000" stroke-width="1" stroke-opacity="0.6" marker-end="url(#arrow-small)"/>
-  <line x1="196.67" y1="146.67" x2="184.06" y2="120.3" stroke="#000" stroke-width="1" stroke-opacity="0.6" marker-end="url(#arrow-small)"/>
-  <line x1="196.67" y1="103.33" x2="212.36" y2="88.54" stroke="#000" stroke-width="1" stroke-opacity="0.6" marker-end="url(#arrow-small)"/>
-  <line x1="240" y1="276.67" x2="222.63" y2="273.25" stroke="#000" stroke-width="1" stroke-opacity="0.6" marker-end="url(#arrow-small)"/>
-  <line x1="240" y1="233.33" x2="214.76" y2="223.12" stroke="#000" stroke-width="1" stroke-opacity="0.6" marker-end="url(#arrow-small)"/>
-  <line x1="240" y1="190" x2="216.33" y2="174.45" stroke="#000" stroke-width="1" stroke-opacity="0.6" marker-end="url(#arrow-small)"/>
-  <line x1="240" y1="146.67" x2="231.74" y2="131.87" stroke="#000" stroke-width="1" stroke-opacity="0.6" marker-end="url(#arrow-small)"/>
-  <line x1="240" y1="103.33" x2="272.02" y2="96.97" stroke="#000" stroke-width="1" stroke-opacity="0.6" marker-end="url(#arrow-small)"/>
-  <line x1="283.33" y1="276.67" x2="261.24" y2="274.65" stroke="#000" stroke-width="1" stroke-opacity="0.6" marker-end="url(#arrow-small)"/>
-  <line x1="283.33" y1="233.33" x2="252.87" y2="227.45" stroke="#000" stroke-width="1" stroke-opacity="0.6" marker-end="url(#arrow-small)"/>
-  <line x1="283.33" y1="190" x2="257.86" y2="181.62" stroke="#000" stroke-width="1" stroke-opacity="0.6" marker-end="url(#arrow-small)"/>
-  <line x1="283.33" y1="146.67" x2="279.33" y2="139.56" stroke="#000" stroke-width="1" stroke-opacity="0.6" marker-end="url(#arrow-small)"/>
-  <line x1="283.33" y1="103.33" x2="321.94" y2="100.54" stroke="#000" stroke-width="1" stroke-opacity="0.6" marker-end="url(#arrow-small)"/>
-  <line x1="326.67" y1="276.67" x2="302.1" y2="275.8" stroke="#000" stroke-width="1" stroke-opacity="0.6" marker-end="url(#arrow-small)"/>
-  <line x1="326.67" y1="233.33" x2="293.66" y2="230.81" stroke="#000" stroke-width="1" stroke-opacity="0.6" marker-end="url(#arrow-small)"/>
-  <line x1="326.67" y1="190" x2="300.74" y2="186.54" stroke="#000" stroke-width="1" stroke-opacity="0.6" marker-end="url(#arrow-small)"/>
-  <line x1="326.67" y1="146.67" x2="325" y2="143.88" stroke="#000" stroke-width="1" stroke-opacity="0.6" marker-end="url(#arrow-small)"/>
-  <line x1="326.67" y1="103.33" x2="368.52" y2="102.33" stroke="#000" stroke-width="1" stroke-opacity="0.6" marker-end="url(#arrow-small)"/>
-  <line x1="370" y1="276.67" x2="344.7" y2="276.67" stroke="#000" stroke-width="1" stroke-opacity="0.6" marker-end="url(#arrow-small)"/>
-  <line x1="370" y1="233.33" x2="336.26" y2="233.33" stroke="#000" stroke-width="1" stroke-opacity="0.6" marker-end="url(#arrow-small)"/>
-  <line x1="370" y1="190" x2="344" y2="190" stroke="#000" stroke-width="1" stroke-opacity="0.6" marker-end="url(#arrow-small)"/>
-  <line x1="370" y1="103.33" x2="412.62" y2="103.33" stroke="#000" stroke-width="1" stroke-opacity="0.6" marker-end="url(#arrow-small)"/>
-  <line x1="413.33" y1="276.67" x2="388.77" y2="277.54" stroke="#000" stroke-width="1" stroke-opacity="0.6" marker-end="url(#arrow-small)"/>
-  <line x1="413.33" y1="233.33" x2="380.33" y2="235.85" stroke="#000" stroke-width="1" stroke-opacity="0.6" marker-end="url(#arrow-small)"/>
-  <line x1="413.33" y1="190" x2="387.41" y2="193.46" stroke="#000" stroke-width="1" stroke-opacity="0.6" marker-end="url(#arrow-small)"/>
-  <line x1="413.33" y1="146.67" x2="411.67" y2="149.45" stroke="#000" stroke-width="1" stroke-opacity="0.6" marker-end="url(#arrow-small)"/>
-  <line x1="413.33" y1="103.33" x2="455.19" y2="104.34" stroke="#000" stroke-width="1" stroke-opacity="0.6" marker-end="url(#arrow-small)"/>
-  <line x1="456.67" y1="276.67" x2="434.57" y2="278.68" stroke="#000" stroke-width="1" stroke-opacity="0.6" marker-end="url(#arrow-small)"/>
-  <line x1="456.67" y1="233.33" x2="426.21" y2="239.22" stroke="#000" stroke-width="1" stroke-opacity="0.6" marker-end="url(#arrow-small)"/>
-  <line x1="456.67" y1="190" x2="431.2" y2="198.38" stroke="#000" stroke-width="1" stroke-opacity="0.6" marker-end="url(#arrow-small)"/>
-  <line x1="456.67" y1="146.67" x2="452.66" y2="153.77" stroke="#000" stroke-width="1" stroke-opacity="0.6" marker-end="url(#arrow-small)"/>
-  <line x1="456.67" y1="103.33" x2="495.28" y2="106.13" stroke="#000" stroke-width="1" stroke-opacity="0.6" marker-end="url(#arrow-small)"/>
-  <line x1="500" y1="276.67" x2="482.63" y2="280.08" stroke="#000" stroke-width="1" stroke-opacity="0.6" marker-end="url(#arrow-small)"/>
-  <line x1="500" y1="233.33" x2="474.76" y2="243.55" stroke="#000" stroke-width="1" stroke-opacity="0.6" marker-end="url(#arrow-small)"/>
-  <line x1="500" y1="190" x2="476.33" y2="205.55" stroke="#000" stroke-width="1" stroke-opacity="0.6" marker-end="url(#arrow-small)"/>
-  <line x1="500" y1="146.67" x2="491.74" y2="161.47" stroke="#000" stroke-width="1" stroke-opacity="0.6" marker-end="url(#arrow-small)"/>
-  <line x1="500" y1="103.33" x2="532.02" y2="109.7" stroke="#000" stroke-width="1" stroke-opacity="0.6" marker-end="url(#arrow-small)"/>
-  <line x1="543.33" y1="276.67" x2="532.86" y2="280.99" stroke="#000" stroke-width="1" stroke-opacity="0.6" marker-end="url(#arrow-small)"/>
-  <line x1="543.33" y1="233.33" x2="526.76" y2="246.92" stroke="#000" stroke-width="1" stroke-opacity="0.6" marker-end="url(#arrow-small)"/>
-  <line x1="543.33" y1="190" x2="524.91" y2="213.2" stroke="#000" stroke-width="1" stroke-opacity="0.6" marker-end="url(#arrow-small)"/>
-  <line x1="543.33" y1="146.67" x2="530.73" y2="173.03" stroke="#000" stroke-width="1" stroke-opacity="0.6" marker-end="url(#arrow-small)"/>
-  <line x1="543.33" y1="103.33" x2="559.02" y2="118.13" stroke="#000" stroke-width="1" stroke-opacity="0.6" marker-end="url(#arrow-small)"/>
-  <line x1="586.67" y1="276.67" x2="583.3" y2="279.88" stroke="#000" stroke-width="1" stroke-opacity="0.6" marker-end="url(#arrow-small)"/>
-  <line x1="586.67" y1="233.33" x2="580.68" y2="244.83" stroke="#000" stroke-width="1" stroke-opacity="0.6" marker-end="url(#arrow-small)"/>
-  <line x1="586.67" y1="190" x2="578.91" y2="212.12" stroke="#000" stroke-width="1" stroke-opacity="0.6" marker-end="url(#arrow-small)"/>
-  <line x1="586.67" y1="146.67" x2="577.23" y2="181.95" stroke="#000" stroke-width="1" stroke-opacity="0.6" marker-end="url(#arrow-small)"/>
-  <line x1="586.67" y1="103.33" x2="583.96" y2="133.73" stroke="#000" stroke-width="1" stroke-opacity="0.6" marker-end="url(#arrow-small)"/>
+  <g fill="#f6efd9" stroke="#f6efd9" stroke-width="0.5">
+    <polygon points="110,320 131.67,320 153.33,320 153.33,298.33 153.33,276.67 131.67,276.67 110,276.67 110,298.33"/>
+    <polygon points="110,276.67 131.67,276.67 153.33,276.67 153.33,255 153.33,233.33 131.67,233.33 110,233.33 110,255"/>
+    <polygon points="110,233.33 131.67,233.33 153.33,233.33 153.33,211.67 153.33,190 131.67,190 110,190 110,211.67"/>
+    <polygon points="110,190 131.67,190 153.33,190 153.33,168.33 153.33,146.67 131.67,146.67 110,146.67 110,168.33"/>
+    <polygon points="110,146.67 131.67,146.67 153.33,146.67 153.33,125 153.33,103.33 131.67,103.33 110,103.33 110,125"/>
+    <polygon points="110,103.33 131.67,103.33 153.33,103.33 153.33,81.67 153.33,60 131.67,60 110,60 110,81.67"/>
+    <polygon points="153.33,320 175,320 196.67,320 196.67,298.33 196.67,276.67 175,276.67 153.33,276.67 153.33,298.33"/>
+    <polygon points="153.33,276.67 175,276.67 196.67,276.67 196.67,255 196.67,233.33 175,233.33 153.33,233.33 153.33,255"/>
+    <polygon points="153.33,233.33 175,233.33 196.67,233.33 196.67,211.67 196.67,190 175,190 153.33,190 153.33,211.67"/>
+    <polygon points="153.33,190 175,190 196.67,190 196.67,168.33 196.67,146.67 175,146.67 153.33,146.67 153.33,168.33"/>
+    <polygon points="153.33,146.67 175,146.67 196.67,146.67 196.67,125 196.67,103.33 175,103.33 153.33,103.33 153.33,125"/>
+    <polygon points="153.33,103.33 175,103.33 196.67,103.33 196.67,81.67 196.67,60 175,60 153.33,60 153.33,81.67"/>
+    <polygon points="196.67,320 218.33,320 240,320 240,298.33 240,276.67 218.33,276.67 196.67,276.67 196.67,298.33"/>
+    <polygon points="196.67,276.67 218.33,276.67 240,276.67 240,255 240,233.33 218.33,233.33 196.67,233.33 196.67,255"/>
+    <polygon points="196.67,233.33 218.33,233.33 240,233.33 240,211.67 240,190 218.33,190 196.67,190 196.67,211.67"/>
+    <polygon points="196.67,190 218.33,190 240,190 240,168.33 240,146.67 218.33,146.67 196.67,146.67 196.67,168.33"/>
+    <polygon points="196.67,146.67 218.33,146.67 240,146.67 240,125 240,103.33 218.33,103.33 196.67,103.33 196.67,125"/>
+    <polygon points="196.67,103.33 218.33,103.33 240,103.33 240,81.67 240,60 218.33,60 196.67,60 196.67,81.67"/>
+    <polygon points="240,320 261.67,320 283.33,320 283.33,298.33 283.33,276.67 261.67,276.67 240,276.67 240,298.33"/>
+    <polygon points="240,276.67 261.67,276.67 283.33,276.67 283.33,255 283.33,233.33 261.67,233.33 240,233.33 240,255"/>
+    <polygon points="240,233.33 261.67,233.33 283.33,233.33 283.33,211.67 283.33,190 261.67,190 240,190 240,211.67"/>
+    <polygon points="240,190 261.67,190 283.33,190 283.33,168.33 283.33,146.67 261.67,146.67 240,146.67 240,168.33"/>
+    <polygon points="240,146.67 261.67,146.67 283.33,146.67 283.33,125 283.33,103.33 261.67,103.33 240,103.33 240,125"/>
+    <polygon points="240,103.33 261.67,103.33 283.33,103.33 283.33,81.67 283.33,60 261.67,60 240,60 240,81.67"/>
+    <polygon points="283.33,320 305,320 326.67,320 326.67,298.33 326.67,276.67 305,276.67 283.33,276.67 283.33,298.33"/>
+    <polygon points="283.33,276.67 305,276.67 326.67,276.67 326.67,255 326.67,233.33 305,233.33 283.33,233.33 283.33,255"/>
+    <polygon points="283.33,233.33 305,233.33 326.67,233.33 326.67,211.67 326.67,190 305,190 283.33,190 283.33,211.67"/>
+    <polygon points="283.33,190 305,190 326.67,190 326.67,168.33 326.67,146.67 305,146.67 283.33,146.67 283.33,168.33"/>
+    <polygon points="283.33,146.67 305,146.67 326.67,146.67 326.67,125 326.67,103.33 305,103.33 283.33,103.33 283.33,125"/>
+    <polygon points="283.33,103.33 305,103.33 326.67,103.33 326.67,81.67 326.67,60 305,60 283.33,60 283.33,81.67"/>
+    <polygon points="326.67,320 348.33,320 370,320 370,298.33 370,276.67 348.33,276.67 326.67,276.67 326.67,298.33"/>
+    <polygon points="326.67,276.67 348.33,276.67 370,276.67 370,255 370,233.33 348.33,233.33 326.67,233.33 326.67,255"/>
+    <polygon points="326.67,233.33 348.33,233.33 370,233.33 370,211.67 370,190 348.33,190 326.67,190 326.67,211.67"/>
+    <polygon points="326.67,190 348.33,190 370,190 370,168.33 370,146.67 348.33,146.67 326.67,146.67 326.67,168.33"/>
+    <polygon points="326.67,146.67 348.33,146.67 370,146.67 370,125 370,103.33 348.33,103.33 326.67,103.33 326.67,125"/>
+    <polygon points="326.67,103.33 348.33,103.33 370,103.33 370,81.67 370,60 348.33,60 326.67,60 326.67,81.67"/>
+    <polygon points="370,320 391.67,320 413.33,320 413.33,298.33 413.33,276.67 391.67,276.67 370,276.67 370,298.33"/>
+    <polygon points="370,276.67 391.67,276.67 413.33,276.67 413.33,255 413.33,233.33 391.67,233.33 370,233.33 370,255"/>
+    <polygon points="370,233.33 391.67,233.33 413.33,233.33 413.33,211.67 413.33,190 391.67,190 370,190 370,211.67"/>
+    <polygon points="370,190 391.67,190 413.33,190 413.33,168.33 413.33,146.67 391.67,146.67 370,146.67 370,168.33"/>
+    <polygon points="370,146.67 391.67,146.67 413.33,146.67 413.33,125 413.33,103.33 391.67,103.33 370,103.33 370,125"/>
+    <polygon points="370,103.33 391.67,103.33 413.33,103.33 413.33,81.67 413.33,60 391.67,60 370,60 370,81.67"/>
+    <polygon points="413.33,320 435,320 456.67,320 456.67,298.33 456.67,276.67 435,276.67 413.33,276.67 413.33,298.33"/>
+    <polygon points="413.33,276.67 435,276.67 456.67,276.67 456.67,255 456.67,233.33 435,233.33 413.33,233.33 413.33,255"/>
+    <polygon points="413.33,233.33 435,233.33 456.67,233.33 456.67,211.67 456.67,190 435,190 413.33,190 413.33,211.67"/>
+    <polygon points="413.33,190 435,190 456.67,190 456.67,168.33 456.67,146.67 435,146.67 413.33,146.67 413.33,168.33"/>
+    <polygon points="413.33,146.67 435,146.67 456.67,146.67 456.67,125 456.67,103.33 435,103.33 413.33,103.33 413.33,125"/>
+    <polygon points="413.33,103.33 435,103.33 456.67,103.33 456.67,81.67 456.67,60 435,60 413.33,60 413.33,81.67"/>
+    <polygon points="456.67,320 478.33,320 500,320 500,298.33 500,276.67 478.33,276.67 456.67,276.67 456.67,298.33"/>
+    <polygon points="456.67,276.67 478.33,276.67 500,276.67 500,255 500,233.33 478.33,233.33 456.67,233.33 456.67,255"/>
+    <polygon points="456.67,233.33 478.33,233.33 500,233.33 500,211.67 500,190 478.33,190 456.67,190 456.67,211.67"/>
+    <polygon points="456.67,190 478.33,190 500,190 500,168.33 500,146.67 478.33,146.67 456.67,146.67 456.67,168.33"/>
+    <polygon points="456.67,146.67 478.33,146.67 500,146.67 500,125 500,103.33 478.33,103.33 456.67,103.33 456.67,125"/>
+    <polygon points="456.67,103.33 478.33,103.33 500,103.33 500,81.67 500,60 478.33,60 456.67,60 456.67,81.67"/>
+    <polygon points="500,320 521.67,320 543.33,320 543.33,298.33 543.33,276.67 521.67,276.67 500,276.67 500,298.33"/>
+    <polygon points="500,276.67 521.67,276.67 543.33,276.67 543.33,255 543.33,233.33 521.67,233.33 500,233.33 500,255"/>
+    <polygon points="500,233.33 521.67,233.33 543.33,233.33 543.33,211.67 543.33,190 521.67,190 500,190 500,211.67"/>
+    <polygon points="500,190 521.67,190 543.33,190 543.33,168.33 543.33,146.67 521.67,146.67 500,146.67 500,168.33"/>
+    <polygon points="500,146.67 521.67,146.67 543.33,146.67 543.33,125 543.33,103.33 521.67,103.33 500,103.33 500,125"/>
+    <polygon points="500,103.33 521.67,103.33 543.33,103.33 543.33,81.67 543.33,60 521.67,60 500,60 500,81.67"/>
+    <polygon points="543.33,320 565,320 586.67,320 586.67,298.33 586.67,276.67 565,276.67 543.33,276.67 543.33,298.33"/>
+    <polygon points="543.33,276.67 565,276.67 586.67,276.67 586.67,255 586.67,233.33 565,233.33 543.33,233.33 543.33,255"/>
+    <polygon points="543.33,233.33 565,233.33 586.67,233.33 586.67,211.67 586.67,190 565,190 543.33,190 543.33,211.67"/>
+    <polygon points="543.33,190 565,190 586.67,190 586.67,168.33 586.67,146.67 565,146.67 543.33,146.67 543.33,168.33"/>
+    <polygon points="543.33,146.67 565,146.67 586.67,146.67 586.67,125 586.67,103.33 565,103.33 543.33,103.33 543.33,125"/>
+    <polygon points="543.33,103.33 565,103.33 586.67,103.33 586.67,81.67 586.67,60 565,60 543.33,60 543.33,81.67"/>
+    <polygon points="586.67,320 608.33,320 630,320 630,298.33 630,276.67 608.33,276.67 586.67,276.67 586.67,298.33"/>
+    <polygon points="586.67,276.67 608.33,276.67 630,276.67 630,255 630,233.33 608.33,233.33 586.67,233.33 586.67,255"/>
+    <polygon points="586.67,233.33 608.33,233.33 630,233.33 630,211.67 630,190 608.33,190 586.67,190 586.67,211.67"/>
+    <polygon points="586.67,190 608.33,190 630,190 630,168.33 630,146.67 608.33,146.67 586.67,146.67 586.67,168.33"/>
+    <polygon points="586.67,146.67 608.33,146.67 630,146.67 630,125 630,103.33 608.33,103.33 586.67,103.33 586.67,125"/>
+    <polygon points="586.67,103.33 608.33,103.33 630,103.33 630,81.67 630,60 608.33,60 586.67,60 586.67,81.67"/>
+  </g>
+  <defs><marker id="arrow-small" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0086d4"/></marker></defs>
+  <line x1="153.33" y1="276.67" x2="149.97" y2="273.45" stroke="#0086d4" stroke-width="1.2" marker-end="url(#arrow-small)"/>
+  <line x1="153.33" y1="233.33" x2="147.34" y2="221.84" stroke="#0086d4" stroke-width="1.2" marker-end="url(#arrow-small)"/>
+  <line x1="153.33" y1="190" x2="145.57" y2="167.88" stroke="#0086d4" stroke-width="1.2" marker-end="url(#arrow-small)"/>
+  <line x1="153.33" y1="146.67" x2="143.9" y2="111.38" stroke="#0086d4" stroke-width="1.2" marker-end="url(#arrow-small)"/>
+  <line x1="153.33" y1="103.33" x2="150.63" y2="72.93" stroke="#0086d4" stroke-width="1.2" marker-end="url(#arrow-small)"/>
+  <line x1="196.67" y1="276.67" x2="186.19" y2="272.34" stroke="#0086d4" stroke-width="1.2" marker-end="url(#arrow-small)"/>
+  <line x1="196.67" y1="233.33" x2="180.09" y2="219.75" stroke="#0086d4" stroke-width="1.2" marker-end="url(#arrow-small)"/>
+  <line x1="196.67" y1="190" x2="178.25" y2="166.8" stroke="#0086d4" stroke-width="1.2" marker-end="url(#arrow-small)"/>
+  <line x1="196.67" y1="146.67" x2="184.06" y2="120.3" stroke="#0086d4" stroke-width="1.2" marker-end="url(#arrow-small)"/>
+  <line x1="196.67" y1="103.33" x2="212.36" y2="88.54" stroke="#0086d4" stroke-width="1.2" marker-end="url(#arrow-small)"/>
+  <line x1="240" y1="276.67" x2="222.63" y2="273.25" stroke="#0086d4" stroke-width="1.2" marker-end="url(#arrow-small)"/>
+  <line x1="240" y1="233.33" x2="214.76" y2="223.12" stroke="#0086d4" stroke-width="1.2" marker-end="url(#arrow-small)"/>
+  <line x1="240" y1="190" x2="216.33" y2="174.45" stroke="#0086d4" stroke-width="1.2" marker-end="url(#arrow-small)"/>
+  <line x1="240" y1="146.67" x2="231.74" y2="131.87" stroke="#0086d4" stroke-width="1.2" marker-end="url(#arrow-small)"/>
+  <line x1="240" y1="103.33" x2="272.02" y2="96.97" stroke="#0086d4" stroke-width="1.2" marker-end="url(#arrow-small)"/>
+  <line x1="283.33" y1="276.67" x2="261.24" y2="274.65" stroke="#0086d4" stroke-width="1.2" marker-end="url(#arrow-small)"/>
+  <line x1="283.33" y1="233.33" x2="252.87" y2="227.45" stroke="#0086d4" stroke-width="1.2" marker-end="url(#arrow-small)"/>
+  <line x1="283.33" y1="190" x2="257.86" y2="181.62" stroke="#0086d4" stroke-width="1.2" marker-end="url(#arrow-small)"/>
+  <line x1="283.33" y1="146.67" x2="279.33" y2="139.56" stroke="#0086d4" stroke-width="1.2" marker-end="url(#arrow-small)"/>
+  <line x1="283.33" y1="103.33" x2="321.94" y2="100.54" stroke="#0086d4" stroke-width="1.2" marker-end="url(#arrow-small)"/>
+  <line x1="326.67" y1="276.67" x2="302.1" y2="275.8" stroke="#0086d4" stroke-width="1.2" marker-end="url(#arrow-small)"/>
+  <line x1="326.67" y1="233.33" x2="293.66" y2="230.81" stroke="#0086d4" stroke-width="1.2" marker-end="url(#arrow-small)"/>
+  <line x1="326.67" y1="190" x2="300.74" y2="186.54" stroke="#0086d4" stroke-width="1.2" marker-end="url(#arrow-small)"/>
+  <line x1="326.67" y1="146.67" x2="325" y2="143.88" stroke="#0086d4" stroke-width="1.2" marker-end="url(#arrow-small)"/>
+  <line x1="326.67" y1="103.33" x2="368.52" y2="102.33" stroke="#0086d4" stroke-width="1.2" marker-end="url(#arrow-small)"/>
+  <line x1="370" y1="276.67" x2="344.7" y2="276.67" stroke="#0086d4" stroke-width="1.2" marker-end="url(#arrow-small)"/>
+  <line x1="370" y1="233.33" x2="336.26" y2="233.33" stroke="#0086d4" stroke-width="1.2" marker-end="url(#arrow-small)"/>
+  <line x1="370" y1="190" x2="344" y2="190" stroke="#0086d4" stroke-width="1.2" marker-end="url(#arrow-small)"/>
+  <line x1="370" y1="103.33" x2="412.62" y2="103.33" stroke="#0086d4" stroke-width="1.2" marker-end="url(#arrow-small)"/>
+  <line x1="413.33" y1="276.67" x2="388.77" y2="277.54" stroke="#0086d4" stroke-width="1.2" marker-end="url(#arrow-small)"/>
+  <line x1="413.33" y1="233.33" x2="380.33" y2="235.85" stroke="#0086d4" stroke-width="1.2" marker-end="url(#arrow-small)"/>
+  <line x1="413.33" y1="190" x2="387.41" y2="193.46" stroke="#0086d4" stroke-width="1.2" marker-end="url(#arrow-small)"/>
+  <line x1="413.33" y1="146.67" x2="411.67" y2="149.45" stroke="#0086d4" stroke-width="1.2" marker-end="url(#arrow-small)"/>
+  <line x1="413.33" y1="103.33" x2="455.19" y2="104.34" stroke="#0086d4" stroke-width="1.2" marker-end="url(#arrow-small)"/>
+  <line x1="456.67" y1="276.67" x2="434.57" y2="278.68" stroke="#0086d4" stroke-width="1.2" marker-end="url(#arrow-small)"/>
+  <line x1="456.67" y1="233.33" x2="426.21" y2="239.22" stroke="#0086d4" stroke-width="1.2" marker-end="url(#arrow-small)"/>
+  <line x1="456.67" y1="190" x2="431.2" y2="198.38" stroke="#0086d4" stroke-width="1.2" marker-end="url(#arrow-small)"/>
+  <line x1="456.67" y1="146.67" x2="452.66" y2="153.77" stroke="#0086d4" stroke-width="1.2" marker-end="url(#arrow-small)"/>
+  <line x1="456.67" y1="103.33" x2="495.28" y2="106.13" stroke="#0086d4" stroke-width="1.2" marker-end="url(#arrow-small)"/>
+  <line x1="500" y1="276.67" x2="482.63" y2="280.08" stroke="#0086d4" stroke-width="1.2" marker-end="url(#arrow-small)"/>
+  <line x1="500" y1="233.33" x2="474.76" y2="243.55" stroke="#0086d4" stroke-width="1.2" marker-end="url(#arrow-small)"/>
+  <line x1="500" y1="190" x2="476.33" y2="205.55" stroke="#0086d4" stroke-width="1.2" marker-end="url(#arrow-small)"/>
+  <line x1="500" y1="146.67" x2="491.74" y2="161.47" stroke="#0086d4" stroke-width="1.2" marker-end="url(#arrow-small)"/>
+  <line x1="500" y1="103.33" x2="532.02" y2="109.7" stroke="#0086d4" stroke-width="1.2" marker-end="url(#arrow-small)"/>
+  <line x1="543.33" y1="276.67" x2="532.86" y2="280.99" stroke="#0086d4" stroke-width="1.2" marker-end="url(#arrow-small)"/>
+  <line x1="543.33" y1="233.33" x2="526.76" y2="246.92" stroke="#0086d4" stroke-width="1.2" marker-end="url(#arrow-small)"/>
+  <line x1="543.33" y1="190" x2="524.91" y2="213.2" stroke="#0086d4" stroke-width="1.2" marker-end="url(#arrow-small)"/>
+  <line x1="543.33" y1="146.67" x2="530.73" y2="173.03" stroke="#0086d4" stroke-width="1.2" marker-end="url(#arrow-small)"/>
+  <line x1="543.33" y1="103.33" x2="559.02" y2="118.13" stroke="#0086d4" stroke-width="1.2" marker-end="url(#arrow-small)"/>
+  <line x1="586.67" y1="276.67" x2="583.3" y2="279.88" stroke="#0086d4" stroke-width="1.2" marker-end="url(#arrow-small)"/>
+  <line x1="586.67" y1="233.33" x2="580.68" y2="244.83" stroke="#0086d4" stroke-width="1.2" marker-end="url(#arrow-small)"/>
+  <line x1="586.67" y1="190" x2="578.91" y2="212.12" stroke="#0086d4" stroke-width="1.2" marker-end="url(#arrow-small)"/>
+  <line x1="586.67" y1="146.67" x2="577.23" y2="181.95" stroke="#0086d4" stroke-width="1.2" marker-end="url(#arrow-small)"/>
+  <line x1="586.67" y1="103.33" x2="583.96" y2="133.73" stroke="#0086d4" stroke-width="1.2" marker-end="url(#arrow-small)"/>
   <path d="M110,320 L131.67,320 M131.67,320 L153.33,320 M110,298.33 L110,276.67 M110,320 L110,298.33 M110,255 L110,233.33 M110,276.67 L110,255 M110,211.67 L110,190 M110,233.33 L110,211.67 M110,168.33 L110,146.67 M110,190 L110,168.33 M110,125 L110,103.33 M110,146.67 L110,125 M131.67,60 L153.33,60 M110,60 L131.67,60 M110,81.67 L110,60 M110,103.33 L110,81.67 M153.33,320 L175,320 M175,320 L196.67,320 M175,60 L196.67,60 M153.33,60 L175,60 M196.67,320 L218.33,320 M218.33,320 L240,320 M218.33,60 L240,60 M196.67,60 L218.33,60 M240,320 L261.67,320 M261.67,320 L283.33,320 M261.67,60 L283.33,60 M240,60 L261.67,60 M283.33,320 L305,320 M305,320 L326.67,320 M305,60 L326.67,60 M283.33,60 L305,60 M326.67,320 L348.33,320 M348.33,320 L370,320 M348.33,60 L370,60 M326.67,60 L348.33,60 M370,320 L391.67,320 M391.67,320 L413.33,320 M391.67,60 L413.33,60 M370,60 L391.67,60 M413.33,320 L435,320 M435,320 L456.67,320 M435,60 L456.67,60 M413.33,60 L435,60 M456.67,320 L478.33,320 M478.33,320 L500,320 M478.33,60 L500,60 M456.67,60 L478.33,60 M500,320 L521.67,320 M521.67,320 L543.33,320 M521.67,60 L543.33,60 M500,60 L521.67,60 M543.33,320 L565,320 M565,320 L586.67,320 M565,60 L586.67,60 M543.33,60 L565,60 M586.67,320 L608.33,320 M608.33,320 L630,320 M630,320 L630,298.33 M630,298.33 L630,276.67 M630,276.67 L630,255 M630,255 L630,233.33 M630,233.33 L630,211.67 M630,211.67 L630,190 M630,190 L630,168.33 M630,168.33 L630,146.67 M630,146.67 L630,125 M630,125 L630,103.33 M630,103.33 L630,81.67 M630,81.67 L630,60 M608.33,60 L630,60 M586.67,60 L608.33,60" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round"/>
 </svg>

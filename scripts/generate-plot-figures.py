@@ -1,7 +1,8 @@
 """Generate the log-log plots of the documentation: convergence, comparison with Elmer and solver times.
 
-The plots follow the style of the other figures in static/assets (see scripts/figure_style.py). Their values are
-those of the tables next to each plot in the docs; update both together:
+The plots follow the style of the other figures in static/assets (see scripts/figure_style.py), with their series in
+flow blue, crimson and gold. Their values are those of the tables next to each plot in the docs; update both
+together:
 
     python3 scripts/generate-plot-figures.py
 """

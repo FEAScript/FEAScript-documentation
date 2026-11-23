@@ -1,11 +1,38 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 390" width="680" height="390" font-family="sans-serif" font-size="15" fill="#000">
+<svg xmlns="http://www.w3.org/2000/svg" class="fig" viewBox="0 0 680 390" width="680" height="390" font-family="Roboto Mono, monospace" font-size="13" fill="#000">
   <!-- Code_Aster TPLP01: Gmsh meshes read from lshape_triang_quadratic.msh and lshape_quad_quadratic.msh -->
+  <style>
+    .fig { font-family: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .fig[fill="#000"], .fig [fill="#000"] { fill: var(--fig-ink, #333333); }
+    .fig [stroke="#000"] { stroke: var(--fig-ink, #333333); }
+    .fig [fill="#666"] { fill: var(--fig-muted, #6b6960); }
+    .fig [fill="#fff"] { fill: var(--fig-bg, #fdfaf2); }
+    .fig [stroke="#fff"] { stroke: var(--fig-bg, #fdfaf2); }
+    .fig [fill="#f6efd9"] { fill: var(--fig-area, #f6efd9); }
+    .fig [stroke="#f6efd9"] { stroke: var(--fig-area, #f6efd9); }
+    .fig [stroke="#c8003f"] { stroke: var(--fig-value, #c8003f); }
+    .fig [fill="#c8003f"] { fill: var(--fig-value, #c8003f); }
+    .fig [stroke="#d4aa00"] { stroke: var(--fig-robin, #d4aa00); }
+    .fig [fill="#d4aa00"] { fill: var(--fig-robin, #d4aa00); }
+    .fig [stroke="#0086d4"] { stroke: var(--fig-flux, #0086d4); }
+    .fig [fill="#0086d4"] { fill: var(--fig-flux, #0086d4); }
+    .fig [stroke="#00a86b"] { stroke: var(--fig-zero, #00a86b); }
+    .fig [fill="#00a86b"] { fill: var(--fig-zero, #00a86b); }
+    .fig [fill="#8f7200"] { fill: var(--fig-gold-ink, #8f7200); }
+    .fig [font-size="11"] { font-size: 10px; }
+    .fig [font-size="12"] { font-size: 11px; }
+    .fig [font-size="13"] { font-size: 12px; }
+    .fig [font-size="16"] { font-size: 14px; }
+    .fig [font-size="18"] { font-size: 15px; }
+  </style>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="#000"/>
     </marker>
+    <marker id="arrow-flux" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0086d4"/>
+    </marker>
   </defs>
-  <g fill="none" stroke="#000" stroke-width="0.6" stroke-opacity="0.45" stroke-linejoin="round">
+  <g fill="#f6efd9" stroke="#000" stroke-width="0.6" stroke-opacity="0.45" stroke-linejoin="round">
     <polygon points="84.65,201.68 92.33,200.84 100,200 97.77,192.86 95.53,185.71 90.09,193.7"/>
     <polygon points="81.2,187.36 82.93,194.52 84.65,201.68 90.09,193.7 95.53,185.71 88.37,186.54"/>
     <polygon points="157.45,196.97 158.73,198.49 160,200 160.77,198.27 161.54,196.55 159.5,196.76"/>
@@ -628,7 +655,7 @@
   <polygon points="40,320 160,320 160,200 280,200 280,80 40,80" fill="none" stroke="#000" stroke-width="2" stroke-linejoin="round"/>
   <text x="160" y="352" text-anchor="middle">618 quadratic triangles</text>
   <text x="160" y="370" font-size="12" fill="#666" text-anchor="middle">lshape_triang_quadratic.msh</text>
-  <g fill="none" stroke="#000" stroke-width="0.6" stroke-opacity="0.45" stroke-linejoin="round">
+  <g fill="#f6efd9" stroke="#000" stroke-width="0.6" stroke-opacity="0.45" stroke-linejoin="round">
     <polygon points="522.17,162.63 517.66,164.97 513.16,167.3 514.76,171.48 516.36,175.66 520.89,173.95 525.42,172.23 523.79,167.43"/>
     <polygon points="374.45,108.06 374.38,115.05 374.3,122.05 381.97,120.99 389.64,119.93 389.51,113.18 389.38,106.43 381.91,107.24"/>
     <polygon points="386.18,279.74 379.66,278.86 373.14,277.98 373.31,285.05 373.48,292.13 380.35,292.53 387.21,292.93 386.69,286.33"/>

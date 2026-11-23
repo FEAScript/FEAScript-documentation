@@ -1,24 +1,55 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 440" width="640" height="440" font-family="sans-serif" font-size="15" fill="#000">
+<svg xmlns="http://www.w3.org/2000/svg" class="fig" viewBox="0 0 640 440" width="640" height="440" font-family="Roboto Mono, monospace" font-size="13" fill="#000">
   <!-- NAFEMS T4: 0.6 m x 1.0 m plate, point E at (0.6, 0.2) -->
+  <style>
+    .fig { font-family: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .fig[fill="#000"], .fig [fill="#000"] { fill: var(--fig-ink, #333333); }
+    .fig [stroke="#000"] { stroke: var(--fig-ink, #333333); }
+    .fig [fill="#666"] { fill: var(--fig-muted, #6b6960); }
+    .fig [fill="#fff"] { fill: var(--fig-bg, #fdfaf2); }
+    .fig [stroke="#fff"] { stroke: var(--fig-bg, #fdfaf2); }
+    .fig [fill="#f6efd9"] { fill: var(--fig-area, #f6efd9); }
+    .fig [stroke="#f6efd9"] { stroke: var(--fig-area, #f6efd9); }
+    .fig [stroke="#c8003f"] { stroke: var(--fig-value, #c8003f); }
+    .fig [fill="#c8003f"] { fill: var(--fig-value, #c8003f); }
+    .fig [stroke="#d4aa00"] { stroke: var(--fig-robin, #d4aa00); }
+    .fig [fill="#d4aa00"] { fill: var(--fig-robin, #d4aa00); }
+    .fig [stroke="#0086d4"] { stroke: var(--fig-flux, #0086d4); }
+    .fig [fill="#0086d4"] { fill: var(--fig-flux, #0086d4); }
+    .fig [stroke="#00a86b"] { stroke: var(--fig-zero, #00a86b); }
+    .fig [fill="#00a86b"] { fill: var(--fig-zero, #00a86b); }
+    .fig [fill="#8f7200"] { fill: var(--fig-gold-ink, #8f7200); }
+    .fig [font-size="11"] { font-size: 10px; }
+    .fig [font-size="12"] { font-size: 11px; }
+    .fig [font-size="13"] { font-size: 12px; }
+    .fig [font-size="16"] { font-size: 14px; }
+    .fig [font-size="18"] { font-size: 15px; }
+  </style>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="#000"/>
     </marker>
+    <marker id="arrow-flux" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0086d4"/>
+    </marker>
   </defs>
-  <polygon points="240,330 396,330 396,70 240,70" fill="none" stroke="#000" stroke-width="2" stroke-linejoin="round"/>
+  <polygon points="240,330 396,330 396,70 240,70" fill="#f6efd9" stroke="#000" stroke-width="2" stroke-linejoin="round"/>
+  <polyline points="240,330 396,330" fill="none" stroke="#c8003f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="240,330 240,70" fill="none" stroke="#00a86b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="240,70 396,70" fill="none" stroke="#d4aa00" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="396,330 396,70" fill="none" stroke="#d4aa00" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
   <text x="318" y="352" text-anchor="middle"><tspan font-style="italic">T</tspan> = 100 °C</text>
-  <text x="318" y="368" font-size="12" fill="#666" text-anchor="middle">boundary "0"</text>
+  <text x="318" y="368" font-size="12" fill="#666" text-anchor="middle">"bottom"</text>
   <text x="226" y="200" text-anchor="middle" transform="rotate(-90 226 200)">Insulated</text>
-  <text x="210" y="200" font-size="12" fill="#666" text-anchor="middle" transform="rotate(-90 210 200)">boundary "1" (unspecified)</text>
+  <text x="210" y="200" font-size="12" fill="#666" text-anchor="middle" transform="rotate(-90 210 200)">"left" (no condition)</text>
   <text x="318" y="58" text-anchor="middle">Convection, <tspan font-style="italic">h</tspan> = 750 W/(m²·K), <tspan font-style="italic">T</tspan><tspan dy="4" font-size="11">∞</tspan><tspan dy="-4"></tspan> = 0 °C</text>
-  <text x="318" y="40" font-size="12" fill="#666" text-anchor="middle">boundary "2"</text>
+  <text x="318" y="40" font-size="12" fill="#666" text-anchor="middle">"top"</text>
   <text x="416" y="200" text-anchor="middle" transform="rotate(90 416 200)">Convection</text>
-  <text x="432" y="200" font-size="12" fill="#666" text-anchor="middle" transform="rotate(90 432 200)">boundary "3"</text>
+  <text x="432" y="200" font-size="12" fill="#666" text-anchor="middle" transform="rotate(90 432 200)">"right"</text>
   <text x="318" y="205" text-anchor="middle"><tspan font-style="italic">k</tspan> = 52 W/(m·K)</text>
-  <circle cx="396" cy="278" r="4" fill="#000" stroke="#000" stroke-width="1"/>
+  <circle cx="396" cy="278" r="4" fill="#000" stroke="#000" stroke-width="1.2"/>
   <text x="386" y="283" text-anchor="end">E</text>
   <text x="386" y="299" font-size="12" fill="#666" text-anchor="end">(0.6, 0.2)</text>
-  <circle cx="240" cy="330" r="3" fill="#000" stroke="#000" stroke-width="1"/>
+  <circle cx="240" cy="330" r="3" fill="#000" stroke="#000" stroke-width="1.2"/>
   <text x="234" y="350" font-size="13" text-anchor="middle">(0, 0)</text>
   <line x1="240" y1="400" x2="396" y2="400" stroke="#000" stroke-width="1" stroke-dasharray="4 3" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
   <text x="318" y="420" text-anchor="middle">0.6 m</text>

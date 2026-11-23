@@ -1,37 +1,70 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 560" width="640" height="560" font-family="sans-serif" font-size="15" fill="#000">
+<svg xmlns="http://www.w3.org/2000/svg" class="fig" viewBox="0 0 640 560" width="640" height="560" font-family="Roboto Mono, monospace" font-size="13" fill="#000">
   <!-- Code_Aster TPLP302: 0.2 m x 2 m strip, broken above y = 0.3 m, points E to K -->
+  <style>
+    .fig { font-family: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .fig[fill="#000"], .fig [fill="#000"] { fill: var(--fig-ink, #333333); }
+    .fig [stroke="#000"] { stroke: var(--fig-ink, #333333); }
+    .fig [fill="#666"] { fill: var(--fig-muted, #6b6960); }
+    .fig [fill="#fff"] { fill: var(--fig-bg, #fdfaf2); }
+    .fig [stroke="#fff"] { stroke: var(--fig-bg, #fdfaf2); }
+    .fig [fill="#f6efd9"] { fill: var(--fig-area, #f6efd9); }
+    .fig [stroke="#f6efd9"] { stroke: var(--fig-area, #f6efd9); }
+    .fig [stroke="#c8003f"] { stroke: var(--fig-value, #c8003f); }
+    .fig [fill="#c8003f"] { fill: var(--fig-value, #c8003f); }
+    .fig [stroke="#d4aa00"] { stroke: var(--fig-robin, #d4aa00); }
+    .fig [fill="#d4aa00"] { fill: var(--fig-robin, #d4aa00); }
+    .fig [stroke="#0086d4"] { stroke: var(--fig-flux, #0086d4); }
+    .fig [fill="#0086d4"] { fill: var(--fig-flux, #0086d4); }
+    .fig [stroke="#00a86b"] { stroke: var(--fig-zero, #00a86b); }
+    .fig [fill="#00a86b"] { fill: var(--fig-zero, #00a86b); }
+    .fig [fill="#8f7200"] { fill: var(--fig-gold-ink, #8f7200); }
+    .fig [font-size="11"] { font-size: 10px; }
+    .fig [font-size="12"] { font-size: 11px; }
+    .fig [font-size="13"] { font-size: 12px; }
+    .fig [font-size="16"] { font-size: 14px; }
+    .fig [font-size="18"] { font-size: 15px; }
+  </style>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="#000"/>
     </marker>
+    <marker id="arrow-flux" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0086d4"/>
+    </marker>
   </defs>
+  <rect x="220" y="150" width="200" height="300" fill="#f6efd9"/>
+  <rect x="220" y="80" width="200" height="40" fill="#f6efd9"/>
   <polyline points="220,150 220,450 420,450 420,150" fill="none" stroke="#000" stroke-width="2" stroke-linejoin="round"/>
   <polyline points="220,120 220,80 420,80 420,120" fill="none" stroke="#000" stroke-width="2" stroke-linejoin="round"/>
   <polyline points="214,146 240.5,154 267,146 293.5,154 320,146 346.5,154 373,146 399.5,154 426,146" fill="none" stroke="#000" stroke-width="1"/>
   <polyline points="214,116 240.5,124 267,116 293.5,124 320,116 346.5,124 373,116 399.5,124 426,116" fill="none" stroke="#000" stroke-width="1"/>
+  <polyline points="220,150 220,450 420,450 420,150" fill="none" stroke="#c8003f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="220,120 220,82" fill="none" stroke="#c8003f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="420,120 420,82" fill="none" stroke="#c8003f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="220,80 420,80" fill="none" stroke="#00a86b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
   <text x="320" y="472" text-anchor="middle"><tspan font-style="italic">T</tspan> = 100 °C</text>
-  <text x="320" y="488" font-size="12" fill="#666" text-anchor="middle">boundary "0"</text>
+  <text x="320" y="488" font-size="12" fill="#666" text-anchor="middle">"bottom"</text>
   <text x="206" y="300" text-anchor="middle" transform="rotate(-90 206 300)"><tspan font-style="italic">T</tspan> = 0 °C</text>
-  <text x="190" y="300" font-size="12" fill="#666" text-anchor="middle" transform="rotate(-90 190 300)">boundary "1"</text>
+  <text x="190" y="300" font-size="12" fill="#666" text-anchor="middle" transform="rotate(-90 190 300)">"left"</text>
   <text x="320" y="68" text-anchor="middle">Insulated</text>
-  <text x="320" y="50" font-size="12" fill="#666" text-anchor="middle">boundary "2" (unspecified)</text>
+  <text x="320" y="50" font-size="12" fill="#666" text-anchor="middle">"top" (no condition)</text>
   <text x="440" y="300" text-anchor="middle" transform="rotate(90 440 300)"><tspan font-style="italic">T</tspan> = 0 °C</text>
-  <text x="456" y="300" font-size="12" fill="#666" text-anchor="middle" transform="rotate(90 456 300)">boundary "3"</text>
-  <circle cx="270" cy="400" r="3" fill="#000" stroke="#000" stroke-width="1"/>
+  <text x="456" y="300" font-size="12" fill="#666" text-anchor="middle" transform="rotate(90 456 300)">"right"</text>
+  <circle cx="270" cy="400" r="3" fill="#000" stroke="#000" stroke-width="1.2"/>
   <text x="277" y="395" font-size="13">E</text>
-  <circle cx="270" cy="350" r="3" fill="#000" stroke="#000" stroke-width="1"/>
+  <circle cx="270" cy="350" r="3" fill="#000" stroke="#000" stroke-width="1.2"/>
   <text x="277" y="345" font-size="13">F</text>
-  <circle cx="270" cy="300" r="3" fill="#000" stroke="#000" stroke-width="1"/>
+  <circle cx="270" cy="300" r="3" fill="#000" stroke="#000" stroke-width="1.2"/>
   <text x="277" y="295" font-size="13">G</text>
-  <circle cx="320" cy="400" r="3" fill="#000" stroke="#000" stroke-width="1"/>
+  <circle cx="320" cy="400" r="3" fill="#000" stroke="#000" stroke-width="1.2"/>
   <text x="327" y="395" font-size="13">H</text>
-  <circle cx="320" cy="350" r="3" fill="#000" stroke="#000" stroke-width="1"/>
+  <circle cx="320" cy="350" r="3" fill="#000" stroke="#000" stroke-width="1.2"/>
   <text x="327" y="345" font-size="13">I</text>
-  <circle cx="320" cy="300" r="3" fill="#000" stroke="#000" stroke-width="1"/>
+  <circle cx="320" cy="300" r="3" fill="#000" stroke="#000" stroke-width="1.2"/>
   <text x="327" y="295" font-size="13">J</text>
-  <circle cx="320" cy="250" r="3" fill="#000" stroke="#000" stroke-width="1"/>
+  <circle cx="320" cy="250" r="3" fill="#000" stroke="#000" stroke-width="1.2"/>
   <text x="327" y="245" font-size="13">K</text>
-  <circle cx="220" cy="450" r="3" fill="#000" stroke="#000" stroke-width="1"/>
+  <circle cx="220" cy="450" r="3" fill="#000" stroke="#000" stroke-width="1.2"/>
   <text x="214" y="470" font-size="13" text-anchor="middle">(0, 0)</text>
   <line x1="220" y1="520" x2="420" y2="520" stroke="#000" stroke-width="1" stroke-dasharray="4 3" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
   <text x="320" y="540" text-anchor="middle">0.2 m</text>

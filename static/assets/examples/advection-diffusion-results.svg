@@ -1,11 +1,38 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360" font-family="sans-serif" font-size="15" fill="#000">
+<svg xmlns="http://www.w3.org/2000/svg" class="fig" viewBox="0 0 640 360" width="640" height="360" font-family="Roboto Mono, monospace" font-size="13" fill="#000">
   <!-- Advection-diffusion: solution -->
+  <style>
+    .fig { font-family: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .fig[fill="#000"], .fig [fill="#000"] { fill: var(--fig-ink, #333333); }
+    .fig [stroke="#000"] { stroke: var(--fig-ink, #333333); }
+    .fig [fill="#666"] { fill: var(--fig-muted, #6b6960); }
+    .fig [fill="#fff"] { fill: var(--fig-bg, #fdfaf2); }
+    .fig [stroke="#fff"] { stroke: var(--fig-bg, #fdfaf2); }
+    .fig [fill="#f6efd9"] { fill: var(--fig-area, #f6efd9); }
+    .fig [stroke="#f6efd9"] { stroke: var(--fig-area, #f6efd9); }
+    .fig [stroke="#c8003f"] { stroke: var(--fig-value, #c8003f); }
+    .fig [fill="#c8003f"] { fill: var(--fig-value, #c8003f); }
+    .fig [stroke="#d4aa00"] { stroke: var(--fig-robin, #d4aa00); }
+    .fig [fill="#d4aa00"] { fill: var(--fig-robin, #d4aa00); }
+    .fig [stroke="#0086d4"] { stroke: var(--fig-flux, #0086d4); }
+    .fig [fill="#0086d4"] { fill: var(--fig-flux, #0086d4); }
+    .fig [stroke="#00a86b"] { stroke: var(--fig-zero, #00a86b); }
+    .fig [fill="#00a86b"] { fill: var(--fig-zero, #00a86b); }
+    .fig [fill="#8f7200"] { fill: var(--fig-gold-ink, #8f7200); }
+    .fig [font-size="11"] { font-size: 10px; }
+    .fig [font-size="12"] { font-size: 11px; }
+    .fig [font-size="13"] { font-size: 12px; }
+    .fig [font-size="16"] { font-size: 14px; }
+    .fig [font-size="18"] { font-size: 15px; }
+  </style>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="#000"/>
     </marker>
+    <marker id="arrow-flux" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0086d4"/>
+    </marker>
   </defs>
-  <g stroke="#000" stroke-width="0.6" stroke-opacity="0.25">
+  <g stroke="#000" stroke-width="0.6" stroke-opacity="0.2">
     <line x1="90" y1="30" x2="90" y2="300"/>
     <line x1="192" y1="30" x2="192" y2="300"/>
     <line x1="294" y1="30" x2="294" y2="300"/>
@@ -31,26 +58,26 @@
   <text x="82" y="34" font-size="13" text-anchor="end">1</text>
   <text x="345" y="346" text-anchor="middle"><tspan font-style="italic">x</tspan></text>
   <text x="24" y="165" text-anchor="middle" transform="rotate(-90 24 165)"><tspan font-style="italic">u</tspan></text>
-  <polyline points="90,30 102.75,30.49 115.5,31.12 128.25,31.92 141,32.96 153.75,34.29 166.5,36 179.25,38.19 192,41.01 204.75,44.62 217.5,49.26 230.25,55.22 243,62.87 255.75,72.68 268.5,85.26 281.25,101.25 294,121.16 306.75,144.97 319.5,171.28 332.25,197.45 345,219.95 357.75,236.33 370.5,246.24 383.25,251.11 396,253.06 408.75,253.68 421.5,253.84 434.25,253.87 447,253.87 459.75,253.87 472.5,253.87 485.25,253.87 498,253.87 510.75,253.87 523.5,253.87 536.25,253.87 549,253.87 561.75,253.87 574.5,253.87 587.25,253.87 600,253.87" fill="none" stroke="#000" stroke-width="1.5"/>
-  <circle cx="90" cy="30" r="3.5" fill="#fff" stroke="#000" stroke-width="1"/>
-  <circle cx="115.5" cy="31.12" r="3.5" fill="#fff" stroke="#000" stroke-width="1"/>
-  <circle cx="141" cy="32.96" r="3.5" fill="#fff" stroke="#000" stroke-width="1"/>
-  <circle cx="166.5" cy="36" r="3.5" fill="#fff" stroke="#000" stroke-width="1"/>
-  <circle cx="192" cy="41.01" r="3.5" fill="#fff" stroke="#000" stroke-width="1"/>
-  <circle cx="217.5" cy="49.26" r="3.5" fill="#fff" stroke="#000" stroke-width="1"/>
-  <circle cx="243" cy="62.87" r="3.5" fill="#fff" stroke="#000" stroke-width="1"/>
-  <circle cx="268.5" cy="85.26" r="3.5" fill="#fff" stroke="#000" stroke-width="1"/>
-  <circle cx="294" cy="121.16" r="3.5" fill="#fff" stroke="#000" stroke-width="1"/>
-  <circle cx="319.5" cy="171.28" r="3.5" fill="#fff" stroke="#000" stroke-width="1"/>
-  <circle cx="345" cy="219.95" r="3.5" fill="#fff" stroke="#000" stroke-width="1"/>
-  <circle cx="370.5" cy="246.24" r="3.5" fill="#fff" stroke="#000" stroke-width="1"/>
-  <circle cx="396" cy="253.06" r="3.5" fill="#fff" stroke="#000" stroke-width="1"/>
-  <circle cx="421.5" cy="253.84" r="3.5" fill="#fff" stroke="#000" stroke-width="1"/>
-  <circle cx="447" cy="253.87" r="3.5" fill="#fff" stroke="#000" stroke-width="1"/>
-  <circle cx="472.5" cy="253.87" r="3.5" fill="#fff" stroke="#000" stroke-width="1"/>
-  <circle cx="498" cy="253.87" r="3.5" fill="#fff" stroke="#000" stroke-width="1"/>
-  <circle cx="523.5" cy="253.87" r="3.5" fill="#fff" stroke="#000" stroke-width="1"/>
-  <circle cx="549" cy="253.87" r="3.5" fill="#fff" stroke="#000" stroke-width="1"/>
-  <circle cx="574.5" cy="253.87" r="3.5" fill="#fff" stroke="#000" stroke-width="1"/>
-  <circle cx="600" cy="253.87" r="3.5" fill="#fff" stroke="#000" stroke-width="1"/>
+  <polyline points="90,30 102.75,30.49 115.5,31.12 128.25,31.92 141,32.96 153.75,34.29 166.5,36 179.25,38.19 192,41.01 204.75,44.62 217.5,49.26 230.25,55.22 243,62.87 255.75,72.68 268.5,85.26 281.25,101.25 294,121.16 306.75,144.97 319.5,171.28 332.25,197.45 345,219.95 357.75,236.33 370.5,246.24 383.25,251.11 396,253.06 408.75,253.68 421.5,253.84 434.25,253.87 447,253.87 459.75,253.87 472.5,253.87 485.25,253.87 498,253.87 510.75,253.87 523.5,253.87 536.25,253.87 549,253.87 561.75,253.87 574.5,253.87 587.25,253.87 600,253.87" fill="none" stroke="#0086d4" stroke-width="2"/>
+  <circle cx="90" cy="30" r="3.5" fill="#fff" stroke="#0086d4" stroke-width="1.2"/>
+  <circle cx="115.5" cy="31.12" r="3.5" fill="#fff" stroke="#0086d4" stroke-width="1.2"/>
+  <circle cx="141" cy="32.96" r="3.5" fill="#fff" stroke="#0086d4" stroke-width="1.2"/>
+  <circle cx="166.5" cy="36" r="3.5" fill="#fff" stroke="#0086d4" stroke-width="1.2"/>
+  <circle cx="192" cy="41.01" r="3.5" fill="#fff" stroke="#0086d4" stroke-width="1.2"/>
+  <circle cx="217.5" cy="49.26" r="3.5" fill="#fff" stroke="#0086d4" stroke-width="1.2"/>
+  <circle cx="243" cy="62.87" r="3.5" fill="#fff" stroke="#0086d4" stroke-width="1.2"/>
+  <circle cx="268.5" cy="85.26" r="3.5" fill="#fff" stroke="#0086d4" stroke-width="1.2"/>
+  <circle cx="294" cy="121.16" r="3.5" fill="#fff" stroke="#0086d4" stroke-width="1.2"/>
+  <circle cx="319.5" cy="171.28" r="3.5" fill="#fff" stroke="#0086d4" stroke-width="1.2"/>
+  <circle cx="345" cy="219.95" r="3.5" fill="#fff" stroke="#0086d4" stroke-width="1.2"/>
+  <circle cx="370.5" cy="246.24" r="3.5" fill="#fff" stroke="#0086d4" stroke-width="1.2"/>
+  <circle cx="396" cy="253.06" r="3.5" fill="#fff" stroke="#0086d4" stroke-width="1.2"/>
+  <circle cx="421.5" cy="253.84" r="3.5" fill="#fff" stroke="#0086d4" stroke-width="1.2"/>
+  <circle cx="447" cy="253.87" r="3.5" fill="#fff" stroke="#0086d4" stroke-width="1.2"/>
+  <circle cx="472.5" cy="253.87" r="3.5" fill="#fff" stroke="#0086d4" stroke-width="1.2"/>
+  <circle cx="498" cy="253.87" r="3.5" fill="#fff" stroke="#0086d4" stroke-width="1.2"/>
+  <circle cx="523.5" cy="253.87" r="3.5" fill="#fff" stroke="#0086d4" stroke-width="1.2"/>
+  <circle cx="549" cy="253.87" r="3.5" fill="#fff" stroke="#0086d4" stroke-width="1.2"/>
+  <circle cx="574.5" cy="253.87" r="3.5" fill="#fff" stroke="#0086d4" stroke-width="1.2"/>
+  <circle cx="600" cy="253.87" r="3.5" fill="#fff" stroke="#0086d4" stroke-width="1.2"/>
 </svg>

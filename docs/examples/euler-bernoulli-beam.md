@@ -30,7 +30,7 @@ Source:
 
 ### Geometry and mesh
 
-![Beam with a clamped end, a roller with an applied moment, and a spring with an applied force](/assets/beam-conditions.svg)
+![Beam with a clamped end, a roller with an applied moment, and a spring with an applied force](/assets/fundamentals/beam-conditions.svg)
 
 The mesh has 2 elements, with nodes 1, 2 and 3 at the clamp, the roller and the spring.
 

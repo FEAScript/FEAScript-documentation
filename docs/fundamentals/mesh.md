@@ -38,7 +38,7 @@ model.setMeshConfig({ elementOrder: "quadratic", divisions: 20 }); // 20 quadrat
 `{ rectangle: [width, height] }` is the rectangle $0 \le x \le width$, $0 \le y \le height$. Its boundaries are
 `"bottom"` ($y = 0$), `"right"` ($x = width$), `"top"` ($y = height$) and `"left"` ($x = 0$).
 
-![Boundary names of the line and the rectangle](/assets/mesh-boundaries.svg)
+![Boundary names of the line and the rectangle](/assets/fundamentals/mesh-boundaries.svg)
 
 ### Polygon with holes
 
@@ -151,7 +151,7 @@ model.setGeometry({
 model.setMeshConfig({ elements: "quadrilaterals", elementOrder: "linear", divisions: [6, 4] });
 ```
 
-![A 6 by 4 mesh of quadrilaterals mapped onto a trapezoid](/assets/skewed-mesh.svg)
+![A 6 by 4 mesh of quadrilaterals mapped onto a trapezoid](/assets/fundamentals/skewed-mesh.svg)
 
 #### Node numbering
 
