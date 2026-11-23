@@ -69,8 +69,8 @@ supported by each model.
 The top-level `maxIterations` and `tolerance` apply to the Newton–Raphson method in nonlinear models, and to the
 Jacobi solvers when `solver` does not set them; see [Solvers](../fundamentals/solvers.mdx) for their defaults.
 
-The model names of FEAScript 0.3, with a `Script` suffix (for example `"heatConductionScript"`), still work, with a
-warning; they will be removed in a future version, in 0.7.0 at the earliest.
+The model names of FEAScript 0.3 have a `Script` suffix, for example `"heatConductionScript"`. They still work,
+with a warning. They will be removed in a future version, in 0.7.0 at the earliest.
 
 ```javascript
 model.setModelConfig("heatConduction", {
@@ -84,14 +84,23 @@ model.setModelConfig("heatConduction", {
 
 ### `setGeometry(geometry)`
 
-Sets the domain and names its boundaries: `{ line: length }`, `{ rectangle: [width, height] }` or
-`{ shape, holes, points }`, a polygon with holes whose boundaries are named, written as a path `{ start, boundaries: [{ name, to }] }`. See [Mesh](../fundamentals/mesh.md#geometry) for the forms and the boundary names. The geometry is
-checked at once: a polygon that is not simple, a hole outside the shape or inside another hole, or a point
-outside the domain throws a `FEAScriptError` of code `"INVALID_INPUT"` listing every problem.
+Sets the domain and names its boundaries. The geometry has one of these forms:
+
+- `{ line: length }`;
+- `{ rectangle: [width, height] }`;
+- `{ shape, holes, points }`: a polygon with holes and named boundaries, written as a path
+  `{ start, boundaries: [{ name, to }] }`.
+
+For the forms and the boundary names, see [Mesh](../fundamentals/mesh.md#geometry).
+
+FEAScript checks the geometry immediately. A polygon that is not simple, a hole outside the shape or inside
+another hole, or a point outside the domain throws a `FEAScriptError` with the code `INVALID_INPUT`. The error
+lists every problem.
 
 ### `setMeshConfig(meshConfig)`
 
-Sets how the geometry is meshed. The mesh is generated at the first solve (or by `getMesh()`).
+Sets how to mesh the geometry. FEAScript generates the mesh at the first solve, or at the first call to
+`getMesh()`.
 
 | Property       | Type                   | Description                                                                                                    |
 | -------------- | ---------------------- | -------------------------------------------------------------------------------------------------------------- |
@@ -109,13 +118,13 @@ The mesh settings of FEAScript 0.3 (`meshDimension`, `numElementsX`, `maxX`, `nu
 ### `setMesh(mesh)`
 
 Sets the mesh directly: a mesh imported with [`importGmshMesh`](./gmsh-import.md), or generated with
-[`generateTriangleMesh` or `generateQuadrilateralMesh`](./mesh-generators.md). The geometry and the mesh
-configuration are then not used. The boundaries of the mesh are keyed by their names.
+[`generateTriangleMesh` or `generateQuadrilateralMesh`](./mesh-generators.md). The model then does not use the
+geometry and the mesh configuration. The boundary names of the mesh are the keys for the boundary conditions.
 
 ### `getMesh()`
 
-Returns the [mesh object](../fundamentals/mesh.md#meshes-as-objects) of the model, generating it from the
-geometry and the mesh configuration at the first call. `getMeshDimension()` returns `"1D"` or `"2D"`.
+Returns the [mesh object](../fundamentals/mesh.md#meshes-as-objects) of the model. At the first call, it
+generates the mesh from the geometry and the mesh configuration. `getMeshDimension()` returns `"1D"` or `"2D"`.
 
 ### `addBoundaryCondition(boundaryKey, condition)`
 
@@ -126,18 +135,21 @@ Adds a boundary condition, or replaces the condition of a boundary that already 
 | `boundaryKey` | `string` | The name of a boundary of the geometry or the mesh (for example `"top"`, see [Boundary names](../fundamentals/mesh.md#boundary-names)), or the node number for the Euler–Bernoulli beam |
 | `condition`   | `object` | The condition type and its named parameters, for example `{ type: "convection", h: 1, ambientTemperature: 20 }`; for the Euler–Bernoulli beam, one such object or a list of them        |
 
-See [Boundary conditions](../fundamentals/boundary-conditions.md) for the condition types of each model. A
-condition object with no or an unknown type, or with a missing or unknown parameter, throws a `FEAScriptError`
-with the code `INVALID_INPUT` when it is added; the other problems (a type that the selected model does not
-have, a value that is not a number, a boundary that is not in the mesh) are reported when `solve()` runs (see
-[Checks](../fundamentals/boundary-conditions.md#checks)). The array form of FEAScript 0.3, for example
-`["convection", 1, 20]`, still works, with a warning.
+For the condition types of each model, see [Boundary conditions](../fundamentals/boundary-conditions.md).
+FEAScript checks a condition at two times (see [Checks](../fundamentals/boundary-conditions.md#checks)):
+
+- When the condition is added: a condition object with no type or an unknown type, or with a missing or unknown
+  parameter, throws a `FEAScriptError` with the code `INVALID_INPUT`.
+- When `solve()` runs: the other problems are reported, such as a type that the selected model does not have, a
+  value that is not a number, or a boundary that is not in the mesh.
+
+The array form of FEAScript 0.3, for example `["convection", 1, 20]`, still works, with a warning.
 
 ### `setSolverMethod(solverMethod)`
 
-Deprecated: use the `solver` option of `setModelConfig`, for example
+Deprecated. Use the `solver` option of `setModelConfig` instead, for example
 `setModelConfig("heatConduction", { solver: { method: "jacobi" } })`. `setSolverMethod` still selects the
-linear system solver, with a warning, and will be removed in a future version.
+linear system solver, with a warning. It will be removed in a future version.
 
 ### `solve(options)`
 
@@ -159,12 +171,14 @@ Returns an object with:
 | `info`                               | `object`       | The run report (see below)                                               |
 
 For scalar models (heat conduction, general-form PDE, front propagation), `solutionVector` has one value per
-node, in the order of `nodesCoordinates`, and there is no `fields` property. The
-[creeping flow](../models/creeping-flow.md#results) (`velocityMagnitude`, `u`, `v`, `p`) and
-[Euler–Bernoulli beam](../models/euler-bernoulli-beam.md#results) (`w`, `theta`) models have more unknowns per
-node: `fields` holds each of them as a `Float64Array` with one value per node, ready to plot or post-process.
+node, in the order of `nodesCoordinates`. These models have no `fields` property.
 
-`info` reports how the solve went, with the same properties for every model and solver method:
+The [creeping flow](../models/creeping-flow.md#results) (`velocityMagnitude`, `u`, `v`, `p`) and
+[Euler–Bernoulli beam](../models/euler-bernoulli-beam.md#results) (`w`, `theta`) models have more unknowns per
+node. For these models, `fields` holds each named field as a `Float64Array` with one value per node, ready to
+plot or post-process.
+
+`info` reports the result of the solve. It has the same properties for every model and solver method:
 
 | Property     | Type             | Description                                                                                                                                                          |
 | ------------ | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -180,9 +194,11 @@ const { info } = model.solve();
 console.log(`${info.method}: ${info.iterations ?? "direct"} iterations, residual ${info.residual}`);
 ```
 
-The frontal solver eliminates the equations element by element without assembling the system matrix, so it has
-no residual to report. For a nonlinear model, the last linear system solves for the converged, nearly zero
-increment, so its relative residual says nothing about the solution; `newton.increment` is the measure there.
+The frontal solver eliminates the equations element by element and does not assemble the system matrix. For
+this reason, it has no residual to report.
+
+For a nonlinear model, the last linear system solves for the increment after convergence, which is nearly zero.
+Its relative residual gives no information about the solution. For these models, use `newton.increment`.
 
 ### `solveAsync(computeEngine, options)`
 
@@ -197,7 +213,7 @@ const { solutionVector, nodesCoordinates } = await model.solveAsync();
 
 | Parameter       | Type     | Description                                                                                                                                                                                        |
 | --------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `computeEngine` | `object` | Optional. An initialized WebGPU compute engine to reuse across solves. When omitted or `null`, FEAScript creates one for the solve and terminates it afterwards; a provided engine is left running |
+| `computeEngine` | `object` | Optional. An initialized WebGPU compute engine to reuse across solves. If it is omitted or `null`, FEAScript creates an engine for the solve and terminates it after the solve. An engine that you provide stays running |
 | `options`       | `object` | Optional `{ maxIterations, tolerance }`                                                                                                                                                            |
 
 :::caution
@@ -208,8 +224,8 @@ with WebGPU support. For other models or solver methods, it throws a `FEAScriptE
 
 ## Error handling
 
-An input that FEAScript cannot use, or a solve that would return an empty or a wrong result, throws a
-`FEAScriptError`, exported by the library, with one of these codes in `error.code`:
+FEAScript throws a `FEAScriptError` for an input that it cannot use, or for a solve that would return an empty or
+a wrong result. The library exports `FEAScriptError`. `error.code` holds one of these codes:
 
 | Code                 | Meaning                                                                                                                                                                                                                                                            |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -222,9 +238,9 @@ An input that FEAScript cannot use, or a solve that would return an empty or a w
 | `MESH_TOO_FINE`      | The triangle mesh generator passed its `maxNodes` limit ([mesh generators](./mesh-generators.md))                                                                                                                                                                  |
 | `INTERNAL_ERROR`     | A step of the frontal solver failed                                                                                                                                                                                                                                |
 
-The checks run before the solve, so all the input mistakes are reported at once, in `error.details`. Through
-`FEAScriptWorker` the error keeps its `code` and `details`.
+The checks run before the solve. Because of this, FEAScript reports all the input mistakes at once, in
+`error.details`. An error from `FEAScriptWorker` keeps its `code` and `details`.
 
-Problems that do not stop the solve, for example a mesh setting that conflicts with an imported mesh (the value of
-the mesh is used), are reported as `[WARN]` messages in the console. See [Logging](./utilities.md#logsystem) to
-control the amount of output.
+Problems that do not stop the solve show as `[WARN]` messages in the console. An example is a mesh setting that
+conflicts with an imported mesh; FEAScript then uses the value of the mesh. To control the amount of output, see
+[Logging](./utilities.md#logsystem).
