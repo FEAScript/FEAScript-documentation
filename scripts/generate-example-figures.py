@@ -221,7 +221,7 @@ def format_level(value):
     return f"{value:g}"
 
 
-def contour_figure(record, values, levels, title, comment, markers=(), extra=None, color=VALUE):
+def contour_figure(record, values, levels, title, comment, markers=(), extra=None, color=HEAT):
     """Contour lines of a nodal field, labeled with their values, on the outline of the domain."""
     fit = Fit(record, top=60)
     body = [text(fit.left + fit.width / 2, 30, title)]
@@ -280,7 +280,7 @@ def velocity_arrows(record, spacing=1, length_per_speed=0.8):
                 continue
             ex, ey = px + length_per_speed * fit.scale * u[k], py - length_per_speed * fit.scale * v[k]
             lines.append(
-                f'<line x1="{fmt(px)}" y1="{fmt(py)}" x2="{fmt(ex)}" y2="{fmt(ey)}" stroke="{FLUX}" '
+                f'<line x1="{fmt(px)}" y1="{fmt(py)}" x2="{fmt(ex)}" y2="{fmt(ey)}" stroke="{FLOW}" '
                 'stroke-width="1.2" marker-end="url(#arrow-small)"/>'
             )
         marker = (
@@ -321,22 +321,22 @@ def line_plot(series, x_label, y_label, x_ticks, y_ticks, comment, width=640, he
     body += [text(24, (top + bottom) / 2, y_label, rotate=-90)]
     for points, dashed, markers, name, name_at in series:
         dash = ' stroke-dasharray="5 4"' if dashed else ""
-        color = INK if dashed else FLUX  # References dashed in ink, FEAScript in flow blue
+        color = INK if dashed else FLOW  # References dashed in ink, FEAScript in flow blue
         if points:
             path = " ".join(f"{fmt(px(x))},{fmt(py(y))}" for x, y in points)
             body.append(f'<polyline points="{path}" fill="none" stroke="{color}" stroke-width="2"{dash}/>')
         if markers:
-            body += [dot(px(x), py(y), 3.5, filled=False, color=FLUX) for x, y in markers]
+            body += [dot(px(x), py(y), 3.5, filled=False, color=FLOW) for x, y in markers]
         if name:
             x, y = points[name_at]
             body.append(f'<text x="{fmt(px(x) + 8)}" y="{fmt(py(y) - 8)}" font-size="13" {HALO}>{name}</text>')
     for k, (dashed, marker, name) in enumerate(legend):
         ly = top + 18 + 22 * k
         if marker:
-            body.append(dot(left + 34, ly, 3.5, filled=False, color=FLUX))
+            body.append(dot(left + 34, ly, 3.5, filled=False, color=FLOW))
         else:
             dash = ' stroke-dasharray="5 4"' if dashed else ""
-            body.append(f'<line x1="{left + 18}" y1="{ly}" x2="{left + 50}" y2="{ly}" stroke="{INK if dashed else FLUX}" stroke-width="2"{dash}/>')
+            body.append(f'<line x1="{left + 18}" y1="{ly}" x2="{left + 50}" y2="{ly}" stroke="{INK if dashed else FLOW}" stroke-width="2"{dash}/>')
         body.append(f'<text x="{left + 60}" y="{ly + 4}" font-size="13" {HALO}>{name}</text>')
     return svg(width, height, body, comment)
 
@@ -363,7 +363,7 @@ def hermite_deflection(record, samples=20):
 # ── 1D domains ──────────────────────────────────────────────────────────────
 
 
-def domain_1d(record, left, right, length_label, comment, regions=None, title=None):
+def domain_1d(record, left, right, length_label, comment, regions=None, title=None, colors=None):
     """1D mesh: element end nodes as open circles, midside nodes of quadratic elements as dots."""
     x0, x1, y = 80, 500, 130
     xs = record["x"]
@@ -385,7 +385,8 @@ def domain_1d(record, left, right, length_label, comment, regions=None, title=No
             body.append(f'<circle cx="{fmt(px(x))}" cy="{y}" r="2"/>')
         else:
             body.append(dot(px(x), y, 4, filled=False))
-    body += [dot(x0, y, 5, color=kind(left)), dot(x1, y, 5, color=kind(right))]
+    left_color, right_color = colors or (kind(left), kind(right))
+    body += [end_dot(x0, y, left_color), end_dot(x1, y, right_color)]
     body += [text(x0, y - 26, left), text(x0, y - 44, bname("left"), 12, "#666")]
     body += [text(x1, y - 26, right), text(x1, y - 44, bname("right"), 12, "#666")]
     body += dimension(x0, y + 55, x1, y + 55, length_label, offset_y=20)
@@ -451,8 +452,8 @@ def rhomboid_geometry():
     frame = Frame(140, 260, 80)
     corners = [(0, 0), (4, 0), (5, 2), (1, 2)]
     body = [outline([frame(x, y) for x, y in corners], filled=True)]
-    body += [edge([frame(0, 0), frame(4, 0)], VALUE), edge([frame(4, 0), frame(5, 2)], VALUE)]
-    body += [edge([frame(5, 2), frame(1, 2)], ROBIN), edge([frame(1, 2), frame(0, 0)], ZERO)]
+    body += [edge([frame(0, 0), frame(4, 0)], HEAT), edge([frame(4, 0), frame(5, 2)], HEAT)]
+    body += [edge([frame(5, 2), frame(1, 2)], GOLD), edge([frame(1, 2), frame(0, 0)], ZERO)]
     body += label(*frame(2, 0), f"{T} = 200 °C", bname("bottom"), "bottom")
     body += label(*frame(3, 2), H_CONV, bname("top"), "top")
     body += slanted_label(*frame(0.5, 1), "Symmetry", bname("left"), *RHOMBOID_LEFT)
@@ -491,7 +492,7 @@ def solidification_geometry():
     return rect_geometry(4, 2, sides, [(f"|∇{italic('u')}| = 1", (2, 1))], "Solidification front: 4 m x 2 m")
 
 
-def wall_geometry(name, left, right, regions, comment):
+def wall_geometry(name, left, right, regions, comment, right_color=None):
     """A wall of width 0.15 m, hatched, with its left and right conditions."""
     x0, x1, y0, y1 = 210, 350, 50, 230
     body = [f'<rect x="{x0}" y="{y0}" width="{x1 - x0}" height="{y1 - y0}" fill="{AREA}"/>']
@@ -507,7 +508,7 @@ def wall_geometry(name, left, right, regions, comment):
         if start > 0:
             body.append(f'<line x1="{fmt(a)}" y1="{y0}" x2="{fmt(a)}" y2="{y1}" stroke="#000" stroke-width="1" stroke-dasharray="5 4"/>')
     body.append(f'<rect x="{x0}" y="{y0}" width="{x1 - x0}" height="{y1 - y0}" fill="none" stroke="#000" stroke-width="2"/>')
-    body += [edge([(x0, y0), (x0, y1)], kind(" ".join(left))), edge([(x1, y0), (x1, y1)], kind(" ".join(right)))]
+    body += [edge([(x0, y0), (x0, y1)], kind(" ".join(left))), edge([(x1, y0), (x1, y1)], right_color or kind(" ".join(right)))]
     for k, content in enumerate(left):
         body.append(text(x0 - 16, 115 + 21 * k, content, anchor="end"))
     body.append(text(x0 - 16, 115 + 21 * len(left), '"left"', 12, "#666", "end"))
@@ -531,7 +532,7 @@ def line_domain_geometry(length_label, left, right, equation, comment, source=No
     body += [f'<line x1="{x0}" y1="{y}" x2="{x1}" y2="{y}" stroke="#000" stroke-width="2"/>', dot(x0, y, 4, filled=False), dot(x1, y, 4, filled=False)]
     if source:
         body += source(x0, x1, y)
-    body += [dot(x0, y, 5, color=kind(left)), dot(x1, y, 5, color=kind(right))]
+    body += [end_dot(x0, y, kind(left)), end_dot(x1, y, kind(right))]
     body += [text(x0, y + 28, left), text(x0, y + 44, bname("left"), 12, "#666")]
     body += [text(x1, y + 28, right), text(x1, y + 44, bname("right"), 12, "#666")]
     body += dimension(x0, y + 75, x1, y + 75, length_label, offset_y=20)
@@ -554,10 +555,10 @@ def second_derivative(variable="u"):
 
 def cantilever_geometry():
     body = [f'<rect x="100" y="115" width="400" height="10" fill="{AREA}" stroke="#000" stroke-width="2"/>']
-    body += [f'<line x1="100" y1="65" x2="100" y2="175" stroke="{VALUE}" stroke-width="4"/>', '<g stroke="#000" stroke-width="1">']
+    body += ['<line x1="100" y1="65" x2="100" y2="175" stroke="#000" stroke-width="4"/>', '<g stroke="#000" stroke-width="1">']
     body += [f'  <line x1="100" y1="{71 + 14 * k}" x2="88" y2="{83 + 14 * k}"/>' for k in range(8)]
     body += ["</g>"] + [dot(100 + 100 * k, 120) for k in range(5)]
-    body += [f'<line x1="500" y1="40" x2="500" y2="110" stroke="{FLUX}" stroke-width="2.5" marker-end="url(#arrow-flux)"/>']
+    body += [f'<line x1="500" y1="40" x2="500" y2="110" stroke="{STRUCTURE}" stroke-width="2.5" marker-end="url(#arrow-structure)"/>']
     body += [text(512, 58, f"{italic('P')} = −1000 N", anchor="start"), text(512, 76, 'node "5"', 12, "#666", "start")]
     body += [text(100, 196, "Clamped"), text(100, 212, 'node "1"', 12, "#666")]
     body += [text(300, 90, f"{italic('EI')} = 10<tspan dy=\"-6\" font-size=\"11\">5</tspan><tspan dy=\"6\">&#160;N·m²</tspan>")]
@@ -573,8 +574,8 @@ RECT_SIDES = [(2, 0, "bottom", "bottom", "bottom"), (0, 1, "left", "left", "left
 def figures():
     out = {}
     wall = load("heatConduction1DWall")
-    out["wall-geometry"] = wall_geometry("wall", ["Convection", f"{italic('h')} = 1 W/(m²·K)", f"{T}{sub('∞')} = 25 °C"], ["Constant temperature", f"{T} = 5 °C"], [(0, 0.15, "sparse")], "1D wall, 0.15 m")
-    out["wall-mesh"] = domain_1d(wall, "Convection", f"{T} = 5 °C", "0.15 m", "1D wall: 10 linear elements")
+    out["wall-geometry"] = wall_geometry("wall", ["Convection", f"{italic('h')} = 1 W/(m²·K)", f"{T}{sub('∞')} = 25 °C"], ["Constant temperature", f"{T} = 5 °C"], [(0, 0.15, "sparse")], "1D wall, 0.15 m", right_color=COLD)
+    out["wall-mesh"] = domain_1d(wall, "Convection", f"{T} = 5 °C", "0.15 m", "1D wall: 10 linear elements", colors=(GOLD, COLD))
     out["wall-results"] = line_plot([(nodal_series(wall), False, nodal_series(wall), None, 0)], f"{italic('x')} (m)", f"{T} (°C)", [0, 0.05, 0.1, 0.15], [5, 6, 7, 8], "1D wall: temperature")
 
     varying_k = load("heatConduction1DVaryingK")
@@ -615,7 +616,7 @@ def figures():
     front = load("solidificationFront2D")
     out["solidification-geometry"] = solidification_geometry()
     out["solidification-mesh"] = mesh_figure(front, RECT_SIDES, "12 × 8 quadratic quadrilaterals, 425 nodes", "Solidification front: structured mesh")
-    out["solidification-results"] = contour_figure(front, front["solution"], [0.25 * k for k in range(1, 8)], f"Front arrival {italic('u')} (distance from the initial front)", "Solidification front: contours of u", color=ROBIN)
+    out["solidification-results"] = contour_figure(front, front["solution"], [0.25 * k for k in range(1, 8)], f"Front arrival {italic('u')} (distance from the initial front)", "Solidification front: contours of u", color=GOLD)
 
     cavity = load("lidDrivenCavity2DCreepingFlow")
     out["cavity-geometry"] = cavity_geometry()

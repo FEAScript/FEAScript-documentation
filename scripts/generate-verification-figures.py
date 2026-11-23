@@ -31,7 +31,7 @@ def nafems_t4():
     x1, y1 = frame(0.6, 1.0)
     xe, ye = frame(0.6, 0.2)
     xm = (x0 + x1) / 2
-    body = [rectangle(frame, 0.6, 1.0)] + rectangle_edges(frame, 0.6, 1.0, (VALUE, ZERO, ROBIN, ROBIN))
+    body = [rectangle(frame, 0.6, 1.0)] + rectangle_edges(frame, 0.6, 1.0, (HEAT, ZERO, GOLD, GOLD))
     body += label(xm, y0, f"{italic('T')} = 100 °C", bname("bottom"), "bottom")
     body += label(x0, (y0 + y1) / 2, "Insulated", '"left" (no condition)', "left")
     body += label(
@@ -102,8 +102,8 @@ def tplp302():
     frame, x0, y0, x1, y_cut, y_resume, y_top = strip_frame()
     xm = (x0 + x1) / 2
     body = strip_outline(x0, y0, x1, y_cut, y_resume, y_top)
-    body += [edge([(x0, y_cut), (x0, y0), (x1, y0), (x1, y_cut)], VALUE)]
-    body += [edge([(x0, y_resume), (x0, y_top + 2)], VALUE), edge([(x1, y_resume), (x1, y_top + 2)], VALUE)]
+    body += [edge([(x0, y_cut), (x0, y0)], COLD), edge([(x1, y0), (x1, y_cut)], COLD), edge([(x0, y0), (x1, y0)], HOT)]
+    body += [edge([(x0, y_resume), (x0, y_top + 2)], COLD), edge([(x1, y_resume), (x1, y_top + 2)], COLD)]
     body += [edge([(x0, y_top), (x1, y_top)], ZERO)]
     body += label(xm, y0, f"{italic('T')} = 100 °C", bname("bottom"), "bottom")
     body += label(x0, (y0 + y_cut) / 2, f"{italic('T')} = 0 °C", bname("left"), "left")
@@ -149,7 +149,7 @@ def tplp01():
     frame = Frame(170, 400, 400)
     body = [outline([frame(x, y) for x, y in LSHAPE], filled=True)]
     body += [edge([frame(0, 0), frame(0.4, 0), frame(0.4, 0.4), frame(0.8, 0.4)], ZERO), edge([frame(0.8, 0.8), frame(0, 0.8)], ZERO)]
-    body += [edge([frame(0, 0.8), frame(0, 0)], VALUE), edge([frame(0.8, 0.4), frame(0.8, 0.8)], VALUE)]
+    body += [edge([frame(0, 0.8), frame(0, 0)], HOT), edge([frame(0.8, 0.4), frame(0.8, 0.8)], COLD)]
     body += label(*frame(0, 0.4), f"{italic('T')} = 10 °C", bname("left"), "left")
     body += label(*frame(0.8, 0.6), f"{italic('T')} = 0 °C", bname("right"), "right")
     body += label(*frame(0.4, 0.8), "Insulated", bname("insulated"), "top")
@@ -194,7 +194,7 @@ def varying_coefficients():
     xb, _ = frame(1, 0)
     body += [f'<line x1="{fmt(xa)}" y1="{fmt(y)}" x2="{fmt(xb)}" y2="{fmt(y)}" stroke="#000" stroke-width="2"/>']
     body += [dot(frame(i / 8, 0)[0], y, 4, filled=False) for i in range(9)]
-    body += [dot(xa, y, 5, color=VALUE), dot(xb, y, 5, color=VALUE)]
+    body += [end_dot(xa, y, INK), end_dot(xb, y, INK)]
     body += [text(xa, y - 25, f"{italic('T')}(0)"), text(xa, y - 43, bname("left"), 12, "#666")]
     body += [text(xb, y - 25, f"{italic('T')}(1)"), text(xb, y - 43, bname("right"), 12, "#666")]
     body += dimension(xa, y + 35, xb, y + 35, "1", offset_y=20)
@@ -203,7 +203,7 @@ def varying_coefficients():
     body += [text(400, 40, "2D", 16, anchor="start", weight="bold")]
     frame = Frame(450, 230, 160)
     body += structured_mesh(frame, 1, 1, 4, 3) + [rectangle(frame, 1, 1, filled=False)]
-    body += rectangle_edges(frame, 1, 1, (ZERO, VALUE, ZERO, VALUE))
+    body += rectangle_edges(frame, 1, 1, (ZERO, COLD, ZERO, HOT))
     x0, y0 = frame(0, 0)
     x1, y1 = frame(1, 1)
     body += label(x0, (y0 + y1) / 2, f"{italic('T')} = 0", bname("left"), "left")
@@ -221,7 +221,7 @@ def couette():
     frame = Frame(150, 290, 100)
     x0, y0 = frame(0, 0)
     x1, y1 = frame(4, 2)
-    body = [rectangle(frame, 4, 2)] + rectangle_edges(frame, 4, 2, (VALUE, ZERO, VALUE, ZERO))
+    body = [rectangle(frame, 4, 2)] + rectangle_edges(frame, 4, 2, (INK, ZERO, FLOW, ZERO))
     body += ['<g stroke="#000" stroke-width="1">']
     body += [f'  <line x1="{fmt(x)}" y1="{fmt(y0)}" x2="{fmt(x - 12)}" y2="{fmt(y0 + 12)}"/>' for x in range(int(x0) + 12, int(x1) + 1, 16)]
     body += ["</g>"]
@@ -238,7 +238,7 @@ def couette():
         _, py = frame(0, y_model)
         length = 100 * y_model / 2
         if length > 8:
-            body += [f'<line x1="{fmt(xp)}" y1="{fmt(py)}" x2="{fmt(xp + length)}" y2="{fmt(py)}" stroke="{FLUX}" stroke-width="2" marker-end="url(#arrow-flux)"/>']
+            body += [f'<line x1="{fmt(xp)}" y1="{fmt(py)}" x2="{fmt(xp + length)}" y2="{fmt(py)}" stroke="{FLOW}" stroke-width="2" marker-end="url(#arrow-flow)"/>']
     body += [text(xp + 140, (y0 + y1) / 2 + 5, f"{italic('u')} = {italic('y')} / 2", anchor="start")]
     body += [text(xp + 140, (y0 + y1) / 2 + 25, f"{italic('μ')} = 1", anchor="start")]
     body += dimension(x0, y0 + 80, x1, y0 + 80, "4 m", offset_y=20)
@@ -288,7 +288,7 @@ def planar_front():
     xa, y = frame(0, 0)
     xb, _ = frame(2, 0)
     body += [f'<line x1="{fmt(xa)}" y1="{fmt(y)}" x2="{fmt(xb)}" y2="{fmt(y)}" stroke="#000" stroke-width="2"/>']
-    body += [dot(xa, y, 5, color=VALUE), dot(xb, y, 5, color=ZERO)]
+    body += [end_dot(xa, y, GOLD), end_dot(xb, y, ZERO)]
     body += [text(xa, y - 25, f"{italic('u')} = 0"), text(xa, y - 43, bname("left"), 12, "#666")]
     body += [text(xb, y - 25, "Zero gradient"), text(xb, y - 43, bname("right"), 12, "#666")]
     body += [f'<line x1="{fmt(xa + 40)}" y1="{fmt(y + 25)}" x2="{fmt(xa + 120)}" y2="{fmt(y + 25)}" stroke="#000" stroke-width="1.5" marker-end="url(#arrow)"/>']
@@ -300,8 +300,8 @@ def planar_front():
     x0, y0 = frame(0, 0)
     x1, y1 = frame(4, 2)
     body += [rectangle(frame, 4, 2)]
-    body += [f'<rect x="{fmt(x0)}" y="{fmt(y1)}" width="{fmt(x1 - x0)}" height="12" fill="{ROBIN}" fill-opacity="0.35"/>']
-    body += rectangle_edges(frame, 4, 2, (VALUE, ZERO, ZERO, ZERO))
+    body += [f'<rect x="{fmt(x0)}" y="{fmt(y1)}" width="{fmt(x1 - x0)}" height="12" fill="#000" fill-opacity="0.12"/>']
+    body += rectangle_edges(frame, 4, 2, (GOLD, ZERO, ZERO, ZERO))
     body += [text(x1 - 6, y1 + 26, "boundary layer", 12, "#666", "end")]
     body += label((x0 + x1) / 2, y0, f"{italic('u')} = 0", bname("bottom"), "bottom")
     body += label(x0, (y0 + y1) / 2, "Zero gradient", bname("left"), "left")
@@ -335,10 +335,10 @@ def planar_front_meshes():
 
 def cantilever():
     body = [f'<rect x="100" y="115" width="400" height="10" fill="{AREA}" stroke="#000" stroke-width="2"/>']
-    body += [f'<line x1="100" y1="65" x2="100" y2="175" stroke="{VALUE}" stroke-width="4"/>', '<g stroke="#000" stroke-width="1">']
+    body += ['<line x1="100" y1="65" x2="100" y2="175" stroke="#000" stroke-width="4"/>', '<g stroke="#000" stroke-width="1">']
     body += [f'  <line x1="100" y1="{71 + 14 * k}" x2="88" y2="{83 + 14 * k}"/>' for k in range(8)]
     body += ["</g>", dot(100, 120), dot(500, 120)]
-    body += [f'<line x1="500" y1="40" x2="500" y2="110" stroke="{FLUX}" stroke-width="2.5" marker-end="url(#arrow-flux)"/>']
+    body += [f'<line x1="500" y1="40" x2="500" y2="110" stroke="{STRUCTURE}" stroke-width="2.5" marker-end="url(#arrow-structure)"/>']
     body += [text(512, 58, f"{italic('P')} = −1000", anchor="start"), text(512, 76, 'node "2"', 12, "#666", "start")]
     body += [text(100, 196, "Clamped"), text(100, 212, 'node "1"', 12, "#666")]
     body += [text(300, 90, f"{italic('EI')} = 10<tspan dy=\"-6\" font-size=\"11\">5</tspan><tspan dy=\"6\">, one element</tspan>")]

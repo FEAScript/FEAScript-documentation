@@ -9,14 +9,14 @@
     .fig [stroke="#fff"] { stroke: var(--fig-bg, #fdfaf2); }
     .fig [fill="#f6efd9"] { fill: var(--fig-area, #f6efd9); }
     .fig [stroke="#f6efd9"] { stroke: var(--fig-area, #f6efd9); }
-    .fig [stroke="#c8003f"] { stroke: var(--fig-value, #c8003f); }
-    .fig [fill="#c8003f"] { fill: var(--fig-value, #c8003f); }
-    .fig [stroke="#d4aa00"] { stroke: var(--fig-robin, #d4aa00); }
-    .fig [fill="#d4aa00"] { fill: var(--fig-robin, #d4aa00); }
-    .fig [stroke="#0086d4"] { stroke: var(--fig-flux, #0086d4); }
-    .fig [fill="#0086d4"] { fill: var(--fig-flux, #0086d4); }
-    .fig [stroke="#00a86b"] { stroke: var(--fig-zero, #00a86b); }
-    .fig [fill="#00a86b"] { fill: var(--fig-zero, #00a86b); }
+    .fig [stroke="#c8003f"] { stroke: var(--fig-heat, #c8003f); }
+    .fig [fill="#c8003f"] { fill: var(--fig-heat, #c8003f); }
+    .fig [stroke="#d4aa00"] { stroke: var(--fig-gold, #d4aa00); }
+    .fig [fill="#d4aa00"] { fill: var(--fig-gold, #d4aa00); }
+    .fig [stroke="#0086d4"] { stroke: var(--fig-flow, #0086d4); }
+    .fig [fill="#0086d4"] { fill: var(--fig-flow, #0086d4); }
+    .fig [stroke="#00a86b"] { stroke: var(--fig-structure, #00a86b); }
+    .fig [fill="#00a86b"] { fill: var(--fig-structure, #00a86b); }
     .fig [fill="#8f7200"] { fill: var(--fig-gold-ink, #8f7200); }
     .fig [font-size="11"] { font-size: 10px; }
     .fig [font-size="12"] { font-size: 11px; }
@@ -28,15 +28,18 @@
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="#000"/>
     </marker>
-    <marker id="arrow-flux" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <marker id="arrow-flow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="#0086d4"/>
+    </marker>
+    <marker id="arrow-structure" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#00a86b"/>
     </marker>
   </defs>
   <polygon points="150,290 550,290 550,90 150,90" fill="#f6efd9" stroke="#000" stroke-width="2" stroke-linejoin="round"/>
-  <polyline points="150,290 550,290" fill="none" stroke="#c8003f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-  <polyline points="150,290 150,90" fill="none" stroke="#00a86b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-  <polyline points="150,90 550,90" fill="none" stroke="#c8003f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-  <polyline points="550,290 550,90" fill="none" stroke="#00a86b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="150,290 550,290" fill="none" stroke="#000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="150,290 150,90" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><polyline points="150,290 150,90" fill="none" stroke="#000" stroke-width="2" stroke-dasharray="7 5" stroke-linejoin="round"/>
+  <polyline points="150,90 550,90" fill="none" stroke="#0086d4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="550,290 550,90" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><polyline points="550,290 550,90" fill="none" stroke="#000" stroke-width="2" stroke-dasharray="7 5" stroke-linejoin="round"/>
   <g stroke="#000" stroke-width="1">
     <line x1="162" y1="290" x2="150" y2="302"/>
     <line x1="178" y1="290" x2="166" y2="302"/>
@@ -75,10 +78,10 @@
   <text x="586" y="190" font-size="12" fill="#666" text-anchor="middle" transform="rotate(90 586 190)">"right"</text>
   <line x1="270" y1="290" x2="270" y2="90" stroke="#000" stroke-width="1"/>
   <line x1="270" y1="290" x2="370" y2="90" stroke="#000" stroke-width="1" stroke-dasharray="4 3"/>
-  <line x1="270" y1="250" x2="290" y2="250" stroke="#0086d4" stroke-width="2" marker-end="url(#arrow-flux)"/>
-  <line x1="270" y1="210" x2="310" y2="210" stroke="#0086d4" stroke-width="2" marker-end="url(#arrow-flux)"/>
-  <line x1="270" y1="170" x2="330" y2="170" stroke="#0086d4" stroke-width="2" marker-end="url(#arrow-flux)"/>
-  <line x1="270" y1="130" x2="350" y2="130" stroke="#0086d4" stroke-width="2" marker-end="url(#arrow-flux)"/>
+  <line x1="270" y1="250" x2="290" y2="250" stroke="#0086d4" stroke-width="2" marker-end="url(#arrow-flow)"/>
+  <line x1="270" y1="210" x2="310" y2="210" stroke="#0086d4" stroke-width="2" marker-end="url(#arrow-flow)"/>
+  <line x1="270" y1="170" x2="330" y2="170" stroke="#0086d4" stroke-width="2" marker-end="url(#arrow-flow)"/>
+  <line x1="270" y1="130" x2="350" y2="130" stroke="#0086d4" stroke-width="2" marker-end="url(#arrow-flow)"/>
   <text x="410" y="195"><tspan font-style="italic">u</tspan> = <tspan font-style="italic">y</tspan> / 2</text>
   <text x="410" y="215"><tspan font-style="italic">μ</tspan> = 1</text>
   <line x1="150" y1="370" x2="550" y2="370" stroke="#000" stroke-width="1" stroke-dasharray="4 3" marker-start="url(#arrow)" marker-end="url(#arrow)"/>

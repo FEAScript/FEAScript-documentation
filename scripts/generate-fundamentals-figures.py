@@ -1,7 +1,9 @@
 """Generate the figures of the fundamentals and model pages: reference elements, boundary names, the skewed mesh,
 the Taylor–Hood elements and the beam conditions.
 
-The figures follow the style of the other figures (see figure_style.py). They replace, for the current docs only, the
+The figures follow the style of the other figures (see figure_style.py): in the beam, supports in ink, loads in
+structure green and the spring in gold; in the Taylor–Hood elements, velocity nodes in flow blue and pressure nodes as
+ink squares. They replace, for the current docs only, the
 hand-drawn figures in static/assets/ that the 0.2.0 and 0.3.1 docs still use; those files are not changed.
 
     python3 scripts/generate-fundamentals-figures.py
@@ -167,10 +169,10 @@ def taylor_hood():
     size, top = 160, 40
 
     def velocity(x, y):
-        return f'<circle cx="{fmt(x)}" cy="{fmt(y)}" r="5" fill="{FLUX}"/>'
+        return f'<circle cx="{fmt(x)}" cy="{fmt(y)}" r="5" fill="{FLOW}"/>'
 
     def pressure(x, y):
-        return f'<rect x="{fmt(x - 9)}" y="{fmt(y - 9)}" width="18" height="18" fill="none" stroke="{VALUE}" stroke-width="2"/>'
+        return f'<rect x="{fmt(x - 9)}" y="{fmt(y - 9)}" width="18" height="18" fill="none" stroke="#000" stroke-width="2"/>'
 
     x0 = 70
     body.append(f'<rect x="{x0}" y="{top}" width="{size}" height="{size}" fill="{AREA}" stroke="#000" stroke-width="2"/>')
@@ -203,25 +205,25 @@ def beam_conditions():
     xm = (x0 + x1) / 2
     body = [f'<rect x="{x0}" y="{y - 6}" width="{x1 - x0}" height="12" fill="{AREA}" stroke="#000" stroke-width="2"/>']
     # Clamp at node 1
-    body.append(f'<line x1="{x0}" y1="{y - 60}" x2="{x0}" y2="{y + 60}" stroke="{VALUE}" stroke-width="4"/>')
+    body.append(f'<line x1="{x0}" y1="{y - 60}" x2="{x0}" y2="{y + 60}" stroke="#000" stroke-width="4"/>')
     body.append('<g stroke="#000" stroke-width="1">' + "".join(f'<line x1="{x0}" y1="{y - 54 + 14 * k}" x2="{x0 - 12}" y2="{y - 42 + 14 * k}"/>' for k in range(8)) + "</g>")
     # Distributed load over the first span
-    body.append(f'<line x1="{x0}" y1="{y - 70}" x2="{xm}" y2="{y - 70}" stroke="{FLUX}" stroke-width="1.5"/>')
+    body.append(f'<line x1="{x0}" y1="{y - 70}" x2="{xm}" y2="{y - 70}" stroke="{STRUCTURE}" stroke-width="1.5"/>')
     for k in range(7):
         x = x0 + 12 + (xm - x0 - 24) * k / 6
-        body.append(f'<line x1="{fmt(x)}" y1="{y - 70}" x2="{fmt(x)}" y2="{y - 12}" stroke="{FLUX}" stroke-width="1.5" marker-end="url(#arrow-flux)"/>')
+        body.append(f'<line x1="{fmt(x)}" y1="{y - 70}" x2="{fmt(x)}" y2="{y - 12}" stroke="{STRUCTURE}" stroke-width="1.5" marker-end="url(#arrow-structure)"/>')
     body.append(text((x0 + xm) / 2, y - 80, f"{italic('q')}({italic('x')})"))
     # Roller with a moment at node 2
-    body.append(f'<polygon points="{xm},{y + 6} {xm - 16},{y + 34} {xm + 16},{y + 34}" fill="none" stroke="{VALUE}" stroke-width="2.5" stroke-linejoin="round"/>')
+    body.append(f'<polygon points="{xm},{y + 6} {xm - 16},{y + 34} {xm + 16},{y + 34}" fill="none" stroke="#000" stroke-width="2" stroke-linejoin="round"/>')
     body.append(f'<line x1="{xm - 26}" y1="{y + 40}" x2="{xm + 26}" y2="{y + 40}" stroke="#000" stroke-width="1.5"/>')
-    body.append(f'<path d="M{xm + 30},{y - 8} A32,32 0 0 0 {xm - 30},{y - 8}" fill="none" stroke="{FLUX}" stroke-width="2" marker-end="url(#arrow-flux)"/>')
+    body.append(f'<path d="M{xm + 30},{y - 8} A32,32 0 0 0 {xm - 30},{y - 8}" fill="none" stroke="{STRUCTURE}" stroke-width="2" marker-end="url(#arrow-structure)"/>')
     body.append(text(xm + 38, y - 34, italic("M"), anchor="start"))
     # Spring and force at node 3
     zig = " ".join(f"{fmt(x1 + (8 if k % 2 else -8) * (0 < k < 8))},{fmt(y + 6 + 7 * k)}" for k in range(9))
-    body.append(f'<polyline points="{zig}" fill="none" stroke="{ROBIN}" stroke-width="2.5" stroke-linejoin="round"/>')
+    body.append(f'<polyline points="{zig}" fill="none" stroke="{GOLD}" stroke-width="2.5" stroke-linejoin="round"/>')
     body.append(f'<line x1="{x1 - 22}" y1="{y + 62}" x2="{x1 + 22}" y2="{y + 62}" stroke="#000" stroke-width="1.5"/>')
     body.append(text(x1 + 16, y + 38, italic("k"), anchor="start"))
-    body.append(f'<line x1="{x1}" y1="{y - 90}" x2="{x1}" y2="{y - 10}" stroke="{FLUX}" stroke-width="2.5" marker-end="url(#arrow-flux)"/>')
+    body.append(f'<line x1="{x1}" y1="{y - 90}" x2="{x1}" y2="{y - 10}" stroke="{STRUCTURE}" stroke-width="2.5" marker-end="url(#arrow-structure)"/>')
     body.append(text(x1 + 12, y - 74, italic("F"), anchor="start"))
     # Nodes and their conditions
     for x, key, lines in (

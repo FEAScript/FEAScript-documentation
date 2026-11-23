@@ -9,14 +9,14 @@
     .fig [stroke="#fff"] { stroke: var(--fig-bg, #fdfaf2); }
     .fig [fill="#f6efd9"] { fill: var(--fig-area, #f6efd9); }
     .fig [stroke="#f6efd9"] { stroke: var(--fig-area, #f6efd9); }
-    .fig [stroke="#c8003f"] { stroke: var(--fig-value, #c8003f); }
-    .fig [fill="#c8003f"] { fill: var(--fig-value, #c8003f); }
-    .fig [stroke="#d4aa00"] { stroke: var(--fig-robin, #d4aa00); }
-    .fig [fill="#d4aa00"] { fill: var(--fig-robin, #d4aa00); }
-    .fig [stroke="#0086d4"] { stroke: var(--fig-flux, #0086d4); }
-    .fig [fill="#0086d4"] { fill: var(--fig-flux, #0086d4); }
-    .fig [stroke="#00a86b"] { stroke: var(--fig-zero, #00a86b); }
-    .fig [fill="#00a86b"] { fill: var(--fig-zero, #00a86b); }
+    .fig [stroke="#c8003f"] { stroke: var(--fig-heat, #c8003f); }
+    .fig [fill="#c8003f"] { fill: var(--fig-heat, #c8003f); }
+    .fig [stroke="#d4aa00"] { stroke: var(--fig-gold, #d4aa00); }
+    .fig [fill="#d4aa00"] { fill: var(--fig-gold, #d4aa00); }
+    .fig [stroke="#0086d4"] { stroke: var(--fig-flow, #0086d4); }
+    .fig [fill="#0086d4"] { fill: var(--fig-flow, #0086d4); }
+    .fig [stroke="#00a86b"] { stroke: var(--fig-structure, #00a86b); }
+    .fig [fill="#00a86b"] { fill: var(--fig-structure, #00a86b); }
     .fig [fill="#8f7200"] { fill: var(--fig-gold-ink, #8f7200); }
     .fig [font-size="11"] { font-size: 10px; }
     .fig [font-size="12"] { font-size: 11px; }
@@ -28,8 +28,11 @@
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="#000"/>
     </marker>
-    <marker id="arrow-flux" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <marker id="arrow-flow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="#0086d4"/>
+    </marker>
+    <marker id="arrow-structure" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#00a86b"/>
     </marker>
   </defs>
   <rect x="220" y="150" width="200" height="300" fill="#f6efd9"/>
@@ -38,10 +41,12 @@
   <polyline points="220,120 220,80 420,80 420,120" fill="none" stroke="#000" stroke-width="2" stroke-linejoin="round"/>
   <polyline points="214,146 240.5,154 267,146 293.5,154 320,146 346.5,154 373,146 399.5,154 426,146" fill="none" stroke="#000" stroke-width="1"/>
   <polyline points="214,116 240.5,124 267,116 293.5,124 320,116 346.5,124 373,116 399.5,124 426,116" fill="none" stroke="#000" stroke-width="1"/>
-  <polyline points="220,150 220,450 420,450 420,150" fill="none" stroke="#c8003f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-  <polyline points="220,120 220,82" fill="none" stroke="#c8003f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-  <polyline points="420,120 420,82" fill="none" stroke="#c8003f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-  <polyline points="220,80 420,80" fill="none" stroke="#00a86b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="220,150 220,450" fill="none" stroke="#0086d4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="420,450 420,150" fill="none" stroke="#0086d4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="220,450 420,450" fill="none" stroke="#c8003f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="220,120 220,82" fill="none" stroke="#0086d4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="420,120 420,82" fill="none" stroke="#0086d4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="220,80 420,80" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><polyline points="220,80 420,80" fill="none" stroke="#000" stroke-width="2" stroke-dasharray="7 5" stroke-linejoin="round"/>
   <text x="320" y="472" text-anchor="middle"><tspan font-style="italic">T</tspan> = 100 °C</text>
   <text x="320" y="488" font-size="12" fill="#666" text-anchor="middle">"bottom"</text>
   <text x="206" y="300" text-anchor="middle" transform="rotate(-90 206 300)"><tspan font-style="italic">T</tspan> = 0 °C</text>
