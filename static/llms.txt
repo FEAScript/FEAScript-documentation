@@ -1,6 +1,6 @@
 # FEAScript
 
-> FEAScript is a finite element simulation library written in JavaScript (ES modules). It runs in the browser and in Node.js. This file is a compact, exact reference of the FEAScript 0.4.1 API for AI assistants. Use only the functions, options and string values listed here: anything not listed is not supported.
+> FEAScript is a finite element simulation library written in JavaScript (ES modules). It runs in the browser and in Node.js. This file is a compact, exact reference of the FEAScript 0.4.2 API for AI assistants. Use only the functions, options and string values listed here: anything not listed is not supported.
 
 Full documentation: https://docs.feascript.com
 Source code: https://github.com/FEAScript/FEAScript-core
@@ -23,7 +23,9 @@ import { FEAScriptModel } from "feascript";
 </script>
 ```
 
-Exports: `FEAScriptModel`, `FEAScriptWorker`, `FEAScriptError`, `importGmshMesh`, `generateTriangleMesh`, `generateQuadrilateralMesh`, `logSystem`, `version` (a string constant, e.g. `"0.4.1"`), `plotSolution`, `plotInterpolatedSolution`, `plotSolutionVtk`, `plotInterpolatedSolutionVtk`, `createColorScale`, `createContourLineOptions`, `transformSolverOutputToVtkData`, `transformSolverOutputToVTP`, `transformSolverOutputToMLBuffers`, and from 0.4.1 `evaluateSolution`.
+Lite build (0.4.2 and later): `https://cdn.jsdelivr.net/npm/feascript@0.4.2/dist/feascript-lite.umd.min.js` (global `FEAScript`) or `import { FEAScriptModel } from "feascript/lite"`. Same API, about 147 KB, no dependencies. Only `heatConduction`, `generalFormPDE` and `frontPropagation`, with `"frontal"` (its default) and `"jacobi"`; `creepingFlow`, `eulerBernoulliBeam`, `"lusolve"`, `"jacobi-gpu"`, `FEAScriptWorker` and the vtk.js functions throw `"UNSUPPORTED_SOLVER"`. Use it when the page needs a small file or has a strict Content Security Policy.
+
+Exports: `FEAScriptModel`, `FEAScriptWorker`, `FEAScriptError`, `importGmshMesh`, `generateTriangleMesh`, `generateQuadrilateralMesh`, `logSystem`, `version` (a string constant, e.g. `"0.4.2"`), `plotSolution`, `plotInterpolatedSolution`, `plotSolutionVtk`, `plotInterpolatedSolutionVtk`, `createColorScale`, `createContourLineOptions`, `transformSolverOutputToVtkData`, `transformSolverOutputToVTP`, `transformSolverOutputToMLBuffers`, and from 0.4.1 `evaluateSolution`.
 
 ## Workflow
 

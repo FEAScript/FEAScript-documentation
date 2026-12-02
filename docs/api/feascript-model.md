@@ -25,7 +25,8 @@ const { solutionVector, nodesCoordinates } = model.solve();
 
 ### `new FEAScriptModel()`
 
-Creates an empty model. The solver method defaults to `"lusolve"`.
+Creates an empty model. The solver method defaults to `"lusolve"` (`"frontal"` in the
+[lite build](../getting-started/installation.md#lite-build)).
 
 ## Methods
 

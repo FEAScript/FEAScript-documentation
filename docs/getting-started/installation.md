@@ -29,9 +29,10 @@ to the jsDelivr URL:
 
 ```html
 <script type="module">
-  import { FEAScriptModel } from "https://cdn.jsdelivr.net/gh/FEAScript/FEAScript-core@0.4.1/dist/feascript.esm.js";
+  import { FEAScriptModel } from "https://cdn.jsdelivr.net/gh/FEAScript/FEAScript-core@0.4.2/dist/feascript.esm.js";
 </script>
 ```
+
 :::
 
 You can also download a release from [GitHub Releases](https://github.com/FEAScript/FEAScript-core/releases) and import it locally.
@@ -50,6 +51,48 @@ Pages that do not use ES modules can load the UMD build with a classic `<script>
 
 `FEAScriptWorker` also works with this build. It loads `feascript-worker.esm.js` from the same folder as
 `feascript.umd.js`. If you host the library yourself, keep all the files of `dist/` in one folder.
+
+### Lite build
+
+Added in FEAScript 0.4.2.
+
+The lite build is a smaller file for pages that embed one model, such as course pages, interactive explainers,
+games and offline tools. It has the same API as the full build. It does not include math.js, the WebGPU solver,
+the web worker or the vtk.js plots.
+
+| Property   | Full build        | Lite build                                                 |
+| ---------- | ----------------- | ---------------------------------------------------------- |
+| Size       | About 360 KB      | About 147 KB (45 KB gzipped)                               |
+| Models     | All               | `heatConduction`, `generalFormPDE`, `frontPropagation`     |
+| Solvers    | All               | `"frontal"` (the default in the lite build) and `"jacobi"` |
+| Plots      | Plotly and vtk.js | Plotly                                                     |
+| Web worker | `FEAScriptWorker` | Not included                                               |
+
+The lite build includes the models that run on the frontal solver. Creeping flow and the Euler–Bernoulli beam
+need `"lusolve"`, so the lite build does not include them. A model, solver or function that is not in the lite
+build throws a `FEAScriptError` with the code `UNSUPPORTED_SOLVER`, and the message tells you to use the full
+build.
+
+The lite build makes no network requests and starts no workers, so it runs on pages with a strict Content
+Security Policy. Its files contain no `http://` or `https://` links, for sites that check files for links.
+
+Load it with a script tag (global `FEAScript`):
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/feascript@0.4.2/dist/feascript-lite.umd.min.js"></script>
+<script>
+  const { FEAScriptModel } = FEAScript;
+</script>
+```
+
+Or import it as an ES module from npm:
+
+```javascript
+import { FEAScriptModel } from "feascript/lite";
+```
+
+Both files, `feascript-lite.umd.min.js` and `feascript-lite.esm.min.js`, are in the `dist/` folder of each
+release. To build them from the source, run `npm run build:lite` in FEAScript-core.
 
 ## With Node.js
 
@@ -96,11 +139,11 @@ See [Visualization](../api/visualization.md) for the details.
 
 ## Environments
 
-| Feature                            | Browser             | Node.js                                   |
-| ---------------------------------- | ------------------- | ----------------------------------------- |
-| Models, meshes, `solve()`          | ✓                   | ✓                                         |
-| `generateTriangleMesh`, `generateQuadrilateralMesh` | ✓      | ✓                                         |
-| `importGmshMesh`                   | ✓                   | ✓ (pass an object with a `text()` method) |
-| Plotting with Plotly or vtk.js     | ✓                   |                                           |
-| `FEAScriptWorker`                  | ✓                   |                                           |
-| `"jacobi-gpu"` with `solveAsync()` | ✓ (WebGPU required) |                                           |
+| Feature                                             | Browser             | Node.js                                   |
+| --------------------------------------------------- | ------------------- | ----------------------------------------- |
+| Models, meshes, `solve()`                           | ✓                   | ✓                                         |
+| `generateTriangleMesh`, `generateQuadrilateralMesh` | ✓                   | ✓                                         |
+| `importGmshMesh`                                    | ✓                   | ✓ (pass an object with a `text()` method) |
+| Plotting with Plotly or vtk.js                      | ✓                   |                                           |
+| `FEAScriptWorker`                                   | ✓                   |                                           |
+| `"jacobi-gpu"` with `solveAsync()`                  | ✓ (WebGPU required) |                                           |

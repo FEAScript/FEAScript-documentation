@@ -7,7 +7,8 @@ sidebar_position: 4
 <img className="topic-logo" src="/assets/topics/solver.svg" alt="" />
 
 The linear system solver is selected with the `solver` option of `setModelConfig`. If it is not set, FEAScript
-uses `"lusolve"`.
+uses `"lusolve"`. The [lite build](../getting-started/installation.md#lite-build) has only `"frontal"` (its
+default) and `"jacobi"`, so it solves the models of the table below that have a ✓ under `"frontal"`.
 
 ```javascript
 model.setModelConfig("heatConduction", { solver: { method: "frontal" } });
