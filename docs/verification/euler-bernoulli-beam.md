@@ -23,17 +23,17 @@ $$
 
 which the cubic Hermite element reproduces.
 
-| Quantity            | Exact                 | FEAScript        | Absolute error | Relative error |
-| ------------------- | --------------------- | ---------------- | -------------- | -------------- |
-| Tip deflection w(L) | $-16/75$ (−0.213333…) | −0.213333333333  | 6.9e-17        | 3.2e-16        |
-| Tip rotation θ(L)   | $-2/25$ (−0.08)       | −0.0800000000000 | 4.3e-17        | 5.4e-16        |
-| Clamped end w(0)    | 0                     | 0                | 0              | –              |
-| Clamped end θ(0)    | 0                     | 0                | 0              | –              |
+| Quantity            | Exact                      | FEAScript | Relative error |
+| ------------------- | -------------------------- | --------- | -------------- |
+| Tip deflection w(L) | $-16/75 \approx -0.213333$ | −0.213333 | 3.2e-16        |
+| Tip rotation θ(L)   | $-2/25 = -0.08$            | −0.08     | 5.4e-16        |
+| Clamped end w(0)    | 0                          | 0         | –              |
+| Clamped end θ(0)    | 0                          | 0         | –              |
 
-The FEAScript values are rounded to 12 significant digits. The errors are computed from the full double precision
-results and measured against the exact fractions. The relative errors are 3 and 5 times the unit round-off of
-double precision, the number format of JavaScript, $u = 2^{-53} \approx 1.1 \times 10^{-16}$: the element is exact,
-and only the arithmetic rounds. The clamped values are exactly 0 because they are prescribed.
+Values are shown to six significant digits. The relative errors are computed from the full double precision results
+and are 3 and 5 times the unit round-off of double precision, the number format of JavaScript,
+$u = 2^{-53} \approx 1.1 \times 10^{-16}$: the element is exact, and only the arithmetic rounds. The clamped values
+are exactly 0 because they are prescribed.
 
 The test requires each value to match within `1e-9`.
 

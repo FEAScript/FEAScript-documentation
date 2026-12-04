@@ -61,8 +61,8 @@ They also agree on [unstructured Gmsh meshes](../examples/heat-conduction#compar
 ## How results are reported
 
 - Computed values are given to the decimals of the reference they are compared with, for example 3 decimals for the
-  Code_Aster benchmarks. Otherwise they are given to enough digits to show the differences listed next to them, and
-  in full where the result is exact to round-off.
+  Code_Aster benchmarks. Otherwise they are given to 6 significant digits, without trailing zeros; where the result
+  is exact to round-off, the error column shows it.
 - Exact values are written exactly, for example $-16/75$, $-0.08$ or 0, never padded with zeros such as
   −0.0800.
 - Errors, deviations and differences are given in scientific notation with 2 significant digits, for example
