@@ -69,14 +69,6 @@ const config = {
     ],
   ],
 
-  headTags: [
-    { tagName: "link", attributes: { rel: "preconnect", href: "https://fonts.googleapis.com" } },
-    {
-      tagName: "link",
-      attributes: { rel: "preconnect", href: "https://fonts.gstatic.com", crossorigin: "anonymous" },
-    },
-  ],
-
   // Cloudflare Web Analytics (no cookies); it follows client-side page changes on its own
   scripts: [
     {
@@ -87,10 +79,6 @@ const config = {
   ],
 
   stylesheets: [
-    {
-      href: "https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400&family=Roboto:wght@300;400;500;700&display=swap",
-      type: "text/css",
-    },
     {
       href: "https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css",
       type: "text/css",
