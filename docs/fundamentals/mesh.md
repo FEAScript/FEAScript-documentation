@@ -240,7 +240,8 @@ const mesh = await importGmshMesh(meshFile);
 model.setMesh(mesh);
 ```
 
-The mesh dimension and the element order are detected from the file. Supported Gmsh meshes:
+The mesh dimension and the element order are detected from the file, and the mesh is returned in the
+[mesh format](#mesh-format). Supported Gmsh meshes:
 
 - `.msh` file format version 4.1, ASCII
 - 2D meshes only
@@ -254,6 +255,10 @@ The mesh dimension and the element order are detected from the file. Supported G
   | 9-node quadrangle | 10        | Quadrilateral, quadratic |
 
 - All elements of a mesh must have the same shape and the same order (mixed meshes are not supported).
+- Elements of other types, such as the tetrahedra of a 3D mesh or 8-node quadrilaterals, are left out with a
+  warning and listed in `mesh.importReport.skippedElements`. The flat faces of a 3D mesh can be solved this way;
+  2D elements that are not in a plane, or a mesh with no usable element left, throw `UNSUPPORTED_MESH`, naming
+  what was left out.
 
 ### Boundaries of a Gmsh mesh
 
@@ -280,6 +285,25 @@ model.addBoundaryCondition("top", { type: "convection", h: 1, ambientTemperature
 A group without a name is keyed by its tag minus one. The tag minus one is also kept as a deprecated alias of
 every name, the key of FEAScript 0.3.
 
+### Sets of a Gmsh mesh
+
+The other physical groups become named sets of the mesh: each `Physical Point` a node set, in `mesh.nodeSets`, and
+each `Physical Surface` an element set, in `mesh.elementSets`, keyed by name (or by tag, for a group without a
+name). For a domain in two materials with a point embedded in it:
+
+```
+Physical Surface("steel") = {1};
+Physical Surface("copper") = {2};
+Physical Point("sensor") = {7};
+```
+
+```javascript
+const mesh = await importGmshMesh(meshFile);
+mesh.elementSets.copper; // The elements of surface 2 (from 0)
+const [sensor] = mesh.nodeSets.sensor; // The node of point 7
+console.log(mesh.nodes.x[sensor], mesh.nodes.y[sensor]);
+```
+
 Generate the mesh in the supported format with:
 
 ```bash
@@ -289,19 +313,132 @@ gmsh rect.geo -2 -format msh41 -o rect.msh
 Add `Recombine Surface{1};` in the `.geo` file for quadrilaterals, and `Mesh.ElementOrder = 2;` for quadratic
 elements.
 
-## Meshes as objects
+## Mesh format
 
-[`generateTriangleMesh` and `generateQuadrilateralMesh`](../api/mesh-generators.md) return a mesh object, and
-`setMesh` takes one. The object holds the nodes (`nodesXCoordinates`, `nodesYCoordinates`), the elements
-(`nodalNumbering`, the node numbers of each element, from 1), the element sides on each boundary
-(`boundaryElements`, keyed by name), the aliases of the names, and `meshDimension`, `elementOrder` and
-`elementShape`. A model's own mesh is available through `model.getMesh()`, which generates it from the geometry
-and the mesh configuration if needed, so a mesh can be inspected, plotted or reused in another model.
+Every mesh has the same form, whatever made it: [`generateTriangleMesh` and
+`generateQuadrilateralMesh`](../api/mesh-generators.md), [`importGmshMesh`](../api/gmsh-import.md), and
+`model.getMesh()`, which generates the mesh of a model from its geometry and mesh configuration if needed. So a
+mesh can be inspected, plotted, saved as JSON or reused in another model, and boundary conditions are written the
+same way whatever made the mesh. `setMesh` takes the same form.
 
-[`importGmshMesh`](../api/gmsh-import.md) returns the mesh as read from the file, with the same nodes but the
-elements grouped by shape (`nodalNumbering.quadElements` or `nodalNumbering.triangleElements`) and the boundaries
-still given by the Gmsh physical groups. `setMesh` converts it to the mesh object above, with the boundaries keyed
-by name; call `model.getMesh()` after `setMesh` to get the converted mesh.
+```javascript
+{
+  version: 1, // The version of the mesh format
+  dimension: 2, // 1 or 2
+  nodes: { x: [...], y: [...], z: null },
+  elementBlocks: [
+    { type: "triangle", order: "quadratic", dimension: 2, connectivity: [[0, 5, 12, 1, 6, 7], ...] },
+  ],
+  boundaries: {
+    inlet: { dimension: 1, sides: [[0, 1], [4, 1], ...], nodes: [0, 5, 9, ...] },
+  },
+  nodeSets: { sensor: [42] },
+  elementSets: { steel: [0, 1, 2, ...], copper: [...] },
+}
+```
+
+| Property        | Description                                                                                                                                                                        |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `version`       | The version of the mesh format, `1`. A saved mesh keeps it, so that later versions of FEAScript can read it; a mesh of a later version than FEAScript reads throws `INVALID_INPUT` |
+| `dimension`     | `1` or `2`                                                                                                                                                                         |
+| `nodes`         | The coordinates of the nodes: `x`, and `y` in 2D. `y` is `null` in 1D and `z` is `null` in 1D and 2D                                                                               |
+| `elementBlocks` | The elements, one block per element type, each with its `type`, `order`, `dimension` and `connectivity` (the nodes of each element). A mesh has one block in this version          |
+| `boundaries`    | The boundaries by name, the keys of `addBoundaryCondition`: the element sides on each boundary (`sides`, `[element, side]` pairs), their `nodes`, and the `dimension` of a side    |
+| `nodeSets`      | Named sets of nodes, e.g. from the `Physical Point` groups of a Gmsh mesh                                                                                                          |
+| `elementSets`   | Named sets of elements, e.g. from the `Physical Surface` groups of a Gmsh mesh                                                                                                     |
+
+All indices start at 0: a node is its position in `nodes.x`, and an element its position in the element blocks,
+taken one after another. A boundary has the dimension of an element side: points (0) in 1D and edges (1) in 2D.
+Its `nodes` are in increasing order.
+
+### Element types
+
+The `connectivity` of an element lists its nodes in this local order. The reference coordinates $\xi$ and $\eta$
+run from 0 to 1, and the sides are numbered as shown:
+
+| `type`          | `order`     | Nodes | Local node order                                                                                                     | Sides                                                    |
+| --------------- | ----------- | ----- | -------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| `line`          | `linear`    | 2     | 0 at $\xi = 0$, 1 at $\xi = 1$                                                                                       | 0: node 0, 1: node 1                                     |
+| `line`          | `quadratic` | 3     | 0, 1, 2 at $\xi = 0, \tfrac12, 1$                                                                                    | 0: node 0, 1: node 2                                     |
+| `quadrilateral` | `linear`    | 4     | Column by column: 0 $(0, 0)$, 1 $(0, 1)$, 2 $(1, 0)$, 3 $(1, 1)$                                                     | 0: $\eta = 0$, 1: $\xi = 0$, 2: $\eta = 1$, 3: $\xi = 1$ |
+| `quadrilateral` | `quadratic` | 9     | Column by column: 0, 1, 2 at $\xi = 0$; 3, 4, 5 at $\xi = \tfrac12$; 6, 7, 8 at $\xi = 1$, each from $\eta = 0$ to 1 | As the linear quadrilateral                              |
+| `triangle`      | `linear`    | 3     | 0 $(0, 0)$, 1 $(0, 1)$, 2 $(1, 0)$                                                                                   | 0: $\eta = 0$, 1: $\xi = 0$, 2: the hypotenuse           |
+| `triangle`      | `quadratic` | 6     | 0 $(0, 0)$, 1 $(0, \tfrac12)$, 2 $(0, 1)$, 3 $(\tfrac12, 0)$, 4 $(\tfrac12, \tfrac12)$, 5 $(1, 0)$                   | As the linear triangle                                   |
+
+The coordinates are $(\xi, \eta)$. This order differs from the one of Gmsh and VTK, so `importGmshMesh` reorders
+the nodes of each element. Tetrahedra and hexahedra will follow with 3D.
+
+### A mesh made by hand or saved as JSON
+
+`setMesh` checks a mesh in this form before using it, so a mesh can be built by hand, or saved as JSON and loaded
+again. The `nodes` of a boundary, the `dimension` of a boundary, and the sets may be left out. The unit square in
+two linear triangles, with T = 0 on the left side and T = 1 on the right:
+
+```javascript
+model.setMesh({
+  version: 1,
+  dimension: 2,
+  nodes: { x: [0, 1, 1, 0], y: [0, 0, 1, 1], z: null },
+  elementBlocks: [
+    {
+      type: "triangle",
+      order: "linear",
+      dimension: 2,
+      connectivity: [
+        [0, 2, 1],
+        [0, 3, 2],
+      ],
+    },
+  ],
+  boundaries: {
+    left: { sides: [[1, 1]] },
+    right: { sides: [[0, 2]] },
+    walls: {
+      sides: [
+        [0, 0],
+        [1, 2],
+      ],
+    },
+  },
+});
+model.addBoundaryCondition("left", { type: "constantTemperature", temperature: 0 });
+model.addBoundaryCondition("right", { type: "constantTemperature", temperature: 1 });
+model.addBoundaryCondition("walls", { type: "symmetry" });
+```
+
+A node outside the mesh, an element with the wrong number of nodes, a side that is not on an element, or a set
+of nodes or elements that do not exist throws `INVALID_INPUT`, with every problem found. A 3D mesh or more than
+one element block throws `UNSUPPORTED_MESH`.
+
+```javascript
+// Save a mesh, and load it again
+const saved = JSON.stringify(model.getMesh());
+otherModel.setMesh(JSON.parse(saved));
+```
+
+### Mesh objects of FEAScript 0.4
+
+The mesh objects of FEAScript 0.4 had other properties: `nodesXCoordinates` and `nodesYCoordinates`,
+`nodalNumbering` (the nodes of each element, numbered from 1), `boundaryElements` (the element sides on each
+boundary, keyed by name), `meshDimension` (`"1D"` or `"2D"`), `elementOrder` and `elementShape` (`"line"`,
+`"quad"` or `"triangle"`). Every mesh still has them, and `setMesh` still takes a mesh object of 0.4. They are
+deprecated and will be removed in 0.7.0 at the earliest:
+
+| FEAScript 0.4                  | Mesh format                                                      |
+| ------------------------------ | ---------------------------------------------------------------- |
+| `mesh.nodesXCoordinates`       | `mesh.nodes.x`                                                   |
+| `mesh.nodesYCoordinates`       | `mesh.nodes.y`                                                   |
+| `mesh.nodalNumbering` (from 1) | `mesh.elementBlocks[0].connectivity` (from 0)                    |
+| `mesh.boundaryElements[name]`  | `mesh.boundaries[name].sides`                                    |
+| `mesh.meshDimension`           | `mesh.dimension` (`1` or `2`)                                    |
+| `mesh.elementOrder`            | `mesh.elementBlocks[0].order`                                    |
+| `mesh.elementShape`            | `mesh.elementBlocks[0].type` (`"quad"` is now `"quadrilateral"`) |
+
+`importGmshMesh` of 0.4 returned the mesh as read from the file, which `setMesh` converted. Its properties
+(`nodalNumbering.quadElements` and `.triangleElements` in the Gmsh node order, `boundaryNodePairs`,
+`physicalPropMap`, `boundaryConditions`, `elementTypes`, `gmshV`, `ascii`, `fltBytes`) can still be read on the
+imported mesh, with a deprecation warning, until 0.7.0 at the earliest. They are not copied with the mesh, e.g. to
+JSON or to a web worker.
 
 ## Mesh settings of FEAScript 0.3
 

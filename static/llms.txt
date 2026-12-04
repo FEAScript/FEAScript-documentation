@@ -264,9 +264,22 @@ const gmshMesh2 = await importGmshMesh({ text: async () => fs.readFileSync("mesh
 model.setMesh(triMesh); // The geometry and mesh configuration are then not used
 ```
 
-- Gmsh: `.msh` version 4.1 ASCII (`gmsh model.geo -2 -format msh41 -o model.msh`), 2D only, all quadrilaterals or all triangles, all linear or all quadratic. Element dimension and order are detected from the file.
-- The boundaries of a Gmsh mesh are named after its 1D physical groups, e.g. `Physical Line("top") = {3};` gives the boundary `"top"`. Add a `Physical Surface` too, or Gmsh saves no 2D elements.
-- The generators return a mesh object: `nodesXCoordinates`, `nodesYCoordinates`, `nodalNumbering` (node numbers of each element, from 1), `boundaryElements` (keyed by name), `meshDimension`, `elementOrder` and `elementShape`. `importGmshMesh` returns the mesh as read from the file (elements in `nodalNumbering.quadElements` or `.triangleElements`), which `setMesh` converts; read the converted mesh with `model.getMesh()` after `setMesh`.
+- Gmsh: `.msh` version 4.1 ASCII (`gmsh model.geo -2 -format msh41 -o model.msh`), 2D only, all quadrilaterals or all triangles, all linear or all quadratic. Element dimension and order are detected from the file. Elements of other types (e.g. tetrahedra) are left out with a warning and listed in `mesh.importReport.skippedElements`; the 2D elements left must be in a plane.
+- The boundaries of a Gmsh mesh are named after its 1D physical groups, e.g. `Physical Line("top") = {3};` gives the boundary `"top"`. Add a `Physical Surface` too, or Gmsh saves no 2D elements. `Physical Point` groups become `mesh.nodeSets`, `Physical Surface` groups `mesh.elementSets`, by name.
+- Every mesh (generators, `importGmshMesh`, `model.getMesh()`) has the same mesh format, and `setMesh` takes it, also built by hand or loaded from JSON:
+
+```javascript
+{
+  version: 1, dimension: 2,                    // dimension 1 or 2
+  nodes: { x: [...], y: [...], z: null },      // y null in 1D
+  elementBlocks: [{ type: "triangle", order: "linear", dimension: 2, connectivity: [[0, 2, 1], [0, 3, 2]] }],
+  boundaries: { left: { dimension: 1, sides: [[1, 1]], nodes: [0, 3] } }, // sides: [element, side]
+  nodeSets: {}, elementSets: {},
+}
+```
+
+- All indices start at 0. Types: `line`, `triangle`, `quadrilateral`; orders `linear`, `quadratic`. Local node orders: quadrilaterals column by column (linear 0 (0,0), 1 (0,1), 2 (1,0), 3 (1,1)); triangles 0 (0,0), 1 (0,1), 2 (1,0) (quadratic: 0 (0,0), 1 (0,½), 2 (0,1), 3 (½,0), 4 (½,½), 5 (1,0)). Sides: 0 η=0, 1 ξ=0, 2 η=1 (triangle: hypotenuse), 3 ξ=1.
+- Deprecated (until 0.7.0): the 0.4 mesh properties `nodesXCoordinates`, `nodesYCoordinates`, `nodalNumbering` (from 1), `boundaryElements`, `meshDimension`, `elementOrder`, `elementShape`, and the raw 0.4 `importGmshMesh` properties (`nodalNumbering.quadElements`, `boundaryNodePairs`, ...). Use `nodes`, `elementBlocks`, `boundaries`.
 
 ## Boundary condition rules
 

@@ -14,7 +14,7 @@ model.setMesh(mesh);
 
 The two generators behind `setGeometry` and `setMeshConfig`, exported for a mesh that is inspected, plotted or
 reused before it is solved on. Both take a geometry, in the form of [`setGeometry`](../fundamentals/mesh.md#geometry)
-(`{ rectangle }` or `{ shape, holes, points }`), and return a [mesh object](../fundamentals/mesh.md#meshes-as-objects),
+(`{ rectangle }` or `{ shape, holes, points }`), and return a mesh in the [mesh format](../fundamentals/mesh.md#mesh-format),
 the same as [`importGmshMesh`](./gmsh-import.md), for `model.setMesh(mesh)`. The boundaries of the mesh are keyed
 by the names of the geometry.
 
@@ -97,7 +97,7 @@ const mesh = generateQuadrilateralMesh(
   { rectangle: [4, 2] },
   { elementOrder: "quadratic", divisions: [8, 4] },
 );
-console.log(mesh.nodesXCoordinates.length); // 153 nodes
+console.log(mesh.nodes.x.length); // 153 nodes
 ```
 
 ## Algorithm and software

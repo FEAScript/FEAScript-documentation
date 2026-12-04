@@ -118,13 +118,15 @@ The mesh settings of FEAScript 0.3 (`meshDimension`, `numElementsX`, `maxX`, `nu
 
 ### `setMesh(mesh)`
 
-Sets the mesh directly: a mesh imported with [`importGmshMesh`](./gmsh-import.md), or generated with
-[`generateTriangleMesh` or `generateQuadrilateralMesh`](./mesh-generators.md). The model then does not use the
-geometry and the mesh configuration. The boundary names of the mesh are the keys for the boundary conditions.
+Sets the mesh directly: a mesh imported with [`importGmshMesh`](./gmsh-import.md), generated with
+[`generateTriangleMesh` or `generateQuadrilateralMesh`](./mesh-generators.md), or built by hand or loaded from
+JSON in the [mesh format](../fundamentals/mesh.md#mesh-format), which is checked first. The model then does not
+use the geometry and the mesh configuration. The boundary names of the mesh are the keys for the boundary
+conditions.
 
 ### `getMesh()`
 
-Returns the [mesh object](../fundamentals/mesh.md#meshes-as-objects) of the model. At the first call, it
+Returns the mesh of the model, in the [mesh format](../fundamentals/mesh.md#mesh-format). At the first call, it
 generates the mesh from the geometry and the mesh configuration. `getMeshDimension()` returns `"1D"` or `"2D"`.
 
 ### `addBoundaryCondition(boundaryKey, condition)`
