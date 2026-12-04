@@ -197,6 +197,12 @@ the result is always a proper triangulation: every edge is shared by two triangl
 and no vertex lies in the middle of another triangle's edge. The algorithm, the software it uses and the
 references are on the [mesh generators](../api/mesh-generators.md#algorithm-and-software) page.
 
+No element has two sides on the boundary, except at a corner of less than twice `minAngle`. The refinement can
+leave such a triangle in a corner of the domain. With velocity set on both walls, five of the six velocity nodes
+of a quadratic triangle would then be fixed, and the [creeping flow](../models/creeping-flow.md) near the corner would
+be wrong. The generator splits it with a vertex in the middle of its inner side, and refines the halves again. A
+sharper corner keeps its triangle, since its halves would have angles below `minAngle`.
+
 Because the boundary edges are split at their midpoints, a rectangle given by its four corners is meshed with
 a symmetric pattern of right triangles, built from halves and quarters of its sides: a valid mesh, with all
 angles at 45 or 90 degrees, but a very regular one. For a mesh of well-shaped triangles of varied orientation,

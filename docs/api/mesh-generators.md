@@ -125,7 +125,10 @@ inside the shape) for both generators. The libraries are listed with their licen
 
 The quality guarantees are those of the algorithm: the refinement always ends for a `minAngle` below 20.7
 degrees, and usually up to about 33, apart from the triangles at the small input angles, which keep their
-angles.
+angles. After the refinement, a triangle with two sides on the boundary, as at a corner of the domain, gets a
+vertex in the middle of its inner side, and one with three sides on the boundary a vertex at its centroid; the
+halves are refined again. A corner of less than twice `minAngle` keeps its triangle. Quadratic (Taylor-Hood)
+creeping flow needs this: such a triangle has five of its six velocity nodes on the walls.
 
 The quadrilateral generator is the transfinite (bilinear) map of a grid onto the four corners, the mapped mesh
 of the finite element textbooks [6]; it needs no external software.
