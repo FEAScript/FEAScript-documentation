@@ -117,7 +117,8 @@ They can also be passed to `solve()`, where they take precedence for that solve,
 ## Jacobi method on the GPU (`"jacobi-gpu"`)
 
 The same Jacobi iteration, run on the GPU with [WebGPU](https://developer.mozilla.org/en-US/docs/Web/API/WebGPU_API)
-through [taichi.js](https://taichi-js.com/), in a separate web worker. It is used through the asynchronous
+in a separate web worker. The GPU kernels come from [wgblas](https://github.com/manit2004/wgblas) (Apache-2.0, by
+Manit Roy), a BLAS library for WebGPU written in JavaScript and WGSL. It is used through the asynchronous
 `solveAsync` method and is currently available for `heatConduction` only:
 
 ```javascript
@@ -127,16 +128,32 @@ const result = await model.solveAsync();
 ```
 
 :::caution
-`"jacobi-gpu"` runs only in browsers that support WebGPU, and the GPU kernel works on a **dense** copy of the
-system matrix, so its memory use grows with the square of the number of nodes.
+`"jacobi-gpu"` runs only in browsers that support WebGPU. It is a demonstration of WebGPU in FEAScript, not a
+faster solver: plain Jacobi needs many iterations, as on the CPU.
 :::
 
-The `maxIterations` (default `10000`) and `tolerance` options have the same meaning as for `"jacobi"`: the
-iterations stop when the residual relative to the right-hand side,
-$\lVert R - \mathcal{J} u \rVert_2 / \lVert R \rVert_2$, is smaller than the tolerance. It is checked every few
-iterations. The GPU computations use single precision (32-bit) floats, where this residual stops falling at about
-$10^{-7}$ to $10^{-5}$, depending on the size of the system. The default `tolerance` is therefore `1e-4` instead of
-the `1e-8` of `"jacobi"`, and a much smaller tolerance may never be reached.
+The system matrix is uploaded to the GPU in the compressed sparse row (CSR) storage in which it is assembled, so
+the memory grows with the number of nonzero entries. Each iteration computes the residual $r = R - \mathcal{J} u$ and the
+update $u \leftarrow u + D^{-1} r$, where $D$ is the diagonal of $\mathcal{J}$, with the sparse matrix-vector
+product of wgblas. WGSL, the shading language of WebGPU, has no 64-bit floats, so these products use
+double-double arithmetic: each value is stored as the unevaluated sum of two 32-bit floats, which gives about 48
+bits of mantissa (Dekker, 1971).
+
+The `maxIterations` (default `10000`) and `tolerance` (default `1e-8`) options have the same meaning as for
+`"jacobi"`: the iterations stop when the residual relative to the right-hand side,
+$\lVert R - \mathcal{J} u \rVert_2 / \lVert R \rVert_2$, is smaller than the tolerance. Only this norm is read back
+from the GPU, at most every 10 iterations. With double-double arithmetic the residual can fall to about
+$10^{-14}$, so the default tolerance is the same as for `"jacobi"`.
+
+Unless a compute engine is passed to `solveAsync` (see
+[`FEAScriptModel`](../api/feascript-model.md#solveasynccomputeengine-options)), each solve starts a new worker,
+requests a GPU device and uploads the matrix, and discards them after the solve.
+
+Up to version 0.4, `"jacobi-gpu"` used taichi.js, worked on a dense copy of the matrix and computed in 32-bit
+floats, where the residual stopped at about $10^{-7}$ to $10^{-5}$; its default tolerance was `1e-4`.
+
+T. J. Dekker, "A floating-point technique for extending the available precision," _Numerische Mathematik_,
+vol. 18, no. 3, pp. 224–242, 1971.
 
 ## Newton–Raphson method
 
