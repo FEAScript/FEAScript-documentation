@@ -26,6 +26,69 @@ Errors (`[ERROR]`) and warnings (`[WARN]`) are always printed. Any other value f
 warning. The timings of the solution steps (`totalSolvingTime`, `systemSolving`) are printed with `console.time`
 at every level.
 
+## `compileFormula`
+
+```javascript
+import { compileFormula } from "feascript";
+
+const conductivity = compileFormula("if(x < 2, 10, 1)", ["x", "y"], "thermal conductivity");
+conductivity(1, 0); // 10
+conductivity(3, 0); // 1
+```
+
+Reads a formula as text and returns a JavaScript function of its variables. This is the function that
+[`setConfig`](./feascript-model.md#formulas) uses to read coefficients and mesh sizes given as formulas. Use it
+to check a formula before you save it, or to evaluate it in your own code the same way that FEAScript does.
+
+| Parameter   | Type       | Description                                                                                                  |
+| ----------- | ---------- | ------------------------------------------------------------------------------------------------------------ |
+| `text`      | `string`   | The formula, for example `"1 + 0.1 * x"`                                                                     |
+| `variables` | `string[]` | The names of the variables, in the order of the arguments of the returned function, for example `["x", "y"]` |
+| `label`     | `string`   | Optional. What the formula is for, used in the error message (default `"formula"`)                           |
+
+The returned function takes one number for each variable, in the order of `variables`, and returns a number. A
+formula does not have to use all its variables.
+
+FEAScript reads the formula with its own recursive descent parser and builds the function from the parsed
+formula. It does not generate JavaScript code from the text and it does not use `eval` or `new Function`. For
+this reason, a formula cannot run other code, and `compileFormula` works on a page whose
+[Content Security Policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP) forbids `eval`. For recursive
+descent parsing, see A. V. Aho, M. S. Lam, R. Sethi and J. D. Ullman, _Compilers: Principles, Techniques, and
+Tools_, 2nd ed., Addison-Wesley, 2006, Section 4.4. The formula fields of FEAScript Studio use the same syntax.
+
+### Formula syntax
+
+| Element          | Syntax                                                                                                                      |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Numbers          | `2`, `0.5`, `.5`, `3.`, `1e-3`, `2.5E2`                                                                                     |
+| Variables        | The names in `variables`, for example `x`, `y` or `u`                                                                       |
+| Constants        | `pi`, `e`                                                                                                                   |
+| Arithmetic       | `+`, `-`, `*`, `/`, `^` (power), and a sign: `-x`, `+x`                                                                     |
+| Parentheses      | `(x + y) * 2`                                                                                                               |
+| Comparisons      | `<`, `>`, `<=`, `>=`; the value is `1` when true and `0` when false                                                         |
+| Condition        | `if(condition, a, b)`: `a` when `condition` is not `0`, else `b`                                                            |
+| Functions of one | `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `sinh`, `cosh`, `tanh`, `exp`, `log` (natural), `sqrt`, `abs`, `floor`, `ceil` |
+| Functions of two | `pow(a, b)`, `min(a, b)`, `max(a, b)`                                                                                       |
+
+The operators bind in this order, from the strongest:
+
+1. `^`, from right to left: `2^3^2` is `2^9` = `512`.
+2. The sign: `-2^2` is `-(2^2)` = `-4`, and `2^-1` is `0.5`.
+3. `*` and `/`, from left to right: `8 / 4 / 2` is `1`.
+4. `+` and `-`, from left to right.
+5. One comparison. A chain such as `1 < x < 2` is not valid.
+
+There is no `and` or `or`. Multiply comparisons for "and", for example `if((x > 1) * (x < 2), 10, 1)`. The
+functions are those of the JavaScript `Math` object, and the values are 64-bit floats, as in JavaScript.
+
+A formula that is not valid, for example with an unknown name or a missing parenthesis, throws a
+`FEAScriptError` with the code `INVALID_INPUT`. The message gives the label, the formula and the position of
+the mistake, counted from 1:
+
+```text
+The thermal conductivity "1 + z" is not valid: "z" is not a variable, function or constant of this formula (its variables are x, y) at position 5.
+```
+
 ## `version`
 
 ```javascript

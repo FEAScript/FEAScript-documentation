@@ -21,14 +21,145 @@ model.addBoundaryCondition("right", { type: "constantTemperature", temperature: 
 const { fields, mesh } = model.solve();
 ```
 
+You can also give the whole model as one [config object](#setconfigconfig), which can be saved as JSON:
+
+```javascript
+const model = new FEAScriptModel({
+  model: "heatConduction",
+  coefficients: { thermalConductivity: "if(x < 2, 10, 1)", heatSource: 0 },
+  geometry: { rectangle: [4, 2] },
+  meshConfig: { elements: "quadrilaterals", elementOrder: "linear", divisions: [8, 4] },
+  boundaryConditions: {
+    bottom: { type: "constantTemperature", temperature: 200 },
+    top: { type: "convection", h: 1, ambientTemperature: 20 },
+  },
+});
+const { fields, mesh } = model.solve();
+const saved = JSON.stringify(model.toConfig({ json: true }));
+```
+
 ## Constructor
 
-### `new FEAScriptModel()`
+### `new FEAScriptModel(config)`
 
-Creates an empty model. The solver method defaults to `"lusolve"` (`"frontal"` in the
+Creates a model. Without `config`, the model is empty and you set it with the methods below. With `config`, the
+constructor calls [`setConfig(config)`](#setconfigconfig).
+
+The solver method defaults to `"lusolve"` (`"frontal"` in the
 [lite build](../getting-started/installation.md#lite-build)).
 
 ## Methods
+
+### `setConfig(config)`
+
+Sets the whole model from one config object: the model and its coefficients, the domain, the boundary
+conditions and the solver. It replaces everything that was set before. After `setConfig`, the other methods
+work as usual, for example to change one boundary condition.
+
+| Key                  | Type      | Description                                                                                                                                                                                                        |
+| -------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `model`              | `string`  | Required. The name of the model, as in [`setModelConfig`](#setmodelconfigmodelconfig-options), for example `"heatConduction"`                                                                                      |
+| `coefficients`       | `object`  | The coefficients of the model by name (see below), each a number, a [formula](#formulas) or a function                                                                                                             |
+| `nonlinear`          | `boolean` | General-form PDE: solve with the Newton–Raphson method (default `false`)                                                                                                                                           |
+| `geometry`           | `object`  | The domain, as in [`setGeometry`](#setgeometrygeometry)                                                                                                                                                            |
+| `meshConfig`         | `object`  | How to mesh the geometry, as in [`setMeshConfig`](#setmeshconfigmeshconfig); required with `geometry`, as the mesh needs a `size` or `divisions`; the triangle `size` can be a [formula](#formulas) of `x` and `y` |
+| `mesh`               | `object`  | Instead of `geometry` and `meshConfig`: a mesh, as in [`setMesh`](#setmeshmesh)                                                                                                                                    |
+| `boundaryConditions` | `object`  | The condition objects by boundary name, as in [`addBoundaryCondition`](#addboundaryconditionboundarykey-condition); for the Euler–Bernoulli beam, by node number                                                   |
+| `solver`             | `object`  | The linear solver, `{ method, maxIterations, tolerance }`, as the `solver` option of `setModelConfig`                                                                                                              |
+| `newton`             | `object`  | Nonlinear models: `{ maxIterations, tolerance }` of the Newton–Raphson method                                                                                                                                      |
+| `formatVersion`      | `number`  | The version of the config format. Optional; this version of FEAScript reads `1`                                                                                                                                    |
+| `coreVersion`        | `string`  | The FEAScript version that wrote the config, set by [`toConfig`](#toconfigoptions). It is for information; `setConfig` does not check it                                                                           |
+
+The config must have a `geometry` (with its `meshConfig`) or a `mesh`, but not both. The key `units` is reserved
+for physical units, which come in a later version.
+
+The coefficients of each model:
+
+| Model                                                     | Coefficients                                           |
+| --------------------------------------------------------- | ------------------------------------------------------ |
+| [Heat conduction](../models/heat-conduction.md)           | `thermalConductivity`, `heatSource`                    |
+| [General-form PDE](../models/general-form-pde.md)         | `A`, `B`, `C`, `D`, and `dDdu` when `nonlinear` is set |
+| [Front propagation](../models/front-propagation.md)       | None                                                   |
+| [Creeping flow](../models/creeping-flow.md)               | `viscosity`                                            |
+| [Euler–Bernoulli beam](../models/euler-bernoulli-beam.md) | `EI`, `c0`, `q`                                        |
+
+A number is a constant value, also for coefficients that `coefficientFunctions` takes only as functions. A
+function is used as in `coefficientFunctions`, but a config that holds functions cannot be saved as JSON.
+
+The config takes only the forms of FEAScript 0.4 and later: the model names without the `Script` suffix and the
+boundary conditions as objects. `setConfig` checks the config before it changes the model. An unknown key, a
+missing or unknown model, a missing domain, an unknown coefficient or a condition that is not an object throws a
+`FEAScriptError` with the code `INVALID_INPUT`, which lists every problem. The geometry, the mesh, the formulas
+and the boundary conditions are then checked as by the methods that set them.
+
+```javascript
+model.setConfig({
+  model: "generalFormPDE",
+  nonlinear: true,
+  coefficients: { A: 1, B: 0, C: 0, D: "u * u", dDdu: "2 * u" },
+  geometry: { line: 1 },
+  meshConfig: { elementOrder: "linear", divisions: 20 },
+  boundaryConditions: { left: { type: "constantValue", value: 1 }, right: { type: "zeroGradient" } },
+  newton: { maxIterations: 50, tolerance: 1e-8 },
+});
+```
+
+### Formulas
+
+A coefficient or a triangle mesh size can be a formula as text, for example `"1 + 0.1 * x"` or
+`"if(x < 2, 10, 1)"`. The variables of a formula are:
+
+| Formula                                                     | Variables |
+| ----------------------------------------------------------- | --------- |
+| A coefficient of a 1D model                                 | `x`       |
+| A coefficient of a 2D model                                 | `x`, `y`  |
+| `D` and `dDdu` of the general-form PDE with `nonlinear` set | `x`, `u`  |
+| The triangle mesh `size`                                    | `x`, `y`  |
+
+For the syntax (operators, `if`, functions and constants), see
+[`compileFormula`](./utilities.md#compileformula), which `setConfig` uses to read the formulas. FEAScript reads
+a formula with its own parser and does not run it as JavaScript. For this reason, a formula from a saved file
+or a shared link cannot run other code, and formulas work on a page whose
+[Content Security Policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP) forbids `eval`. They also work
+in the [lite build](../getting-started/installation.md#lite-build).
+
+A formula that is not valid throws a `FEAScriptError` with the code `INVALID_INPUT`. The message names the
+coefficient and the position of the mistake in the text, for example:
+
+```text
+The coefficient thermalConductivity "1 + * x" is not valid: "*" is not expected here at position 5.
+```
+
+A formula that gives a value that is not a number, for example `sqrt(x - 2)` at `x < 2`, is found when the
+model is solved (`NON_FINITE_VALUES`).
+
+### `toConfig(options)`
+
+Returns the whole model as one config object, in the form that `setConfig` takes. Use it to save a model and
+load it again, for example as JSON.
+
+| Parameter | Type     | Description                                                                               |
+| --------- | -------- | ----------------------------------------------------------------------------------------- |
+| `options` | `object` | Optional `{ json }`. With `json: true`, `toConfig` throws instead of returning a function |
+
+The config has `formatVersion` (`1`), `coreVersion` (the [`version`](./utilities.md#version) of FEAScript),
+`model`, and the other keys that are set. The values come back in the form they were given:
+
+- Coefficients as numbers, formulas or functions. Coefficients set with `setModelConfig` come back as the
+  `coefficientFunctions`.
+- The `geometry` and its `meshConfig`, or the `mesh` when the model has a mesh from `setMesh`. A mesh that was
+  generated from the geometry is not included.
+- The boundary conditions as objects, also when they were added in the array form of FEAScript 0.3.
+- `solver`, and `newton` with the `maxIterations` and `tolerance` of `setModelConfig`.
+
+`JSON.stringify` drops functions. With `json: true`, a coefficient or a mesh size that is a function throws a
+`FEAScriptError` with the code `INVALID_INPUT`, which names each one, so that a saved model is not incomplete.
+Give these values as formulas. A model with no model name set also throws `INVALID_INPUT`.
+
+```javascript
+const text = JSON.stringify(model.toConfig({ json: true }));
+const copy = new FEAScriptModel(JSON.parse(text));
+```
 
 ### `setModelConfig(modelConfig, options)`
 

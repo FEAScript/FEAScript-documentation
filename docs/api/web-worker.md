@@ -46,18 +46,19 @@ model.terminate();
 
 ## Methods
 
-| Method                                         | Returns            | Description                                                                                                  |
-| ---------------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------ |
-| `setModelConfig(modelConfig, options)`         | `Promise<boolean>` | Selects the model and its options, as `FEAScriptModel`                                                       |
-| `setGeometry(geometry)`                        | `Promise<boolean>` | Sets the geometry, as `FEAScriptModel.setGeometry`                                                           |
-| `setMeshConfig(meshConfig)`                    | `Promise<boolean>` | Sets how the geometry is meshed, as `FEAScriptModel.setMeshConfig` (a `size` function is sent as its source) |
-| `setMesh(mesh)`                                | `Promise<boolean>` | Sets a mesh object directly, as `FEAScriptModel.setMesh`                                                     |
-| `addBoundaryCondition(boundaryKey, condition)` | `Promise<boolean>` | Adds a boundary condition                                                                                    |
-| `setSolverMethod(solverMethod)`                | `Promise<boolean>` | Deprecated: use the `solver` option of `setModelConfig`                                                      |
-| `solve(options)`                               | `Promise<object>`  | Solves the model in the worker (`maxIterations`, `tolerance`)                                                |
-| `getModelInfo()`                               | `Promise<object>`  | `{ solverConfig, geometry, meshConfig, mesh, meshDimension, boundaryConditions, solverMethod }`              |
-| `ping()`                                       | `Promise<boolean>` | Resolves to `true` when the worker is ready                                                                  |
-| `terminate()`                                  | –                  | Stops the worker                                                                                             |
+| Method                                         | Returns            | Description                                                                                                        |
+| ---------------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| `setConfig(config)`                            | `Promise<boolean>` | Sets the whole model from one [config object](./feascript-model.md#setconfigconfig), as `FEAScriptModel.setConfig` |
+| `setModelConfig(modelConfig, options)`         | `Promise<boolean>` | Selects the model and its options, as `FEAScriptModel`                                                             |
+| `setGeometry(geometry)`                        | `Promise<boolean>` | Sets the geometry, as `FEAScriptModel.setGeometry`                                                                 |
+| `setMeshConfig(meshConfig)`                    | `Promise<boolean>` | Sets how the geometry is meshed, as `FEAScriptModel.setMeshConfig` (a `size` function is sent as its source)       |
+| `setMesh(mesh)`                                | `Promise<boolean>` | Sets a mesh object directly, as `FEAScriptModel.setMesh`                                                           |
+| `addBoundaryCondition(boundaryKey, condition)` | `Promise<boolean>` | Adds a boundary condition                                                                                          |
+| `setSolverMethod(solverMethod)`                | `Promise<boolean>` | Deprecated: use the `solver` option of `setModelConfig`                                                            |
+| `solve(options)`                               | `Promise<object>`  | Solves the model in the worker (`maxIterations`, `tolerance`)                                                      |
+| `getModelInfo()`                               | `Promise<object>`  | `{ solverConfig, geometry, meshConfig, mesh, meshDimension, boundaryConditions, solverMethod }`                    |
+| `ping()`                                       | `Promise<boolean>` | Resolves to `true` when the worker is ready                                                                        |
+| `terminate()`                                  | –                  | Stops the worker                                                                                                   |
 
 `solve()` resolves to the [result of `solve()`](./feascript-model.md#solveoptions) (`model`, `mesh`, `fields`,
 `fieldInfo`, `info`, `solutionVector` and the deprecated `nodesCoordinates`), plus `solverConfig` and
@@ -97,6 +98,22 @@ D: (x, u) => 0.5 * u ** 2,
 Use functions defined in your own code: built-in functions such as `Math.sin` must be wrapped, for example
 `(x) => Math.sin(x)`. Rebuilding the functions requires `eval`, so a page with a
 [Content Security Policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP) must allow `'unsafe-eval'`.
+
+[Formulas](./feascript-model.md#formulas) as text do not have these limits. With `setConfig`, give the
+coefficients and the mesh size as formulas: they are sent as text, and the worker reads them without `eval`.
+
+```javascript
+await model.setConfig({
+  model: "generalFormPDE",
+  coefficients: { A: 1, B: -10, C: 0, D: "10 * exp(-200 * (x - 0.5)^2)" },
+  geometry: { line: 1 },
+  meshConfig: { divisions: 50 },
+  boundaryConditions: {
+    left: { type: "constantValue", value: 1 },
+    right: { type: "constantValue", value: 0 },
+  },
+});
+```
 
 ## Limitations
 
