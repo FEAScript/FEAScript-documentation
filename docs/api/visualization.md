@@ -14,18 +14,23 @@ All plotting functions take the same first arguments:
 | Parameter   | Type     | Description                                                                                                                               |
 | ----------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | `model`     | `object` | The `FEAScriptModel`, or any object with its `solverConfig` and `meshConfig` (for example the result of `FEAScriptWorker.getModelInfo()`) |
-| `result`    | `object` | The object returned by `solve()` (`{ solutionVector, nodesCoordinates }`, and `fields` for models with several unknowns per node)         |
+| `result`    | `object` | The object returned by `solve()`, `solveAsync()` or `FEAScriptWorker.solve()`                                                             |
 | `plotType`  | `string` | `"line"` for 1D meshes, `"contour"` for 2D meshes                                                                                         |
 | `plotDivId` | `string` | `id` of the HTML element in which the plot is drawn                                                                                       |
 
-The plotting functions draw one value per mesh node. For scalar models this is `solutionVector`. Models with
-several unknowns per node return named `fields`, and the plotting functions draw one of them, selected with the
+The plotting functions draw one value per mesh node: one of the named `fields` of the result, selected with the
 `field` option:
 
 | Model                | Fields                             | Default             |
 | -------------------- | ---------------------------------- | ------------------- |
+| `heatConduction`     | `temperature`                      | `temperature`       |
+| `generalFormPDE`     | `u`                                | `u`                 |
+| `frontPropagation`   | `u`                                | `u`                 |
 | `creepingFlow`       | `velocityMagnitude`, `u`, `v`, `p` | `velocityMagnitude` |
 | `eulerBernoulliBeam` | `w`, `theta`                       | `w`                 |
+
+A result built by hand, with only `solutionVector` and `nodesCoordinates`, is still accepted: its
+`solutionVector` is plotted, one value per node.
 
 ```javascript
 const result = model.solve();
@@ -33,7 +38,7 @@ plotSolution(model, result, "contour", "velocityMagnitudeCanvas"); // Default fi
 plotSolution(model, result, "contour", "pressureCanvas", { field: "p" });
 ```
 
-An unknown field name, a `field` for a scalar model, a plot type the function cannot draw, or a plot element
+An unknown field name, a `field` for a result without `fields`, a plot type the function cannot draw, or a plot element
 that does not exist throws a `FEAScriptError` with the code `INVALID_INPUT`. See the
 [creeping flow](../models/creeping-flow.md#results) and
 [Euler–Bernoulli beam](../models/euler-bernoulli-beam.md#results) pages for the fields.

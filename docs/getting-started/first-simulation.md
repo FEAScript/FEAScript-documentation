@@ -76,21 +76,21 @@ the same folder:
    `"left"`. Each condition is an object with its `type` and its named parameters, for example
    `{ type: "convection", h: 1, ambientTemperature: 20 }`. For the condition types of each model, see
    [Boundary conditions](../fundamentals/boundary-conditions.md).
-4. **Solve.** `solve()` returns the `solutionVector` and the `nodesCoordinates` of the mesh. The `solver` option
+4. **Solve.** `solve()` returns the result: the named `fields` and the `mesh`. The `solver` option
    of `setModelConfig` is optional; the default method is `"lusolve"` (see [Solvers](../fundamentals/solvers.mdx)).
 5. **Plot the results.** [`plotSolution`](../api/visualization.md) draws the result in the `resultsCanvas` element.
 
 ## The result
 
-`result.solutionVector` holds the temperature at every node, and `result.nodesCoordinates` the coordinates of the
+`result.fields.temperature` holds the temperature at every node, and `result.mesh.nodes` the coordinates of the
 nodes, in the same order:
 
 ```javascript
-const { solutionVector, nodesCoordinates } = result;
-const { nodesXCoordinates, nodesYCoordinates } = nodesCoordinates;
+const { fields, mesh } = result;
+const { x, y } = mesh.nodes;
 
-for (let i = 0; i < solutionVector.length; i++) {
-  console.log(nodesXCoordinates[i], nodesYCoordinates[i], solutionVector[i]);
+for (let i = 0; i < fields.temperature.length; i++) {
+  console.log(x[i], y[i], fields.temperature[i]);
 }
 ```
 
@@ -114,11 +114,11 @@ model.addBoundaryCondition("top", { type: "convection", h: 1, ambientTemperature
 model.addBoundaryCondition("right", { type: "constantTemperature", temperature: 200 });
 
 // 4. Solve
-const { solutionVector, nodesCoordinates } = model.solve();
+const { fields, mesh } = model.solve();
 
 // 5. Print the results
-console.log(`Number of nodes: ${nodesCoordinates.nodesXCoordinates.length}`);
-console.log("Temperature:", solutionVector);
+console.log(`Number of nodes: ${mesh.nodes.x.length}`);
+console.log("Temperature:", fields.temperature);
 ```
 
 Run it with `node fin.js` (with `"type": "module"` in your `package.json`, see

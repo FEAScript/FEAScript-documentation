@@ -99,7 +99,7 @@ model.addBoundaryCondition("left", { type: "constantValue", value: 1 }); // x = 
 model.addBoundaryCondition("right", { type: "zeroGradient" }); // x = 1
 
 // 4. Solve
-const { solutionVector, nodesCoordinates } = model.solve();
+const { fields, mesh } = model.solve();
 ```
 
 ### Nonlinear: reaction–diffusion
@@ -128,7 +128,7 @@ model.setMeshConfig({ elementOrder: "linear", divisions: 20 });
 model.addBoundaryCondition("left", { type: "constantValue", value: 1 });
 model.addBoundaryCondition("right", { type: "zeroGradient" });
 
-const { solutionVector, nodesCoordinates } = model.solve({ maxIterations: 100, tolerance: 1e-5 });
+const { fields, mesh } = model.solve({ maxIterations: 100, tolerance: 1e-5 });
 ```
 
 ### Model options
@@ -176,8 +176,8 @@ behaves as `"zeroGradient"`.
 
 ## Results
 
-`solutionVector` holds the nodal values of $u$, in the order of `nodesCoordinates.nodesXCoordinates` (left to
-right).
+`fields.u` holds the nodal values of $u$, a `Float64Array` in the order of the mesh nodes `mesh.nodes.x` (left to
+right). `solutionVector` holds the same values.
 
 ## Examples
 

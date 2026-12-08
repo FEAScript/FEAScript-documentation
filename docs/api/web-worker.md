@@ -59,9 +59,9 @@ model.terminate();
 | `ping()`                                       | `Promise<boolean>` | Resolves to `true` when the worker is ready                                                                  |
 | `terminate()`                                  | –                  | Stops the worker                                                                                             |
 
-`solve()` resolves to `{ solutionVector, nodesCoordinates, info, solverConfig, meshDimension }`, where `info` is
-the [run report](./feascript-model.md#solveoptions), plus `fields` for the
-creeping flow and Euler–Bernoulli beam models (see [Visualization](./visualization.md)). The object returned by
+`solve()` resolves to the [result of `solve()`](./feascript-model.md#solveoptions) (`model`, `mesh`, `fields`,
+`fieldInfo`, `info`, `solutionVector` and the deprecated `nodesCoordinates`), plus `solverConfig` and
+`meshDimension`. The object returned by
 `getModelInfo()` can be passed as the `model` argument of the [plotting functions](./visualization.md).
 
 ## Model options

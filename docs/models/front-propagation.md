@@ -95,7 +95,7 @@ model.addBoundaryCondition("top", { type: "zeroGradient" });
 model.addBoundaryCondition("right", { type: "constantValue", value: 0 }); // Initial front
 
 // 4. Solve
-const { solutionVector, nodesCoordinates } = model.solve();
+const { fields, mesh } = model.solve();
 ```
 
 The model takes no coefficient functions: the speed of the front is one everywhere.
@@ -117,8 +117,9 @@ each Newton–Raphson iteration.
 
 ## Results
 
-`solutionVector` holds the nodal values of $u$, the arrival time of the front (equal to the distance from the
-initial front for a unit speed). The position of the front at time $t$ is the contour line $u = t$, so a contour
+`fields.u` holds the nodal values of $u$, the arrival time of the front (equal to the distance from the initial
+front for a unit speed), a `Float64Array` in the order of the mesh nodes `mesh.nodes`. `solutionVector` holds the
+same values. The position of the front at time $t$ is the contour line $u = t$, so a contour
 plot of the solution shows successive positions of the front.
 
 ## Examples

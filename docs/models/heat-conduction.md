@@ -75,7 +75,7 @@ model.addBoundaryCondition("top", { type: "convection", h: 1, ambientTemperature
 model.addBoundaryCondition("right", { type: "constantTemperature", temperature: 200 });
 
 // 4. Solve
-const { solutionVector, nodesCoordinates } = model.solve();
+const { fields, mesh } = model.solve();
 ```
 
 ### Coefficient functions
@@ -130,13 +130,13 @@ All solver methods are supported: `"lusolve"` (default), `"jacobi"`, `"frontal"`
 
 ## Results
 
-`solutionVector` holds the nodal temperatures, in the order of the nodes in `nodesCoordinates` (see
-[Node numbering](../fundamentals/mesh.md#node-numbering)). Plot them with
-[`plotSolution`](../api/visualization.md) or post-process them directly:
+`fields.temperature` holds the nodal temperatures, a `Float64Array` in the order of the mesh nodes, `mesh.nodes`
+(see [Node numbering](../fundamentals/mesh.md#node-numbering)). `solutionVector` holds the same values. Plot them
+with [`plotSolution`](../api/visualization.md) or post-process them directly:
 
 ```javascript
-const { nodesXCoordinates, nodesYCoordinates } = nodesCoordinates;
-const maxTemperature = Math.max(...solutionVector);
+const { x, y } = mesh.nodes;
+const maxTemperature = Math.max(...fields.temperature);
 ```
 
 ## Examples

@@ -82,7 +82,7 @@ model.addBoundaryCondition("top", { type: "convection", h: 1, ambientTemperature
 model.addBoundaryCondition("right", { type: "constantTemperature", temperature: 200 });
 
 // 4. Solve
-const { solutionVector, nodesCoordinates } = model.solve();
+const { fields, mesh } = model.solve();
 ```
 
 ## Limitations

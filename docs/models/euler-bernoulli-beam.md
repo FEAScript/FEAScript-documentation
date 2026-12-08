@@ -86,7 +86,7 @@ model.addBoundaryCondition("3", [
 ]); // Spring support with an applied force
 
 // 4. Solve
-const { solutionVector, nodesCoordinates, fields } = model.solve();
+const result = model.solve();
 ```
 
 ### Coefficient functions
@@ -136,7 +136,7 @@ stiffness matrices are generally not diagonally dominant, so it usually fails wi
 ## Results
 
 `result.fields` holds the solution as named fields, each a `Float64Array` with one value per node, in the order
-of `nodesCoordinates.nodesXCoordinates`:
+of the mesh nodes `result.mesh.nodes.x`:
 
 | Field   | Description               |
 | ------- | ------------------------- |

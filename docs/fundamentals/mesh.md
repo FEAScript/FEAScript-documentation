@@ -234,7 +234,7 @@ For a rectangle or a four-sided shape, quadrilaterals are the simpler choice; th
 shapes a grid cannot cover.
 
 The nodes of a triangle mesh are numbered in the order the generator creates them. This is the order of the
-entries of the solution vector; the coordinates of the nodes are in `nodesCoordinates`.
+values of each field of the result; the coordinates of the nodes are in `result.mesh.nodes`.
 
 ## Gmsh meshes
 

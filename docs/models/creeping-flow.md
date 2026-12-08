@@ -101,7 +101,7 @@ model.addBoundaryCondition("top", { type: "constantVelocity", u: 1, v: 0 }); // 
 model.addBoundaryCondition("right", { type: "constantVelocity", u: 0, v: 0 }); // Wall
 
 // 4. Solve
-const { solutionVector, nodesCoordinates, fields } = model.solve();
+const result = model.solve();
 ```
 
 ### Coefficient functions
@@ -142,7 +142,7 @@ cannot handle, and the frontal solver is not implemented for this model.
 ## Results
 
 `result.fields` holds the solution as named fields, each a `Float64Array` with one value per mesh node, in the
-order of `nodesCoordinates`:
+order of the mesh nodes `result.mesh.nodes`:
 
 | Field               | Description                         |
 | ------------------- | ----------------------------------- |
@@ -163,7 +163,8 @@ plotSolution(model, result, "contour", "vVelocityCanvas", { field: "v" });
 The fields can also be post-processed directly, for example `Math.max(...result.fields.velocityMagnitude)`.
 
 The pressure is solved at the corner nodes of the elements (Q1/P1) and interpolated linearly to the mid-side
-(and, on quadrilaterals, center) nodes, so that `p` has a value at every mesh node.
+(and, on quadrilaterals, center) nodes, so that `p` has a value at every mesh node. `result.fieldInfo.p` says so
+in its description.
 
 `result.solutionVector` holds the raw unknowns of the mixed formulation, in three consecutive blocks:
 

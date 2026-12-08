@@ -18,7 +18,7 @@ model.setGeometry({ line: 0.15 });
 model.setMeshConfig({ elementOrder: "linear", divisions: 10 });
 model.addBoundaryCondition("left", { type: "convection", h: 1, ambientTemperature: 25 });
 model.addBoundaryCondition("right", { type: "constantTemperature", temperature: 5 });
-const { solutionVector, nodesCoordinates } = model.solve();
+const { fields, mesh } = model.solve();
 ```
 
 ## Constructor
@@ -133,8 +133,8 @@ generates the mesh from the geometry and the mesh configuration. `getMeshDimensi
 
 Adds a boundary condition, or replaces the condition of a boundary that already has one.
 
-| Parameter     | Type     | Description                                                                                                                                                                      |
-| ------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Parameter     | Type     | Description                                                                                                                                                                             |
+| ------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `boundaryKey` | `string` | The name of a boundary of the geometry or the mesh (for example `"top"`, see [Boundary names](../fundamentals/mesh.md#boundary-names)), or the node number for the Euler–Bernoulli beam |
 | `condition`   | `object` | The condition type and its named parameters, for example `{ type: "convection", h: 1, ambientTemperature: 20 }`; for the Euler–Bernoulli beam, one such object or a list of them        |
 
@@ -163,29 +163,48 @@ synchronous.
 | --------- | -------- | -------------------------------------------------------------------------------------------------------------- |
 | `options` | `object` | Optional `{ maxIterations, tolerance }`; they take precedence over the `setModelConfig` options for this solve |
 
-Returns an object with:
+Returns an object with the same properties for every model and solver method:
 
-| Property                             | Type           | Description                                                              |
-| ------------------------------------ | -------------- | ------------------------------------------------------------------------ |
-| `solutionVector`                     | `Float64Array` | The computed unknowns (see the model pages)                              |
-| `nodesCoordinates.nodesXCoordinates` | `number[]`     | $x$ coordinates of the mesh nodes                                        |
-| `nodesCoordinates.nodesYCoordinates` | `number[]`     | $y$ coordinates of the mesh nodes (2D meshes)                            |
-| `fields`                             | `object`       | Named fields, one value per node (models with several unknowns per node) |
-| `info`                               | `object`       | The run report (see below)                                               |
+| Property           | Type           | Description                                                                                                  |
+| ------------------ | -------------- | ------------------------------------------------------------------------------------------------------------ |
+| `model`            | `string`       | The model that was solved, for example `"heatConduction"`                                                    |
+| `mesh`             | `object`       | The mesh that was solved on, in the [common mesh format](../fundamentals/mesh.md), as `getMesh()` returns it |
+| `fields`           | `object`       | The named fields of the model, each a `Float64Array` with one value per mesh node                            |
+| `fieldInfo`        | `object`       | For each field: `location` (`"nodes"`), `unit` (`null` in this version) and a `description`                  |
+| `info`             | `object`       | The run report (see below)                                                                                   |
+| `solutionVector`   | `Float64Array` | The raw unknowns of the linear system, in solver order (see the model pages)                                 |
+| `nodesCoordinates` | `object`       | Deprecated: use `mesh.nodes`. `{ nodesXCoordinates, nodesYCoordinates }`, the coordinates of the nodes       |
 
-For scalar models (heat conduction, general-form PDE, front propagation), `solutionVector` has one value per
-node, in the order of `nodesCoordinates`. These models have no `fields` property.
+Each model has fixed field names. The values of a field are in the order of the mesh nodes, so
+`fields.temperature[i]` is the temperature at `mesh.nodes.x[i]`, `mesh.nodes.y[i]`:
 
-The [creeping flow](../models/creeping-flow.md#results) (`velocityMagnitude`, `u`, `v`, `p`) and
-[Euler–Bernoulli beam](../models/euler-bernoulli-beam.md#results) (`w`, `theta`) models have more unknowns per
-node. For these models, `fields` holds each named field as a `Float64Array` with one value per node, ready to
-plot or post-process.
+| Model                                                             | Fields                             |
+| ----------------------------------------------------------------- | ---------------------------------- |
+| [Heat conduction](../models/heat-conduction.md#results)           | `temperature`                      |
+| [General-form PDE](../models/general-form-pde.md#results)         | `u`                                |
+| [Front propagation](../models/front-propagation.md#results)       | `u`                                |
+| [Creeping flow](../models/creeping-flow.md#results)               | `velocityMagnitude`, `u`, `v`, `p` |
+| [Euler–Bernoulli beam](../models/euler-bernoulli-beam.md#results) | `w`, `theta`                       |
+
+```javascript
+const { fields, mesh } = model.solve();
+const maxTemperature = Math.max(...fields.temperature);
+const hottestNode = fields.temperature.indexOf(maxTemperature);
+console.log(`${maxTemperature} at x = ${mesh.nodes.x[hottestNode]}`);
+```
+
+For the scalar models (heat conduction, general-form PDE, front propagation), `solutionVector` holds the same
+values as the field, one per node. For creeping flow and the beam it holds the unknowns of the linear system in
+their own order and length, so use `fields` for values per node.
+
+`nodesCoordinates` is deprecated and will be removed in a future version, in 0.7.0 at the earliest. It stays in
+every result without a warning, so that results sent from a [web worker](./web-worker.md) keep it.
 
 `info` reports the result of the solve. It has the same properties for every model and solver method:
 
 | Property     | Type             | Description                                                                                                                                                          |
 | ------------ | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `method`     | `string`         | The linear solver method used, for example `"lusolve"`                                                                                                                      |
+| `method`     | `string`         | The linear solver method used, for example `"lusolve"`                                                                                                               |
 | `converged`  | `boolean`        | Always `true`: a solve that does not converge throws a `FEAScriptError` with the code `NOT_CONVERGED`                                                                |
 | `iterations` | `number \| null` | Iterations of the linear solver (`"jacobi"`, `"jacobi-gpu"`), summed over the Newton–Raphson iterations of a nonlinear model; `null` for `"lusolve"` and `"frontal"` |
 | `residual`   | `number \| null` | $\lVert R - \mathcal{J} u \rVert_2 / \lVert R \rVert_2$ of the linear system, in 64-bit floats for every method; `null` for `"frontal"` and for nonlinear models     |
@@ -211,13 +230,13 @@ to the same object as `solve()`, `info` included.
 ```javascript
 model.setModelConfig("heatConduction", { solver: { method: "jacobi-gpu" } });
 // ...mesh and boundary conditions...
-const { solutionVector, nodesCoordinates } = await model.solveAsync();
+const { fields, mesh } = await model.solveAsync();
 ```
 
-| Parameter       | Type     | Description                                                                                                                                                                                        |
-| --------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Parameter       | Type     | Description                                                                                                                                                                                                              |
+| --------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `computeEngine` | `object` | Optional. An initialized WebGPU compute engine to reuse across solves. If it is omitted or `null`, FEAScript creates an engine for the solve and terminates it after the solve. An engine that you provide stays running |
-| `options`       | `object` | Optional `{ maxIterations, tolerance }`                                                                                                                                                            |
+| `options`       | `object` | Optional `{ maxIterations, tolerance }`                                                                                                                                                                                  |
 
 :::caution
 `solveAsync` currently supports only `heatConduction` with the `"jacobi-gpu"` solver method, in browsers

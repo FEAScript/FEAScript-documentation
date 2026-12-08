@@ -68,7 +68,7 @@ model.addBoundaryCondition("right", { type: "symmetry" });
 model.addBoundaryCondition("top", { type: "constantTemperature", temperature: 0 });
 model.addBoundaryCondition("left", { type: "symmetry" });
 model.addBoundaryCondition("hole", { type: "convection", h: 1, ambientTemperature: 20 });
-const { solutionVector, nodesCoordinates } = model.solve();
+const { fields, mesh } = model.solve();
 ```
 
 The function works the same in the browser and in Node.js; it reads no files.
