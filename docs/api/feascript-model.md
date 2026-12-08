@@ -69,9 +69,9 @@ work as usual, for example to change one boundary condition.
 | `newton`             | `object`  | Nonlinear models: `{ maxIterations, tolerance }` of the Newton–Raphson method                                                                                                                                      |
 | `formatVersion`      | `number`  | The version of the config format. Optional; this version of FEAScript reads `1`                                                                                                                                    |
 | `coreVersion`        | `string`  | The FEAScript version that wrote the config, set by [`toConfig`](#toconfigoptions). It is for information; `setConfig` does not check it                                                                           |
+| `units`              | `object`  | The units of the inputs and results, as in [`setUnits`](#setunitsunits). Without it, every number is used as given                                                                                                 |
 
-The config must have a `geometry` (with its `meshConfig`) or a `mesh`, but not both. The key `units` is reserved
-for physical units, which come in a later version.
+The config must have a `geometry` (with its `meshConfig`) or a `mesh`, but not both.
 
 The coefficients of each model:
 
@@ -160,6 +160,111 @@ Give these values as formulas. A model with no model name set also throws `INVAL
 const text = JSON.stringify(model.toConfig({ json: true }));
 const copy = new FEAScriptModel(JSON.parse(text));
 ```
+
+### `setUnits(units)`
+
+Sets the units of the inputs and the results. Each physical quantity of the model takes its own unit, for example
+millimeters for the geometry and W/(m·K) for the thermal conductivity. A quantity that is not named stays in SI.
+
+```javascript
+model.setUnits({ length: "mm", temperature: "C" });
+model.setGeometry({ rectangle: [400, 200] }); // 400 mm × 200 mm
+model.addBoundaryCondition("left", { type: "constantTemperature", temperature: 80 }); // 80 °C
+const { fields, fieldInfo } = model.solve();
+console.log(fields.temperature[0], fieldInfo.temperature.unit); // A temperature in °C, "C"
+```
+
+| Parameter | Type             | Description                                                                            |
+| --------- | ---------------- | -------------------------------------------------------------------------------------- |
+| `units`   | `object \| null` | The unit of each quantity, by quantity name (see below), or `null` to remove the units |
+
+The quantities, their SI units and the inputs and results that each one applies to:
+
+| Quantity                  | SI unit     | Model                | Applies to                                                                                                  |
+| ------------------------- | ----------- | -------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `length`                  | `m`         | All with units       | The geometry, the mesh coordinates, the mesh `size`, `deflection`, `referenceDeflection`, and the field `w` |
+| `temperature`             | `K`         | Heat conduction      | `temperature` and `ambientTemperature` of the boundary conditions, and the field `temperature`              |
+| `thermalConductivity`     | `W/(m*K)`   | Heat conduction      | The coefficient `thermalConductivity`                                                                       |
+| `heatTransferCoefficient` | `W/(m^2*K)` | Heat conduction      | `h` of the `convection` condition                                                                           |
+| `heatSource`              | `W/m^3`     | Heat conduction      | The coefficient `heatSource`                                                                                |
+| `velocity`                | `m/s`       | Creeping flow        | `u` and `v` of the `constantVelocity` condition, and the fields `u`, `v` and `velocityMagnitude`            |
+| `viscosity`               | `Pa*s`      | Creeping flow        | The coefficient `viscosity`                                                                                 |
+| `pressure`                | `Pa`        | Creeping flow        | The field `p`                                                                                               |
+| `bendingStiffness`        | `N*m^2`     | Euler–Bernoulli beam | The coefficient `EI`                                                                                        |
+| `distributedLoad`         | `N/m`       | Euler–Bernoulli beam | The coefficient `q`                                                                                         |
+| `foundationStiffness`     | `N/m^2`     | Euler–Bernoulli beam | The coefficient `c0`                                                                                        |
+| `force`                   | `N`         | Euler–Bernoulli beam | `force` of the `force` condition                                                                            |
+| `moment`                  | `N*m`       | Euler–Bernoulli beam | `moment` of the `moment` condition                                                                          |
+| `springStiffness`         | `N/m`       | Euler–Bernoulli beam | `stiffness` of the `spring` condition                                                                       |
+| `angle`                   | `rad`       | Euler–Bernoulli beam | `rotation` of the `rotation` condition, and the field `theta`                                               |
+
+The general-form PDE and front propagation have no units. Their coefficients have no fixed physical meaning, so
+FEAScript cannot convert them. Give their inputs in any consistent set of units.
+
+FEAScript reads every input in the units that you set and gives the results back in them:
+
+- The fields of the result, the mesh of the result and `getMesh()` are in your units. `fieldInfo[field].unit`
+  gives the unit of each field, and `result.units` gives the unit of every quantity of the model.
+- A coefficient function or [formula](#formulas) gets `x` and `y` in your length unit and must return a value
+  in the unit of its quantity.
+- The coordinates of an imported mesh, for example from a Gmsh file, are read in your length unit.
+- The plots and the CSV export show the units in their titles and headers, for example `x [mm]` and
+  `temperature [C]`.
+- `solutionVector` holds the unknowns of the linear system in SI, as they were solved. Use `fields` for values
+  in your units.
+
+Without `setUnits`, FEAScript uses every number as given, as in earlier versions. It then reports no units:
+`fieldInfo[field].unit` and `result.units` are `null`. `setUnits(null)` removes the units of a model.
+
+`setUnits` checks the units immediately. An unknown quantity, a unit that is not valid or a unit with the wrong
+dimension throws a `FEAScriptError` with the code `INVALID_INPUT`, which lists every problem, for example:
+
+```text
+The unit of thermalConductivity "W/m2" has the wrong dimension: it is kg*s^-3, expected W/(m*K) (kg*m*s^-3*K^-1).
+```
+
+The model is checked when it is solved. A quantity that the model does not have, for example `force` in a heat
+conduction model, or any units in a general-form PDE or front propagation model, throws `INVALID_INPUT`.
+
+#### Unit syntax
+
+A unit is text, for example `"mm"`, `"kN*m"` or `"W/(m*K)"`. These units are available:
+
+| Kind         | Units                                                                                                |
+| ------------ | ---------------------------------------------------------------------------------------------------- |
+| SI           | `m`, `g`, `s`, `K`, `rad`, `N`, `Pa`, `J`, `W`                                                       |
+| Other metric | `L` (liter), `bar`, `P` (poise), `t` (metric ton), `min`, `h` (hour), `deg` (degree of angle), `atm` |
+| Temperature  | `C`, `degC` or `°C` (Celsius); `F`, `degF` or `°F` (Fahrenheit)                                      |
+| US customary | `in`, `ft`, `lb` (pound mass), `lbf` (pound force), `kip`, `psi`, `ksi`                              |
+
+- The SI prefixes, from `a` (atto) to `Y` (yotta), apply to `m`, `g`, `s`, `K`, `rad`, `N`, `Pa`, `J`, `W`,
+  `L`, `bar` and `P`, for example `mm`, `kg`, `kN`, `MPa`, `mbar` and `cP`. Write micro as `u` or `µ`, for example
+  `um` or `µm`.
+- Multiply with `*`, `·` or a space: `N*m`, `N·m` and `N m` are the same unit.
+- Divide with `/`. After a `/`, put the rest of the unit in parentheses: write `W/(m*K)`, not `W/m*K` or `W/m K`.
+  These forms are ambiguous, because they can mean W/(m·K) or (W/m)·K [1]. FEAScript refuses them.
+- Write a power as `^2`, `²` or `2` after the unit: `m^2`, `m²` and `m2` are the same unit. Negative powers are
+  `m^-1` or `m⁻¹`.
+- The number `1` can stand alone, for example `1/s`. No other number is part of a unit.
+
+FEAScript has no electrical quantities, so `C` is always Celsius and `F` always Fahrenheit, not coulomb and farad.
+
+A temperature unit alone converts with its offset: 80 °C is 353.15 K, and 32 °F is 273.15 K. Inside another
+unit, a temperature unit is a temperature difference, without offset: 1 W/(m·°C) equals 1 W/(m·K), and
+1 W/(m·°F) equals 1.8 W/(m·K).
+
+#### How units work
+
+FEAScript converts each unit to a factor to SI and the powers of the base dimensions: length, mass, time,
+temperature and plane angle. The dimension check compares the powers with those of the quantity. SI counts the
+plane angle as dimensionless [1]; FEAScript keeps it as a dimension of its own, so that a length given for an
+angle is refused. The factors of the units that are not SI are from NIST Special Publication 811 [2].
+
+Before each solve, FEAScript converts copies of the inputs to SI: the node coordinates, the boundary values and
+the coefficients. A coefficient function is wrapped, so it still gets the position in your length unit. The
+solve runs in SI, and FEAScript converts the fields back to your units. The model itself does not change, so
+`toConfig()` gives back the values as you set them. A model in your units gives the same result as the same
+model in SI, up to round-off.
 
 ### `setModelConfig(modelConfig, options)`
 
@@ -296,15 +401,16 @@ synchronous.
 
 Returns an object with the same properties for every model and solver method:
 
-| Property           | Type           | Description                                                                                                  |
-| ------------------ | -------------- | ------------------------------------------------------------------------------------------------------------ |
-| `model`            | `string`       | The model that was solved, for example `"heatConduction"`                                                    |
-| `mesh`             | `object`       | The mesh that was solved on, in the [common mesh format](../fundamentals/mesh.md), as `getMesh()` returns it |
-| `fields`           | `object`       | The named fields of the model, each a `Float64Array` with one value per mesh node                            |
-| `fieldInfo`        | `object`       | For each field: `location` (`"nodes"`), `unit` (`null` in this version) and a `description`                  |
-| `info`             | `object`       | The run report (see below)                                                                                   |
-| `solutionVector`   | `Float64Array` | The raw unknowns of the linear system, in solver order (see the model pages)                                 |
-| `nodesCoordinates` | `object`       | Deprecated: use `mesh.nodes`. `{ nodesXCoordinates, nodesYCoordinates }`, the coordinates of the nodes       |
+| Property           | Type           | Description                                                                                                                 |
+| ------------------ | -------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `model`            | `string`       | The model that was solved, for example `"heatConduction"`                                                                   |
+| `mesh`             | `object`       | The mesh that was solved on, in the [common mesh format](../fundamentals/mesh.md), as `getMesh()` returns it                |
+| `fields`           | `object`       | The named fields of the model, each a `Float64Array` with one value per mesh node                                           |
+| `fieldInfo`        | `object`       | For each field: `location` (`"nodes"`), `unit` (see [`setUnits`](#setunitsunits); `null` without units) and a `description` |
+| `units`            | `object`       | The unit of every quantity of the model, as set with [`setUnits`](#setunitsunits) or SI; `null` without units               |
+| `info`             | `object`       | The run report (see below)                                                                                                  |
+| `solutionVector`   | `Float64Array` | The raw unknowns of the linear system, in solver order (see the model pages); in SI when units are set                      |
+| `nodesCoordinates` | `object`       | Deprecated: use `mesh.nodes`. `{ nodesXCoordinates, nodesYCoordinates }`, the coordinates of the nodes                      |
 
 Each model has fixed field names. The values of a field are in the order of the mesh nodes, so
 `fields.temperature[i]` is the temperature at `mesh.nodes.x[i]`, `mesh.nodes.y[i]`:
@@ -397,3 +503,10 @@ The checks run before the solve. Because of this, FEAScript reports all the inpu
 Problems that do not stop the solve show as `[WARN]` messages in the console. An example is a mesh setting that
 conflicts with an imported mesh; FEAScript then uses the value of the mesh. To control the amount of output, see
 [Logging](./utilities.md#logsystem).
+
+## References
+
+1. Bureau International des Poids et Mesures, _The International System of Units (SI)_, 9th edition, 2019,
+   chapter 2 (the radian) and chapter 5 (writing unit symbols).
+2. A. Thompson and B. N. Taylor, _Guide for the Use of the International System of Units (SI)_, NIST Special
+   Publication 811, National Institute of Standards and Technology, 2008, appendix B.

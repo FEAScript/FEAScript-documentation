@@ -38,6 +38,9 @@ plotSolution(model, result, "contour", "velocityMagnitudeCanvas"); // Default fi
 plotSolution(model, result, "contour", "pressureCanvas", { field: "p" });
 ```
 
+When the model has [units](./feascript-model.md#setunitsunits), the axis titles and the color bar title show them,
+for example `x [mm]` and `temperature [C]`.
+
 An unknown field name, a `field` for a result without `fields`, a plot type the function cannot draw, or a plot element
 that does not exist throws a `FEAScriptError` with the code `INVALID_INPUT`. See the
 [creeping flow](../models/creeping-flow.md#results) and
@@ -67,7 +70,7 @@ plotSolution(model, result, "contour", "resultsCanvas");
 ### `plotInterpolatedSolution(model, result, plotType, plotDivId, options)`
 
 Evaluates the finite element solution, with the basis functions of each element, on a regular grid of 50 points
-per unit length, and draws a contour plot of it. Grid points outside the mesh are left empty, so non-rectangular
+per unit length (per meter when the model has units), and draws a contour plot of it. Grid points outside the mesh are left empty, so non-rectangular
 domains (for example Gmsh meshes) are drawn with their true shape. It supports `"contour"` on 2D meshes only.
 
 ```javascript
@@ -76,8 +79,9 @@ plotInterpolatedSolution(model, result, "contour", "resultsCanvas");
 
 :::note
 The grid density is fixed at 50 points per unit length of the domain, so the number of grid points depends on the
-units of the model: a domain of 0.1 × 0.1 gets a coarse grid, and a very large domain a very dense one. Use
-`plotSolution` in these cases.
+size of the domain: a domain of 0.1 × 0.1 gets a coarse grid, and a very large domain a very dense one. With
+[units](./feascript-model.md#setunitsunits), the grid has 50 points per meter, so a model in millimeters gets the
+same grid as in meters. Use `plotSolution` for a domain that is much smaller or larger than a few meters.
 :::
 
 ## vtk.js

@@ -50,6 +50,7 @@ model.terminate();
 | ---------------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------ |
 | `setConfig(config)`                            | `Promise<boolean>` | Sets the whole model from one [config object](./feascript-model.md#setconfigconfig), as `FEAScriptModel.setConfig` |
 | `setModelConfig(modelConfig, options)`         | `Promise<boolean>` | Selects the model and its options, as `FEAScriptModel`                                                             |
+| `setUnits(units)`                              | `Promise<boolean>` | Sets the units of the inputs and results, as [`FEAScriptModel.setUnits`](./feascript-model.md#setunitsunits)       |
 | `setGeometry(geometry)`                        | `Promise<boolean>` | Sets the geometry, as `FEAScriptModel.setGeometry`                                                                 |
 | `setMeshConfig(meshConfig)`                    | `Promise<boolean>` | Sets how the geometry is meshed, as `FEAScriptModel.setMeshConfig` (a `size` function is sent as its source)       |
 | `setMesh(mesh)`                                | `Promise<boolean>` | Sets a mesh object directly, as `FEAScriptModel.setMesh`                                                           |
