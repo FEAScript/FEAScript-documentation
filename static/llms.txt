@@ -264,7 +264,7 @@ const gmshMesh2 = await importGmshMesh({ text: async () => fs.readFileSync("mesh
 model.setMesh(triMesh); // The geometry and mesh configuration are then not used
 ```
 
-- Gmsh: `.msh` version 4.1 ASCII (`gmsh model.geo -2 -format msh41 -o model.msh`), 2D only, all quadrilaterals or all triangles, all linear or all quadratic. Element dimension and order are detected from the file. Elements of other types (e.g. tetrahedra) are left out with a warning and listed in `mesh.importReport.skippedElements`; the 2D elements left must be in a plane.
+- Gmsh: `.msh` version 4.1 ASCII (`gmsh model.geo -2 -format msh41 -o model.msh`) or, from 0.5.0, 2.2 ASCII (another version or a binary file throws `UNSUPPORTED_MESH`), 2D only, all quadrilaterals or all triangles, all linear or all quadratic. Element dimension and order are detected from the file. Elements of other types (e.g. tetrahedra) are left out with a warning and listed in `mesh.importReport.skippedElements`; the 2D elements left must be in a plane.
 - The boundaries of a Gmsh mesh are named after its 1D physical groups, e.g. `Physical Line("top") = {3};` gives the boundary `"top"`. Add a `Physical Surface` too, or Gmsh saves no 2D elements. `Physical Point` groups become `mesh.nodeSets`, `Physical Surface` groups `mesh.elementSets`, by name.
 - Every mesh (generators, `importGmshMesh`, `model.getMesh()`) has the same mesh format, and `setMesh` takes it, also built by hand or loaded from JSON:
 

@@ -249,7 +249,7 @@ model.setMesh(mesh);
 The mesh dimension and the element order are detected from the file, and the mesh is returned in the
 [mesh format](#mesh-format). Supported Gmsh meshes:
 
-- `.msh` file format version 4.1, ASCII
+- `.msh` file format version 4.1 or 2.2, ASCII (2.2 since FEAScript 0.5.0)
 - 2D meshes only
 - Quadrilaterals or triangles, linear or quadratic:
 
