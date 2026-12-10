@@ -4,6 +4,7 @@ import useDocusaurusContext from "@docusaurus/useDocusaurusContext";
 
 // Icon-only links under the mail address, same as the feascript.com footer
 const social = [
+  { label: "Discord", icon: "discord", href: "https://discord.gg/3DVjNcuW4f" },
   { label: "YouTube", icon: "youtube", href: "https://www.youtube.com/@FEAScript" },
   { label: "LinkedIn", icon: "linkedin", href: "https://www.linkedin.com/company/feascript/" },
   { label: "Bluesky", icon: "bluesky", href: "https://bsky.app/profile/feascript.com" },

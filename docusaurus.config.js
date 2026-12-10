@@ -132,30 +132,30 @@ const config = {
             title: "Learn",
             items: [
               { label: "Tutorials", icon: "tutorials", href: "https://feascript.com/tutorials/" },
-              { label: "CodePen", icon: "codepen", href: "https://codepen.io/FEAScript" },
-              {
-                label: "Scribbler",
-                icon: "scribbler",
-                href: "https://hub.scribbler.live/portfolio/#!nikoscham/FEAScript-Scribbler-examples",
-              },
               { label: "Documentation", icon: "documentation", href: "https://docs.feascript.com" },
+              { label: "Blog", icon: "blog", href: "https://blog.feascript.com/" },
+              { label: "Verification", icon: "verification", href: "https://feascript.com/#verification" },
             ],
           },
           {
-            title: "Build",
+            title: "Explore",
             items: [
               { label: "FEAScript Studio", icon: "studio", href: "https://feascript.com/studio.html" },
               { label: "Tri's Lab", icon: "tris-lab", href: "https://lab.feascript.com/" },
-              { label: "npm package", icon: "npm", href: "https://www.npmjs.com/package/feascript" },
-              { label: "GitHub", icon: "github", href: "https://github.com/FEAScript/FEAScript-core" },
+              { label: "CodePen examples", icon: "codepen", href: "https://codepen.io/FEAScript" },
+              {
+                label: "Scribbler examples",
+                icon: "scribbler",
+                href: "https://hub.scribbler.live/portfolio/#!nikoscham/FEAScript-Scribbler-examples",
+              },
             ],
           },
           {
             title: "Community",
             items: [
-              { label: "Blog", icon: "blog", href: "https://blog.feascript.com" },
-              { label: "Discord", icon: "discord", href: "https://discord.gg/3DVjNcuW4f" },
-              { label: "Support", icon: "support", href: "https://github.com/FEAScript/FEAScript-core/issues" },
+              { label: "GitHub", icon: "github", href: "https://github.com/FEAScript/FEAScript-core" },
+              { label: "Contribute", icon: "contribute", href: "https://github.com/FEAScript/FEAScript-core/blob/main/CONTRIBUTING.md" },
+              { label: "Report an issue", icon: "support", href: "https://github.com/FEAScript/FEAScript-core/issues" },
               { label: "Sponsors", icon: "sponsors", href: "https://feascript.com/sponsors.html" },
             ],
           },
