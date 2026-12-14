@@ -130,8 +130,10 @@ object is read as the condition of a node. The array form of FEAScript 0.3, for 
 
 ### Solvers
 
-Use `"lusolve"`. The frontal solver is not supported for this model. `"jacobi"` can be selected, but beam
-stiffness matrices are generally not diagonally dominant, so it usually fails with `NOT_CONVERGED`.
+Use `"lusolve"` (default) or `"pcg"`; the beam stiffness matrix is symmetric positive definite, so the
+preconditioned conjugate gradient converges on it. The frontal solver is not supported for this model. `"jacobi"`
+can be selected, but beam stiffness matrices are generally not diagonally dominant, so it usually fails with
+`NOT_CONVERGED`.
 
 ## Results
 

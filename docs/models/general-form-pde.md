@@ -141,7 +141,7 @@ const { fields, mesh } = model.solve({ maxIterations: 100, tolerance: 1e-5 });
 | `tolerance`            | `number`  | `1e-4`  | Newton–Raphson tolerance on $\lVert \Delta \bar{u} \rVert_2$ (nonlinear form) |
 
 `maxIterations` and `tolerance` can also be passed to `solve()`, which takes precedence. In the linear form,
-they apply to the `"jacobi"` solver instead.
+they apply to the `"jacobi"` and `"pcg"` solvers instead.
 
 ### Coefficient functions
 
@@ -169,10 +169,13 @@ behaves as `"zeroGradient"`.
 
 ### Solvers
 
-| Form      | Supported methods                                            |
-| --------- | ------------------------------------------------------------ |
-| Linear    | `"lusolve"`, `"jacobi"`, `"frontal"`                         |
-| Nonlinear | `"lusolve"`, `"jacobi"`, `"frontal"` (inside Newton–Raphson) |
+| Form      | Supported methods                                                     |
+| --------- | --------------------------------------------------------------------- |
+| Linear    | `"lusolve"`, `"jacobi"`, `"frontal"`, `"pcg"`                         |
+| Nonlinear | `"lusolve"`, `"jacobi"`, `"frontal"`, `"pcg"` (inside Newton–Raphson) |
+
+`"pcg"` needs a symmetric matrix, so it works only without advection ($B = 0$); with an advection term it throws
+`UNSUPPORTED_SOLVER`.
 
 ## Results
 

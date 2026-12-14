@@ -293,18 +293,18 @@ Selects the physical model and sets its options.
 
 The `solver` option selects the linear system solver and sets its iterations:
 
-| `solver` property | Type     | Description                                                                            |
-| ----------------- | -------- | -------------------------------------------------------------------------------------- |
-| `method`          | `string` | `"lusolve"` (default), `"jacobi"`, `"frontal"` or `"jacobi-gpu"` (with `solveAsync()`) |
-| `maxIterations`   | `number` | Maximum iterations of the Jacobi solvers, also inside Newton–Raphson                   |
-| `tolerance`       | `number` | Tolerance of the Jacobi solvers, on the residual relative to the right-hand side       |
+| `solver` property | Type     | Description                                                                                     |
+| ----------------- | -------- | ----------------------------------------------------------------------------------------------- |
+| `method`          | `string` | `"lusolve"` (default), `"jacobi"`, `"frontal"`, `"pcg"` or `"jacobi-gpu"` (with `solveAsync()`) |
+| `maxIterations`   | `number` | Maximum iterations of the iterative solvers (Jacobi and PCG), also inside Newton–Raphson        |
+| `tolerance`       | `number` | Tolerance of the iterative solvers, on the residual relative to the right-hand side             |
 
 An unknown method or property, or an iteration limit or tolerance that is not positive, throws a
 `FEAScriptError` with the code `INVALID_INPUT`. See [Solvers](../fundamentals/solvers.mdx) for the methods
 supported by each model.
 
 The top-level `maxIterations` and `tolerance` apply to the Newton–Raphson method in nonlinear models, and to the
-Jacobi solvers when `solver` does not set them; see [Solvers](../fundamentals/solvers.mdx) for their defaults.
+iterative solvers when `solver` does not set them; see [Solvers](../fundamentals/solvers.mdx) for their defaults.
 
 The model names of FEAScript 0.3 have a `Script` suffix, for example `"heatConductionScript"`. They still work,
 with a warning. They will be removed in a future version, in 0.7.0 at the earliest.
@@ -439,14 +439,14 @@ every result without a warning, so that results sent from a [web worker](./web-w
 
 `info` reports the result of the solve. It has the same properties for every model and solver method:
 
-| Property     | Type             | Description                                                                                                                                                          |
-| ------------ | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `method`     | `string`         | The linear solver method used, for example `"lusolve"`                                                                                                               |
-| `converged`  | `boolean`        | Always `true`: a solve that does not converge throws a `FEAScriptError` with the code `NOT_CONVERGED`                                                                |
-| `iterations` | `number \| null` | Iterations of the linear solver (`"jacobi"`, `"jacobi-gpu"`), summed over the Newton–Raphson iterations of a nonlinear model; `null` for `"lusolve"` and `"frontal"` |
-| `residual`   | `number \| null` | $\lVert R - \mathcal{J} u \rVert_2 / \lVert R \rVert_2$ of the linear system, in 64-bit floats for every method; `null` for `"frontal"` and for nonlinear models     |
-| `newton`     | `object \| null` | For nonlinear models, `{ iterations, increment }`: the Newton–Raphson iterations and the last $\lVert \Delta \bar{u} \rVert_2$; `null` otherwise                     |
-| `solveTime`  | `number`         | Time of the whole solve in milliseconds, from the mesh to the solution                                                                                               |
+| Property     | Type             | Description                                                                                                                                                                   |
+| ------------ | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `method`     | `string`         | The linear solver method used, for example `"lusolve"`                                                                                                                        |
+| `converged`  | `boolean`        | Always `true`: a solve that does not converge throws a `FEAScriptError` with the code `NOT_CONVERGED`                                                                         |
+| `iterations` | `number \| null` | Iterations of the linear solver (`"jacobi"`, `"pcg"`, `"jacobi-gpu"`), summed over the Newton–Raphson iterations of a nonlinear model; `null` for `"lusolve"` and `"frontal"` |
+| `residual`   | `number \| null` | $\lVert R - \mathcal{J} u \rVert_2 / \lVert R \rVert_2$ of the linear system, in 64-bit floats for every method; `null` for `"frontal"` and for nonlinear models              |
+| `newton`     | `object \| null` | For nonlinear models, `{ iterations, increment }`: the Newton–Raphson iterations and the last $\lVert \Delta \bar{u} \rVert_2$; `null` otherwise                              |
+| `solveTime`  | `number`         | Time of the whole solve in milliseconds, from the mesh to the solution                                                                                                        |
 
 ```javascript
 const { info } = model.solve();
@@ -490,8 +490,8 @@ a wrong result. The library exports `FEAScriptError`. `error.code` holds one of 
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `INVALID_INPUT`      | A setting, a boundary condition or a coefficient that is missing, misspelled or out of range, for example a condition on a boundary that is not in the mesh or a coefficient the model does not use. Every problem found by one check is listed in `error.details` |
 | `UNSUPPORTED_MESH`   | A mesh the model or the Gmsh reader cannot use yet, for example creeping flow on linear elements or a Gmsh mesh that mixes element shapes                                                                                                                          |
-| `UNSUPPORTED_SOLVER` | The model does not support the solver method, or `solveAsync()` cannot run the model                                                                                                                                                                               |
-| `NOT_CONVERGED`      | A Jacobi solve, a front propagation or a nonlinear general-form PDE did not converge                                                                                                                                                                               |
+| `UNSUPPORTED_SOLVER` | The model does not support the solver method, `"pcg"` was given a non-symmetric or indefinite system, or `solveAsync()` cannot run the model                                                                                                                       |
+| `NOT_CONVERGED`      | A Jacobi or PCG solve, a front propagation or a nonlinear general-form PDE did not converge                                                                                                                                                                        |
 | `SINGULAR_MATRIX`    | The system has no unique solution, for example with a zero conductivity or zero heat flux on every boundary                                                                                                                                                        |
 | `NON_FINITE_VALUES`  | A NaN or infinite value in the assembled system or in the solution, for example from a coefficient function that returns NaN somewhere                                                                                                                             |
 | `MESH_TOO_FINE`      | The triangle mesh generator passed its `maxNodes` limit ([mesh generators](./mesh-generators.md))                                                                                                                                                                  |

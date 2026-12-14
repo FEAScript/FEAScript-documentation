@@ -8,7 +8,7 @@ sidebar_position: 4
 
 The linear system solver is selected with the `solver` option of `setModelConfig`. If it is not set, FEAScript
 uses `"lusolve"`. The [lite build](../getting-started/installation.md#lite-build) has only `"frontal"` (its
-default) and `"jacobi"`, so it solves the models of the table below that have a ✓ under `"frontal"`.
+default), `"jacobi"` and `"pcg"`, so it solves the models of the table below that have a ✓ under `"frontal"`.
 
 ```javascript
 model.setModelConfig("heatConduction", { solver: { method: "frontal" } });
@@ -19,21 +19,25 @@ model.setModelConfig("heatConduction", { solver: { method: "frontal" } });
 | `"lusolve"`    | Sparse LU decomposition (direct, from [math.js](https://mathjs.org/)) | `solve()`            |
 | `"jacobi"`     | Jacobi iteration on the CPU                                           | `solve()`            |
 | `"frontal"`    | Frontal solver (direct, element by element)                           | `solve()`            |
+| `"pcg"`        | Preconditioned conjugate gradient on the CPU (symmetric systems)      | `solve()`            |
 | `"jacobi-gpu"` | Jacobi iteration on the GPU with WebGPU                               | `await solveAsync()` |
 
 ## Supported combinations
 
-| Model                       | `"lusolve"` | `"jacobi"` | `"frontal"` | `"jacobi-gpu"` |
-| --------------------------- | :---------: | :--------: | :---------: | :------------: |
-| `heatConduction`            |      ✓      |     ✓      |      ✓      |       ✓        |
-| `generalFormPDE`, linear    |      ✓      |     ✓      |      ✓      |                |
-| `generalFormPDE`, nonlinear |      ✓      |     ✓      |      ✓      |                |
-| `frontPropagation`          |      ✓      |     ✓      |      ✓      |                |
-| `creepingFlow`              |      ✓      |            |             |                |
-| `eulerBernoulliBeam`        |      ✓      |     \*     |             |                |
+| Model                       | `"lusolve"` | `"jacobi"` | `"frontal"` | `"pcg"` | `"jacobi-gpu"` |
+| --------------------------- | :---------: | :--------: | :---------: | :-----: | :------------: |
+| `heatConduction`            |      ✓      |     ✓      |      ✓      |    ✓    |       ✓        |
+| `generalFormPDE`, linear    |      ✓      |     ✓      |      ✓      |   ✓ †   |                |
+| `generalFormPDE`, nonlinear |      ✓      |     ✓      |      ✓      |   ✓ †   |                |
+| `frontPropagation`          |      ✓      |     ✓      |      ✓      |         |                |
+| `creepingFlow`              |      ✓      |            |             |         |                |
+| `eulerBernoulliBeam`        |      ✓      |     \*     |             |    ✓    |                |
 
 \* `"jacobi"` runs, but beam stiffness matrices are not diagonally dominant, so it usually fails with `NOT_CONVERGED`.
-Use `"lusolve"`.
+Use `"lusolve"` or `"pcg"`.
+
+† Without advection ($B = 0$): an advection term makes the matrix non-symmetric, and `"pcg"` then throws
+`UNSUPPORTED_SOLVER` (see [below](#preconditioned-conjugate-gradient-pcg)).
 
 Any other combination throws a `FEAScriptError` with the code `UNSUPPORTED_SOLVER`.
 An unknown method, or an unknown option in `solver`, throws `INVALID_INPUT` when `setModelConfig` is called.
@@ -113,6 +117,46 @@ model.setModelConfig("heatConduction", {
 They can also be passed to `solve()`, where they take precedence for that solve, or as top-level options of
 `setModelConfig()`, which the linear solver uses when `solver` does not set them (see
 [`FEAScriptModel`](../api/feascript-model.md#setmodelconfigmodelconfig-options)).
+
+## Preconditioned conjugate gradient (`"pcg"`)
+
+The conjugate gradient method (Hestenes and Stiefel, 1952) is the iterative method for symmetric positive
+definite systems: each iteration moves the solution along a search direction that is conjugate to all the
+previous ones, $\bar{p}_k^T \mathcal{A} \bar{p}_m = 0$, so in exact arithmetic it reaches the solution in at most
+$n$ iterations, and in practice in far fewer. FEAScript preconditions it with the diagonal of the matrix (Jacobi
+preconditioning), which costs one division per unknown and evens out the rows of a mesh with elements of
+different sizes or materials of different conductivities.
+
+The models assemble $\mathcal{J} = -K$, which is negative definite, while a Dirichlet condition puts $1$ on the
+diagonal of its row (see [Boundary conditions](./boundary-conditions.md)). Each row is therefore multiplied by
+the sign of its diagonal entry before iterating. This does not change the solution or the residual, and makes the
+matrix positive definite for every system that `"pcg"` accepts.
+
+Before iterating, the matrix is checked for symmetry. A non-symmetric matrix, such as that of a general-form PDE
+with advection, or a direction $\bar{p}$ with $\bar{p}^T \mathcal{A} \bar{p} \le 0$, which shows that the matrix is
+not positive definite (for example, a singular system with no fixed value on any boundary), stops the solve with
+`UNSUPPORTED_SOLVER` instead of returning a wrong result; use `"lusolve"` for such a system.
+
+The iterations stop on the same relative residual as for `"jacobi"`, and if they do not converge within
+`maxIterations`, the solve throws `NOT_CONVERGED`.
+
+| Option          | Default | Description                                     |
+| --------------- | ------- | ----------------------------------------------- |
+| `maxIterations` | `10000` | Maximum number of PCG iterations                |
+| `tolerance`     | `1e-8`  | Tolerance on the residual relative to $\bar{R}$ |
+
+```javascript
+model.setModelConfig("heatConduction", { solver: { method: "pcg", tolerance: 1e-10 } });
+```
+
+Unlike `"jacobi"`, `"pcg"` converges for quadratic elements and for the beam, and its number of iterations grows
+much more slowly with the mesh: on a heat conduction problem in a unit square, 207 iterations on 60 × 60 linear
+quadrilaterals (3,721 nodes) and 516 on 150 × 150 (22,801 nodes). There, the assembly and solve took about a fifth
+to a third of the time of `"lusolve"`, with temperatures within 5e-9 of the LU solution. The solver comparison
+below does not include `"pcg"` yet.
+
+M. R. Hestenes and E. Stiefel, "Methods of conjugate gradients for solving linear systems," _Journal of Research
+of the National Bureau of Standards_, vol. 49, no. 6, pp. 409–436, 1952.
 
 ## Jacobi method on the GPU (`"jacobi-gpu"`)
 

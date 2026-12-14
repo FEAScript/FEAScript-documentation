@@ -60,13 +60,13 @@ The lite build is a smaller file for pages that embed one model, such as course 
 games and offline tools. It has the same API as the full build. It does not include math.js, the WebGPU solver,
 the web worker or the vtk.js plots.
 
-| Property   | Full build        | Lite build                                                 |
-| ---------- | ----------------- | ---------------------------------------------------------- |
-| Size       | About 360 KB      | About 147 KB (45 KB gzipped)                               |
-| Models     | All               | `heatConduction`, `generalFormPDE`, `frontPropagation`     |
-| Solvers    | All               | `"frontal"` (the default in the lite build) and `"jacobi"` |
-| Plots      | Plotly and vtk.js | Plotly                                                     |
-| Web worker | `FEAScriptWorker` | Not included                                               |
+| Property   | Full build        | Lite build                                                          |
+| ---------- | ----------------- | ------------------------------------------------------------------- |
+| Size       | About 360 KB      | About 147 KB (45 KB gzipped)                                        |
+| Models     | All               | `heatConduction`, `generalFormPDE`, `frontPropagation`              |
+| Solvers    | All               | `"frontal"` (the default in the lite build), `"jacobi"` and `"pcg"` |
+| Plots      | Plotly and vtk.js | Plotly                                                              |
+| Web worker | `FEAScriptWorker` | Not included                                                        |
 
 The lite build includes the models that run on the frontal solver. Creeping flow and the Euler–Bernoulli beam
 need `"lusolve"`, so the lite build does not include them. A model, solver or function that is not in the lite

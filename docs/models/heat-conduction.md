@@ -125,8 +125,8 @@ solution at all. Since 0.4.1 the solve throws a `FEAScriptError` with the code `
 
 ### Solvers
 
-All solver methods are supported: `"lusolve"` (default), `"jacobi"`, `"frontal"`, and `"jacobi-gpu"` with
-`solveAsync()`. Coefficient functions are supported by all of them. See [Solvers](../fundamentals/solvers.mdx).
+All solver methods are supported: `"lusolve"` (default), `"jacobi"`, `"frontal"`, `"pcg"`, and `"jacobi-gpu"`
+with `solveAsync()`. Coefficient functions are supported by all of them. See [Solvers](../fundamentals/solvers.mdx).
 
 ## Results
 
