@@ -199,6 +199,7 @@ A domain is set up in two steps: `setGeometry(geometry)` describes it and names 
 | `{ line: length }`                | 0 ≤ x ≤ length (1D)                     | `"left"`, `"right"`                         |
 | `{ rectangle: [width, height] }`  | 0 ≤ x ≤ width, 0 ≤ y ≤ height           | `"bottom"`, `"right"`, `"top"`, `"left"`    |
 | `{ shape, holes, points }`        | Any polygon, with polygonal holes       | The names given in the shape and the holes  |
+| `{ blocks: [polygon, ...] }`      | Convex quadrilaterals meeting edge to edge (quadrilateral mesh) | The names given to the outer edges, `"boundary"` without a name |
 
 The shape is a **path**: a `start` point and its boundaries, each running from where the previous one ended to its `to` point. The last boundary may leave out `to`: it then closes the shape back to `start`. Boundaries with the same name form one boundary. A `to` may also be a list of points (a polyline).
 
@@ -234,6 +235,19 @@ model.setMeshConfig({ elements: "triangles", elementOrder: "quadratic", size: 0.
 
 A polygon whose edges cross, a hole outside the shape or inside another hole, or a point outside the domain throws `FEAScriptError` `"INVALID_INPUT"` when `setGeometry` is called, listing every problem.
 
+**Quadrilateral blocks** (since 0.5.0) mesh a domain such as an L-shape with quadrilaterals: each block is a polygon of four points (any form; in a path a boundary may leave out its name), meshed with its own grid, and the nodes of shared edges are merged. A shared edge has no name (naming it is an error); an unnamed outer edge is in `"boundary"`. Blocks must be convex, must not overlap and must meet corner to corner along whole edges. No holes, points or triangles.
+
+```javascript
+model.setGeometry({
+  blocks: [
+    { start: [0, 0], boundaries: [{ name: "bottom", to: [1, 0] }, { to: [1, 1] }, { name: "top", to: [0, 1] }, { name: "left" }] },
+    { start: [1, 0], boundaries: [{ name: "bottom", to: [2, 0] }, { name: "right", to: [2, 1] }, { to: [1, 1] }, {}] },
+    { start: [1, 1], boundaries: [{ to: [2, 1] }, { name: "right", to: [2, 2] }, { name: "top", to: [1, 2] }, { name: "step" }] },
+  ],
+});
+model.setMeshConfig({ elements: "quadrilaterals", size: 0.1 }); // or divisions: [[nx, ny], ...], one pair per block
+```
+
 ### Mesh configuration (`setMeshConfig`)
 
 | Property       | Meaning                                                                                                          |
@@ -241,7 +255,7 @@ A polygon whose edges cross, a hole outside the shape or inside another hole, or
 | `elements`     | `"quadrilaterals"` (default; a rectangle or a convex shape of exactly four points, no holes) or `"triangles"` (any shape, with holes). Ignored for a line |
 | `elementOrder` | `"linear"` (default) or `"quadratic"`                                                                            |
 | `size`         | The length of an element side; for triangles also a function `(x, y) => ...` for a graded mesh                   |
-| `divisions`    | Instead of `size`: the number of elements of a line, or `[nx, ny]` of a quadrilateral mesh                       |
+| `divisions`    | Instead of `size`: the number of elements of a line, `[nx, ny]` of a quadrilateral mesh, or for blocks one `[nx, ny]` or a list of one per block (opposite and shared edges must match) |
 | `minAngle`     | Triangles: the smallest element angle in degrees (default 20; keep it at most about 33)                          |
 | `maxNodes`     | Triangles: vertex limit (default 100000); passing it throws `"MESH_TOO_FINE"`                                    |
 

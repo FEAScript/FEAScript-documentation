@@ -84,11 +84,16 @@ side; the nodes are numbered column by column, as in
 | Option         | Type       | Description                                                                                                                                      |
 | -------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `size`         | `number`   | The length of an element side: each side of the shape is divided into `round(length / size)` elements, the longer of two opposite sides deciding |
-| `divisions`    | `number[]` | `[nx, ny]`, the number of elements along the bottom and the left side, instead of `size`                                                         |
+| `divisions`    | `number[]` | `[nx, ny]`, the number of elements along the bottom and the left side, instead of `size`; for blocks, also a list of one `[nx, ny]` per block    |
 | `elementOrder` | `string`   | `"linear"` (4-node elements, default) or `"quadratic"` (9-node elements)                                                                         |
 
 A shape with more than four points, a non-convex one, holes, embedded points, or a `size` function throw
 `"INVALID_INPUT"`; triangles cover those cases.
+
+It also meshes [quadrilateral blocks](../fundamentals/mesh.md#quadrilateral-blocks), `{ blocks: [...] }`
+(since FEAScript 0.5.0): each block with its own grid, the nodes of shared edges merged. `size` then gives each
+chain of edges that must match the largest count of its edges, and `divisions` is one `[nx, ny]` for every
+block or a list of one per block.
 
 ```javascript
 import { generateQuadrilateralMesh } from "feascript";

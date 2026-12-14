@@ -76,9 +76,9 @@ model.setMeshConfig({ elements: "triangles", elementOrder: "quadratic", size: 0.
   is read. A point outside the domain is an error.
 - The polygons must be simple: an edge that crosses or touches another one, a repeated edge, or a path that does
   not end at its start, stop `setGeometry` with an `"INVALID_INPUT"` error listing every problem.
-- The domain is one shape in this version. Several shapes, meeting edge to edge as blocks, come in 0.5.0 with
-  a key of their own, and other kinds of boundary segments (arcs, for example) can be added to a boundary later;
-  the path form stays the same.
+- The domain is one shape. A domain made of four-sided pieces can also be given as
+  [quadrilateral blocks](#quadrilateral-blocks), for a quadrilateral mesh. Other kinds of boundary segments (arcs,
+  for example) can be added to a boundary later; the path form stays the same.
 
 A plate with a circular hole, approximated by 32 segments:
 
@@ -91,6 +91,63 @@ const circle = (cx, cy, r, n) =>
 model.setGeometry({ rectangle: [2, 1], holes: [{ name: "hole", points: circle(1, 0.5, 0.2, 32) }] });
 ```
 
+### Quadrilateral blocks
+
+`{ blocks: [...] }` describes a domain made of convex four-sided pieces that meet edge to edge, such as an
+L-shape or a T, so that it can be meshed with quadrilaterals (since FEAScript 0.5.0). Each block is meshed with
+its own [mapped grid](#quadrilateral-elements), and the nodes of the edges two blocks share are merged into one
+mesh.
+
+```javascript
+// An L-shape of three unit blocks: A at the bottom left, B to its right and C above B
+model.setGeometry({
+  blocks: [
+    {
+      start: [0, 0],
+      boundaries: [
+        { name: "bottom", to: [1, 0] },
+        { to: [1, 1] },
+        { name: "top", to: [0, 1] },
+        { name: "left" },
+      ],
+    },
+    {
+      start: [1, 0],
+      boundaries: [{ name: "bottom", to: [2, 0] }, { name: "right", to: [2, 1] }, { to: [1, 1] }, {}],
+    },
+    {
+      start: [1, 1],
+      boundaries: [
+        { to: [2, 1] },
+        { name: "right", to: [2, 2] },
+        { name: "top", to: [1, 2] },
+        { name: "step" },
+      ],
+    },
+  ],
+});
+model.setMeshConfig({ elements: "quadrilaterals", elementOrder: "quadratic", size: 0.1 });
+```
+
+The edges that A shares with B, and B with C, have no name. The boundaries of this domain are `"bottom"`,
+`"left"`, `"top"`, `"right"` and `"step"`, the edge of C from (1, 2) to (1, 1).
+
+- A block is a polygon of exactly four points, in any of the [three forms](#polygon-with-holes) of a shape. In
+  the path form a boundary may leave out its name. The points may run in either direction.
+- An edge that two blocks share is inside the domain and has no name; naming it is an error. The
+  `{ name, points }` form gives its name to the outer edges of the block only. An outer edge without a name is in
+  the boundary `"boundary"`.
+- The blocks must be convex, must not overlap, and must meet corner to corner, along whole edges: an edge either
+  is an edge of another block or touches no other block except at its corners. They must be joined through their
+  shared edges into one domain.
+- Two blocks that share an edge have the same number of elements along it, and so do the opposite edges of a
+  block. With `size`, each chain of edges that must match takes the largest `round(length / size)` of its edges.
+  `divisions` takes one `[nx, ny]` for every block, or a list of one `[nx, ny]` per block, `nx` along the first
+  edge of the block (from its first point) and `ny` along its last. Divisions that do not match along a chain
+  throw `"INVALID_INPUT"`, naming both edges.
+- Blocks take no holes or points, and are meshed with quadrilaterals only; for triangles, give the domain as one
+  shape.
+
 ### Boundary names
 
 The boundary conditions are keyed by name, for every kind of geometry and mesh:
@@ -100,6 +157,7 @@ The boundary conditions are keyed by name, for every kind of geometry and mesh:
 | `{ line }`                | `"left"`, `"right"`                                                         |
 | `{ rectangle }`           | `"bottom"`, `"right"`, `"top"`, `"left"`                                    |
 | `{ shape, holes }`        | The names given to the boundaries (`"boundary"` and `"hole"` without names) |
+| `{ blocks }`              | The names given to the outer edges (`"boundary"` without a name)            |
 | [Gmsh mesh](#gmsh-meshes) | The names of the 1D physical groups                                         |
 
 :::note
@@ -115,14 +173,14 @@ minus one for a Gmsh mesh. They are removed in a later release; use the names.
 
 `setMeshConfig` takes how the geometry is meshed:
 
-| Property       | Type                   | Description                                                                                                                                          |
-| -------------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `elements`     | `string`               | `"quadrilaterals"` (default) or `"triangles"`. A line has 1D elements, whatever the value                                                            |
-| `elementOrder` | `string`               | `"linear"` (default) or `"quadratic"`                                                                                                                |
-| `size`         | `number` or `function` | The length of an element side. For triangles, also a function `(x, y)` of position, for a mesh size that varies                                      |
-| `divisions`    | `number` or `number[]` | Instead of `size`: the number of elements of a line, or `[nx, ny]` along the bottom and the left side of a quadrilateral, for an exact element count |
-| `minAngle`     | `number`               | Triangles: the smallest angle of the elements, in degrees (default `20`)                                                                             |
-| `maxNodes`     | `number`               | Triangles: the limit on the number of vertices before the refinement stops with a `"MESH_TOO_FINE"` error (default `100000`)                         |
+| Property       | Type                   | Description                                                                                                                                                                                                 |
+| -------------- | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `elements`     | `string`               | `"quadrilaterals"` (default) or `"triangles"`. A line has 1D elements, whatever the value                                                                                                                   |
+| `elementOrder` | `string`               | `"linear"` (default) or `"quadratic"`                                                                                                                                                                       |
+| `size`         | `number` or `function` | The length of an element side. For triangles, also a function `(x, y)` of position, for a mesh size that varies                                                                                             |
+| `divisions`    | `number` or `number[]` | Instead of `size`: the number of elements of a line, or `[nx, ny]` along the bottom and the left side of a quadrilateral, for an exact element count; for blocks, one `[nx, ny]` or a list of one per block |
+| `minAngle`     | `number`               | Triangles: the smallest angle of the elements, in degrees (default `20`)                                                                                                                                    |
+| `maxNodes`     | `number`               | Triangles: the limit on the number of vertices before the refinement stops with a `"MESH_TOO_FINE"` error (default `100000`)                                                                                |
 
 ### Quadrilateral elements
 
@@ -131,7 +189,7 @@ minus one for a Gmsh mesh. They are removed in a later release; use the names.
 side to the top side, and the columns from the left side to the right side. Each side is divided into
 `round(length / size)` elements, the longer of two opposite sides deciding, or into the `divisions` given. A
 shape with more than four points, with holes or with embedded points cannot be meshed with quadrilaterals in
-this version; use triangles, or split the domain into blocks (0.5.0).
+this version; use triangles, or split the domain into [quadrilateral blocks](#quadrilateral-blocks).
 
 A trapezoid, or any convex four-sided shape, is a polygon of four points:
 
