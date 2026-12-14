@@ -298,6 +298,7 @@ The `solver` option selects the linear system solver and sets its iterations:
 | `method`          | `string` | `"lusolve"` (default), `"jacobi"`, `"frontal"`, `"pcg"` or `"jacobi-gpu"` (with `solveAsync()`) |
 | `maxIterations`   | `number` | Maximum iterations of the iterative solvers (Jacobi and PCG), also inside Newton–Raphson        |
 | `tolerance`       | `number` | Tolerance of the iterative solvers, on the residual relative to the right-hand side             |
+| `preconditioner`  | `string` | The preconditioner of `"pcg"`: `"jacobi"` (default), `"ssor"` or `"ic0"`; only with that method |
 
 An unknown method or property, or an iteration limit or tolerance that is not positive, throws a
 `FEAScriptError` with the code `INVALID_INPUT`. See [Solvers](../fundamentals/solvers.mdx) for the methods

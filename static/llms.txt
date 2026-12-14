@@ -296,7 +296,7 @@ model.setMesh(triMesh); // The geometry and mesh configuration are then not used
 | `"lusolve"`     | Sparse LU (math.js), default        | Works for every model                                                                                  |
 | `"jacobi"`      | Jacobi iteration (CPU)              | Needs diagonally dominant matrices (linear elements); defaults `maxIterations: 10000`, `tolerance: 1e-8` on the residual relative to the right-hand side |
 | `"frontal"`     | Frontal solver (direct)             | Heat conduction, general form (linear and nonlinear), front propagation; less memory than `"lusolve"` on large meshes and the faster choice in Firefox |
-| `"pcg"`         | Preconditioned conjugate gradient (CPU, Jacobi preconditioner) | 0.5.0 and later. Symmetric systems: heat conduction, the beam, the general form without advection (B = 0); a non-symmetric or indefinite system throws `"UNSUPPORTED_SOLVER"`; same `maxIterations` and `tolerance` as `"jacobi"`, and converges with quadratic elements |
+| `"pcg"`         | Preconditioned conjugate gradient (CPU, Jacobi preconditioner) | 0.5.0 and later. Symmetric systems: heat conduction, the beam, the general form without advection (B = 0); a non-symmetric or indefinite system throws `"UNSUPPORTED_SOLVER"`; same `maxIterations` and `tolerance` as `"jacobi"`, and converges with quadratic elements; `preconditioner`: `"jacobi"` (default), `"ssor"` or `"ic0"` (incomplete Cholesky, 3 to 4.5 times fewer iterations than `"jacobi"`), only with `"pcg"` |
 | `"jacobi-gpu"`  | Jacobi on WebGPU, single precision  | Heat conduction only, browser with WebGPU, `await model.solveAsync()`; default `tolerance: 1e-4`        |
 
 ```javascript

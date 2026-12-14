@@ -123,9 +123,9 @@ They can also be passed to `solve()`, where they take precedence for that solve,
 The conjugate gradient method (Hestenes and Stiefel, 1952) is the iterative method for symmetric positive
 definite systems: each iteration moves the solution along a search direction that is conjugate to all the
 previous ones, $\bar{p}_k^T \mathcal{A} \bar{p}_m = 0$, so in exact arithmetic it reaches the solution in at most
-$n$ iterations, and in practice in far fewer. FEAScript preconditions it with the diagonal of the matrix (Jacobi
-preconditioning), which costs one division per unknown and evens out the rows of a mesh with elements of
-different sizes or materials of different conductivities.
+$n$ iterations, and in practice in far fewer. A preconditioner $M \approx \mathcal{A}$ that is cheap to invert
+lowers the number of iterations: each iteration then works with $M^{-1}\bar{r}$ instead of the residual
+$\bar{r}$ (see [Preconditioners](#preconditioners) below).
 
 The models assemble $\mathcal{J} = -K$, which is negative definite, while a Dirichlet condition puts $1$ on the
 diagonal of its row (see [Boundary conditions](./boundary-conditions.md)). Each row is therefore multiplied by
@@ -140,14 +140,48 @@ not positive definite (for example, a singular system with no fixed value on any
 The iterations stop on the same relative residual as for `"jacobi"`, and if they do not converge within
 `maxIterations`, the solve throws `NOT_CONVERGED`.
 
-| Option          | Default | Description                                     |
-| --------------- | ------- | ----------------------------------------------- |
-| `maxIterations` | `10000` | Maximum number of PCG iterations                |
-| `tolerance`     | `1e-8`  | Tolerance on the residual relative to $\bar{R}$ |
+| Option           | Default    | Description                                     |
+| ---------------- | ---------- | ----------------------------------------------- |
+| `maxIterations`  | `10000`    | Maximum number of PCG iterations                |
+| `tolerance`      | `1e-8`     | Tolerance on the residual relative to $\bar{R}$ |
+| `preconditioner` | `"jacobi"` | `"jacobi"`, `"ssor"` or `"ic0"` (see below)     |
 
 ```javascript
-model.setModelConfig("heatConduction", { solver: { method: "pcg", tolerance: 1e-10 } });
+model.setModelConfig("heatConduction", {
+  solver: { method: "pcg", preconditioner: "ic0", tolerance: 1e-10 },
+});
 ```
+
+The `preconditioner` option applies only to `"pcg"`; with another method, or with an unknown name, it throws
+`INVALID_INPUT`.
+
+### Preconditioners
+
+| `preconditioner` | $M$                                                                                                        | Setup                     |
+| ---------------- | ---------------------------------------------------------------------------------------------------------- | ------------------------- |
+| `"jacobi"`       | $D$, the diagonal of $\mathcal{A}$                                                                         | None                      |
+| `"ssor"`         | $(D + L) D^{-1} (D + L^T)$, where $L$ is the strictly lower part of $\mathcal{A}$ (symmetric Gauss–Seidel) | None                      |
+| `"ic0"`          | $\tilde{L} \tilde{L}^T$, the incomplete Cholesky factorization with no fill-in                             | One factorization a solve |
+
+All three are symmetric and positive definite, as the conjugate gradient method needs. `"jacobi"` costs one
+division per unknown and evens out the rows of a mesh with elements of different sizes or materials of different
+conductivities. `"ssor"` and `"ic0"` apply one forward and one backward sweep over the matrix each iteration, so an
+iteration costs about twice as much, but they need far fewer iterations:
+
+| Mesh (heat conduction, unit square) | Nodes  | `"jacobi"` | `"ssor"` | `"ic0"` |
+| ----------------------------------- | ------ | ---------- | -------- | ------- |
+| 30 × 30 linear quadrilaterals       | 961    | 114        | 50       | 35      |
+| 60 × 60 linear quadrilaterals       | 3,721  | 229        | 95       | 67      |
+| 120 × 120 linear quadrilaterals     | 14,641 | 457        | 189      | 132     |
+| 40 × 40 quadratic quadrilaterals    | 6,561  | 380        | 155      | 84      |
+| 40 × 40 quadratic triangles         | 8,321  | 571        | 242      | 203     |
+
+The iterations still double each time the mesh is refined, with every preconditioner; only multigrid removes that
+growth. The incomplete Cholesky factor $\tilde{L}$ keeps only the entries on the pattern of the lower triangle of
+$\mathcal{A}$. It exists for M-matrices, such as those of linear elements on meshes without obtuse angles; on other
+matrices, such as those of quadratic elements, a pivot can turn negative. The factorization is then repeated on
+$\mathcal{A} + \alpha \, \mathrm{diag}(\mathcal{A})$, doubling $\alpha$ from $10^{-3}$ until it succeeds (Manteuffel,
+1980), which keeps the solution the same and costs only some iterations.
 
 Unlike `"jacobi"`, `"pcg"` converges for quadratic elements and for the beam, and its number of iterations grows
 much more slowly with the mesh: on a heat conduction problem in a unit square, 207 iterations on 60 × 60 linear
@@ -157,6 +191,9 @@ below does not include `"pcg"` yet.
 
 M. R. Hestenes and E. Stiefel, "Methods of conjugate gradients for solving linear systems," _Journal of Research
 of the National Bureau of Standards_, vol. 49, no. 6, pp. 409–436, 1952.
+
+T. A. Manteuffel, "An incomplete factorization technique for positive definite linear systems," _Mathematics of
+Computation_, vol. 34, no. 150, pp. 473–497, 1980.
 
 ## Jacobi method on the GPU (`"jacobi-gpu"`)
 
