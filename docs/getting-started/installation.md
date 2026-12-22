@@ -62,7 +62,7 @@ the web worker or the vtk.js plots.
 
 | Property   | Full build         | Lite build                                                                     |
 | ---------- | ------------------ | ------------------------------------------------------------------------------ |
-| Size       | About 360 KB       | About 147 KB (45 KB gzipped)                                                   |
+| Size       | About 410 KB       | About 195 KB (61 KB gzipped)                                                   |
 | Models     | All                | `heatConduction`, `generalFormPDE`, `frontPropagation`                         |
 | Solvers    | All                | `"frontal"` (the default in the lite build), `"jacobi"`, `"pcg"` and `"gmres"` |
 | Plots      | Plotly and vtk.js  | Plotly                                                                         |
