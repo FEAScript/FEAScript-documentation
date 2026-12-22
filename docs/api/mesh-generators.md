@@ -36,7 +36,7 @@ most that of the equilateral triangle of side `size`. See [Algorithm and softwar
 | `maxNodes`     | `number`               | The limit on the number of vertices (the corner nodes of the elements) before the refinement stops with a `"MESH_TOO_FINE"` error (default `100000`)                                                                                                                                                                                                       |
 
 An option that is not in this table, for example `maxArea`, throws `"INVALID_INPUT"`, as do options that are not
-an object.
+an object. The `elements: "triangles"` of a `meshConfig` is accepted, so a `meshConfig` can be passed as it is.
 
 ### Example
 
@@ -91,7 +91,7 @@ side; the nodes are numbered column by column, as in
 | `elementOrder` | `string`   | `"linear"` (4-node elements, default) or `"quadratic"` (9-node elements)                                                                         |
 
 A shape with more than four points, a non-convex one, holes, embedded points, a `size` function, or an option that
-is not in this table throw `"INVALID_INPUT"`; triangles cover the shapes.
+is not in this table throw `"INVALID_INPUT"`; triangles cover the shapes. `elements: "quadrilaterals"` is accepted, as in a `meshConfig`.
 
 It also meshes [quadrilateral blocks](../fundamentals/mesh.md#quadrilateral-blocks), `{ blocks: [...] }`
 (since FEAScript 0.5.0): each block with its own grid, the nodes of shared edges merged. `size` then gives each
