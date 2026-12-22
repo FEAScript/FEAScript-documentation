@@ -97,6 +97,9 @@ const { fields, mesh } = model.solve();
   `gmsh model.geo -2 -format msh41 -o model.msh`, or with **File → Export** and the "Version 4 ASCII" format in
   the Gmsh interface. Any other version, and the binary variant (`Mesh.Binary = 1`), throws a `FEAScriptError`
   with the code `UNSUPPORTED_MESH` that names the version.
+- A file that is incomplete, for example cut off by an upload that stopped, throws a `FEAScriptError` with the
+  code `INVALID_INPUT` instead of giving a smaller mesh: a section that is not closed (no `$EndElements`), a
+  missing `$Nodes` or `$Elements` section, or a section with fewer nodes or elements than it declares.
 - A version 2.2 file has no `$Entities` section: Gmsh writes an element once for each of its physical groups.
   `importGmshMesh` adds such an element once and puts it in every group, so a 2.2 file gives the same mesh as
   the 4.1 file of the same model. Added in FEAScript 0.5.0.
