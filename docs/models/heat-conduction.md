@@ -90,6 +90,10 @@ Each coefficient can be a constant or a function of the physical coordinates: `(
 multi-material) and smooth variations are both supported. `coefficientFunctions` can be omitted entirely to use
 the defaults.
 
+The conductivity must be positive. A constant of zero or less throws a `FEAScriptError` with the code
+`INVALID_INPUT` before the solve, and a function or formula that gives zero or less at some point throws it there,
+naming the point. The heat source may be negative (a heat sink).
+
 ```javascript
 model.setModelConfig("heatConduction", {
   coefficientFunctions: {
@@ -112,8 +116,8 @@ $k$, W/m³ for $Q$, W/(m²·K) for $h$, and °C or K for temperatures).
 | `{ type: "convection", h, ambientTemperature }` | `h`: heat transfer coefficient $h$; `ambientTemperature`: fluid temperature $T_\infty$ | Robin               |
 | `{ type: "symmetry" }`                          | –                                                                                      | Neumann (zero flux) |
 
-`h` and `ambientTemperature` are constants. A boundary without a condition is insulated (zero heat flux),
-exactly like `"symmetry"`.
+`h` and `ambientTemperature` are constants. `h` must be 0 or more; a negative `h` throws `INVALID_INPUT`. A
+boundary without a condition is insulated (zero heat flux), exactly like `"symmetry"` or a convection with `h: 0`.
 
 :::caution
 Give at least one boundary a `"constantTemperature"` or `"convection"` condition. With zero heat flux on every
