@@ -221,7 +221,8 @@ Returns the result as typed arrays, for example to train a machine learning mode
 | `labels`        | `Float32Array` | The $N$ nodal solution values                   |
 | `points`        | `Float32Array` | $N \times 3$ coordinates $[x, y, 0]$            |
 
-This function is synchronous and does not need vtk.js.
+For a 1D result, $y$ is 0. A result without node coordinates throws `INVALID_INPUT`. This function is synchronous
+and does not need vtk.js.
 
 ### `resultToCsv(result)`
 
