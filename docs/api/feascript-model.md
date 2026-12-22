@@ -69,7 +69,7 @@ work as usual, for example to change one boundary condition.
 | `newton`             | `object`  | Nonlinear models: `{ maxIterations, tolerance }` of the Newton–Raphson method                                                                                                                                      |
 | `formatVersion`      | `number`  | The version of the config format. Optional; this version of FEAScript reads `1`                                                                                                                                    |
 | `coreVersion`        | `string`  | The FEAScript version that wrote the config, set by [`toConfig`](#toconfigoptions). It is for information; `setConfig` does not check it                                                                           |
-| `units`              | `object`  | The units of the inputs and results, as in [`setUnits`](#setunitsunits). Without it, every number is used as given                                                                                                 |
+| `units`              | `object`  | The units of the inputs and results, as in [`setUnits`](#setunitsunits). Without it, or with `null`, every number is used as given                                                                                 |
 
 The config must have a `geometry` (with its `meshConfig`) or a `mesh`, but not both.
 
@@ -487,7 +487,8 @@ Each run is applied on top of the model's own config, as [`toConfig`](#toconfigo
 - `coefficients`, `meshConfig`, `boundaryConditions`, `solver`, `newton` and `units` change entry by entry. A run
   with `coefficients: { thermalConductivity: 50 }` keeps the model's other coefficients, and a run that gives the
   condition of the `top` boundary keeps the conditions of the other boundaries. Each entry is replaced whole, so
-  give every property of a boundary condition you change
+  give every property of a boundary condition you change. A run with `units: null` has no units: its numbers are
+  used as given
 - Every other key, such as `model`, `geometry`, `mesh` or `nonlinear`, is replaced whole. A run with a `geometry`
   drops the model's `mesh`, and a run with a `mesh` drops its `geometry` and `meshConfig`
 
