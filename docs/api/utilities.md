@@ -138,7 +138,7 @@ A unit that is not valid, an unknown quantity, or a unit with another dimension 
 `FEAScriptError` with the code `INVALID_INPUT`. The messages are the messages of `setUnits`, for example:
 
 ```text
-The unit of temperature "mm" has the wrong dimension: it is m, expected K (K).
+The unit of temperature "mm" has the wrong dimension: it is m, expected K.
 ```
 
 `quantityUnits` gives the SI unit of each quantity that `setUnits` takes, for example `quantityUnits.length` is
