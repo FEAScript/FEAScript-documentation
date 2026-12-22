@@ -102,3 +102,43 @@ A string constant with the version of the library, as in its npm package (`"0.4.
 
 `printVersion`, the name used up to FEAScript 0.3, is still exported but deprecated; use `version`. It will be
 removed in a future version.
+
+## `parseUnit`
+
+```javascript
+import { parseUnit, quantityUnits } from "feascript";
+
+const { factor, offset } = parseUnit("mm", { quantity: "length" });
+const lengthInMeters = factor * 50 + offset; // 0.05
+
+parseUnit("degC", { quantity: "temperature" }); // { factor: 1, offset: 273.15, dimension: [0, 0, 0, 1, 0] }
+parseUnit("mm", { quantity: "temperature" }); // throws INVALID_INPUT: the dimension is wrong
+quantityUnits.thermalConductivity; // "W/(m*K)"
+```
+
+Reads a unit as text and returns how to convert a value in that unit to SI. This is the parser that
+[`setUnits`](./feascript-model.md#setunitsunits) uses. Use it to check a unit that a user types, for example in a
+form field, before you set it, or to convert one value the same way that FEAScript does. Added in FEAScript 0.5.0.
+
+| Parameter          | Type     | Description                                                                                                                                 |
+| ------------------ | -------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `text`             | `string` | The unit, in the [unit syntax](./feascript-model.md#unit-syntax), for example `"mm"`, `"kN*m"` or `"W/(m*K)"`                               |
+| `options.quantity` | `string` | Optional. The quantity of the unit, one of the keys of `quantityUnits`, for example `"temperature"`. A unit of another dimension is refused |
+
+It returns an object:
+
+| Property    | Type       | Description                                                                                               |
+| ----------- | ---------- | --------------------------------------------------------------------------------------------------------- |
+| `factor`    | `number`   | The value in SI is `factor * value + offset`                                                              |
+| `offset`    | `number`   | `0`, except for a Celsius or Fahrenheit temperature alone (273.15 for °C)                                 |
+| `dimension` | `number[]` | The powers of length, mass, time, temperature and plane angle, for example `[1, 0, 0, 0, 0]` for a length |
+
+A unit that is not valid, an unknown quantity, or a unit with another dimension than the quantity throws a
+`FEAScriptError` with the code `INVALID_INPUT`. The messages are the messages of `setUnits`, for example:
+
+```text
+The unit of temperature "mm" has the wrong dimension: it is m, expected K (K).
+```
+
+`quantityUnits` gives the SI unit of each quantity that `setUnits` takes, for example `quantityUnits.length` is
+`"m"`. It cannot be changed. `parseUnit` and `quantityUnits` are also in the lite build.
