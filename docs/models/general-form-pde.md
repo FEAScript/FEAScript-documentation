@@ -153,9 +153,9 @@ they apply to the `"jacobi"`, `"pcg"` and `"gmres"` solvers instead.
 | `D`      | $D(x)$ or $D(x, u)$       | `(x) => number` or `(x, u) => number` | Yes            |
 | `dDdu`   | $\partial D / \partial u$ | `(x, u) => number`                    | Nonlinear form |
 
-All coefficients must be **functions**, even when they are constant (write `A: (x) => 1`, not `A: 1`). They are
-evaluated at every integration point; in the nonlinear form, `u` is the value of the current Newton–Raphson
-iterate at that point.
+Each coefficient is a function, or a number for a constant (`A: 1` is the same as `A: (x) => 1`; numbers are
+accepted since FEAScript 0.5.0). The functions are evaluated at every integration point; in the nonlinear form,
+`u` is the value of the current Newton–Raphson iterate at that point.
 
 ### Boundary conditions
 

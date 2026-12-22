@@ -97,9 +97,10 @@ const result = model.solve();
 | `c0`     | $c_0(x)$ | `(x) => 0` | No       |
 | `q`      | $q(x)$   | `(x) => 0` | No       |
 
-All coefficients must be **functions** of $x$, even when they are constant (write `EI: (x) => 2.0e6`). They are
-evaluated at the integration points of every element. `EI` must be positive: where it gives zero or less, the solve
-throws a `FEAScriptError` with the code `INVALID_INPUT` that names the point.
+Each coefficient is a function of $x$, or a number for a constant (`EI: 2.0e6` is the same as
+`EI: (x) => 2.0e6`; numbers are accepted since FEAScript 0.5.0). The functions are evaluated at the integration
+points of every element. `EI` must be positive: a number of zero or less throws a `FEAScriptError` with the code
+`INVALID_INPUT` before the solve, and a function that gives zero or less throws it where it does, naming the point.
 
 ### Boundary conditions
 
