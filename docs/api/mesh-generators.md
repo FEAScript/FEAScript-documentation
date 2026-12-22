@@ -35,6 +35,9 @@ most that of the equilateral triangle of side `size`. See [Algorithm and softwar
 | `elementOrder` | `string`               | `"linear"` (3-node triangles, default) or `"quadratic"` (6-node triangles)                                                                                                                                                                                                                                                                                 |
 | `maxNodes`     | `number`               | The limit on the number of vertices (the corner nodes of the elements) before the refinement stops with a `"MESH_TOO_FINE"` error (default `100000`)                                                                                                                                                                                                       |
 
+An option that is not in this table, for example `maxArea`, throws `"INVALID_INPUT"`, as do options that are not
+an object.
+
 ### Example
 
 A rectangular plate with a square hole, quadratic elements of side 0.15 at most:
@@ -87,8 +90,8 @@ side; the nodes are numbered column by column, as in
 | `divisions`    | `number[]` | `[nx, ny]`, the number of elements along the bottom and the left side, instead of `size`; for blocks, also a list of one `[nx, ny]` per block    |
 | `elementOrder` | `string`   | `"linear"` (4-node elements, default) or `"quadratic"` (9-node elements)                                                                         |
 
-A shape with more than four points, a non-convex one, holes, embedded points, or a `size` function throw
-`"INVALID_INPUT"`; triangles cover those cases.
+A shape with more than four points, a non-convex one, holes, embedded points, a `size` function, or an option that
+is not in this table throw `"INVALID_INPUT"`; triangles cover the shapes.
 
 It also meshes [quadrilateral blocks](../fundamentals/mesh.md#quadrilateral-blocks), `{ blocks: [...] }`
 (since FEAScript 0.5.0): each block with its own grid, the nodes of shared edges merged. `size` then gives each
