@@ -16,7 +16,7 @@ FEAScript is in development, and its API may change between minor releases. Use 
 - **Physics models:** creeping (Stokes) flow, Euler–Bernoulli beam bending, front propagation, heat conduction, general-form PDE (linear and nonlinear)
 - **Geometry and meshing:** a geometry (line, rectangle, or polygon with holes) with named boundaries, meshed with quadrilaterals (mapped grid) or triangles (Delaunay refinement, graded by position), and unstructured mesh import from Gmsh (`.msh`) with quadrilateral and triangular elements (linear and quadratic)
 - **Solvers:** frontal, Jacobi (CPU/WebGPU), preconditioned conjugate gradient (PCG), GMRES and LU, Newton–Raphson for nonlinear systems
-- **Performance:** web worker support for multi-threaded computation
+- **Performance:** web worker support, and batch runs (`solveBatch`, from 0.5.0) that solve many variants of a model in parallel
 - **Visualization:** interactive rendering with vtk.js and Plotly
 
 ## Using FEAScript with AI assistants

@@ -59,6 +59,8 @@ const result = model.solve();
 
 `solve()` is synchronous. It accepts optional `{ maxIterations, tolerance }`, which take precedence over the same options of `setModelConfig` for that solve.
 
+Batch runs (0.5.0 and later): `const results = await model.solveBatch(runs, { threads, signal, onResult })` solves the model once per run, spread over web workers (browser) or worker threads (Node.js). Each run is a change in the config-object form of `setConfig`, applied on top of `model.toConfig()`: `coefficients`, `meshConfig`, `boundaryConditions`, `solver`, `newton` and `units` change entry by entry (each entry replaced whole), other keys are replaced whole. Example: `runs = [5, 25].map((h) => ({ boundaryConditions: { top: { type: "convection", h, ambientTemperature: 20 } } }))`. Results come in the order of the runs, bit for bit the same as `solve()`. A run that fails while solving gives its error (`instanceof Error`, message starting "Run i: ", code kept) in its place; invalid runs throw `INVALID_INPUT` before any solve. `threads`: `"auto"` (default; stays in the calling thread for small batches) or a number. Coefficients given as functions need `threads: 1` or a formula string. The lite build solves batches in the calling thread.
+
 ### Run report (`result.info`)
 
 `solve()`, `solveAsync()` and `FEAScriptWorker.solve()` return `result.info`, with the same properties for every model and solver method:

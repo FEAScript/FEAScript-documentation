@@ -460,6 +460,82 @@ this reason, it has no residual to report.
 For a nonlinear model, the last linear system solves for the increment after convergence, which is nearly zero.
 Its relative residual gives no information about the solution. For these models, use `newton.increment`.
 
+### `solveBatch(runs, options)`
+
+Solves the model many times, once for each change in `runs`, spread over several threads: a parameter sweep, for
+example one solve for each value of a coefficient or of a boundary condition. It returns a `Promise` that
+resolves to the results, in the order of the runs. Each result is the same, bit for bit, as `solve()` gives for
+the model with that run's changes. The model itself is not changed.
+
+```javascript
+const h = [1, 5, 25, 100];
+const results = await model.solveBatch(
+  h.map((value) => ({
+    boundaryConditions: { top: { type: "convection", h: value, ambientTemperature: 20 } },
+  })),
+);
+results.forEach((result, i) => console.log(`h = ${h[i]}: ${Math.max(...result.fields.temperature)}`));
+```
+
+| Parameter | Type       | Description                                                                             |
+| --------- | ---------- | --------------------------------------------------------------------------------------- |
+| `runs`    | `object[]` | The changes of each run, in the form of a [config object](#setconfigconfig) (see below) |
+| `options` | `object`   | Optional `{ threads, signal, onResult }` (see below)                                    |
+
+Each run is applied on top of the model's own config, as [`toConfig`](#toconfigoptions) returns it:
+
+- `coefficients`, `meshConfig`, `boundaryConditions`, `solver`, `newton` and `units` change entry by entry. A run
+  with `coefficients: { thermalConductivity: 50 }` keeps the model's other coefficients, and a run that gives the
+  condition of the `top` boundary keeps the conditions of the other boundaries. Each entry is replaced whole, so
+  give every property of a boundary condition you change
+- Every other key, such as `model`, `geometry`, `mesh` or `nonlinear`, is replaced whole. A run with a `geometry`
+  drops the model's `mesh`, and a run with a `mesh` drops its `geometry` and `meshConfig`
+
+| Option     | Type                 | Description                                                                                                                                                                                                                  |
+| ---------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `threads`  | `"auto"` or `number` | The number of threads. `"auto"` (the default) uses one per logical processor, at most one per run, when the batch is large enough to gain from them (see below); `1` solves the runs one after another in the calling thread |
+| `signal`   | `AbortSignal`        | Stops the batch and its threads; the `Promise` then rejects with the reason of the signal                                                                                                                                    |
+| `onResult` | `function`           | Called as each run finishes, with the index of the run and its result (or its error), for example to show progress                                                                                                           |
+
+The threads are [web workers](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API) in the browser and
+[worker threads](https://nodejs.org/api/worker_threads.html) in Node.js. Each loads FEAScript and solves one run at
+a time; a free thread takes the next run, so runs of different lengths are shared out evenly. The runs are
+independent, so the batch needs no shared memory and works on any page, CodePen included.
+
+Starting the threads takes time, as each loads the library. With `threads: "auto"`, FEAScript solves the first run
+in the calling thread and times it. It starts threads for the other runs only when solving them one after another
+would take longer than starting the threads; a batch of small models stays in the calling thread.
+
+**Checks and errors:**
+
+- Every run is checked before anything is solved. A run that is not valid, for example one with a misspelled key or
+  a formula that cannot be read, throws a `FEAScriptError` with the code `INVALID_INPUT`, and `error.details`
+  names each run, as in `"Run 2: ..."`
+- A run that fails while solving, for example one that throws `NOT_CONVERGED`, does not stop the others. Its
+  error takes its place among the results, with `"Run i: "` before its message and its code kept, so check each
+  result:
+
+  ```javascript
+  for (const [i, result] of results.entries()) {
+    if (result instanceof Error) console.warn(result.code, result.message);
+    else console.log(i, result.info.solveTime);
+  }
+  ```
+
+- A coefficient or a mesh `size` given as a JavaScript function cannot be sent to a thread. With `threads` set to
+  more than 1, the batch throws `INVALID_INPUT` and asks for a [formula](#formulas), such as `"1 + 0.1 * x"`; with
+  `"auto"`, it solves the runs in the calling thread
+- A thread that fails itself, for example one that cannot load the library, rejects the batch with
+  `INTERNAL_ERROR`
+
+:::note
+In Node.js, the threads load `dist/feascript.esm.js` and `src/workers/nodeBatchWorker.js`, which the npm package
+has. If you copy the library files yourself, keep the two folders `dist/` and `src/` side by side. In the browser,
+the threads load `feascript-worker.esm.js`, so keep it beside `feascript.esm.js`, as for
+[`FEAScriptWorker`](./web-worker.md). The [lite build](../getting-started/installation.md) has no threads: it
+solves every batch in the calling thread, with the same results.
+:::
+
 ### `solveAsync(computeEngine, options)`
 
 Asynchronous version of `solve`, used with the `"jacobi-gpu"` solver method. It returns a `Promise` that resolves
@@ -496,7 +572,7 @@ a wrong result. The library exports `FEAScriptError`. `error.code` holds one of 
 | `SINGULAR_MATRIX`    | The system has no unique solution, for example with a zero conductivity or zero heat flux on every boundary                                                                                                                                                        |
 | `NON_FINITE_VALUES`  | A NaN or infinite value in the assembled system or in the solution, for example from a coefficient function that returns NaN somewhere                                                                                                                             |
 | `MESH_TOO_FINE`      | The triangle mesh generator passed its `maxNodes` limit ([mesh generators](./mesh-generators.md))                                                                                                                                                                  |
-| `INTERNAL_ERROR`     | A step of the frontal solver failed                                                                                                                                                                                                                                |
+| `INTERNAL_ERROR`     | A step of the frontal solver failed, or a thread of [`solveBatch`](#solvebatchruns-options) failed                                                                                                                                                                 |
 
 The checks run before the solve. Because of this, FEAScript reports all the input mistakes at once, in
 `error.details`. An error from `FEAScriptWorker` keeps its `code` and `details`.

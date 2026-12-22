@@ -10,6 +10,12 @@ sidebar_position: 5
 so a long simulation does not block the page. It has the same configuration methods as `FEAScriptModel`, but every
 method is asynchronous and returns a `Promise`.
 
+:::tip
+To solve one model for many values, such as a parameter sweep, use
+[`solveBatch`](./feascript-model.md#solvebatchruns-options) (0.5.0 and later). It spreads the runs over several
+workers itself, in the browser and in Node.js.
+:::
+
 :::note
 `FEAScriptWorker` is available in the browser only. It loads `feascript-worker.esm.js` from the same folder as
 `feascript.esm.js`, so keep the two files together when you host the library yourself.
