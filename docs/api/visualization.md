@@ -222,3 +222,47 @@ Returns the result as typed arrays, for example to train a machine learning mode
 | `points`        | `Float32Array` | $N \times 3$ coordinates $[x, y, 0]$            |
 
 This function is synchronous and does not need vtk.js.
+
+### `resultToCsv(result)`
+
+Returns the result as CSV text, one row per mesh node, to open in a spreadsheet or to read with another program.
+`result` is the result of `solve()`, `solveAsync()` or `FEAScriptWorker.solve()`. Added in FEAScript 0.5.0.
+
+```javascript
+import { writeFileSync } from "node:fs";
+import { resultToCsv } from "feascript";
+
+const result = model.solve();
+writeFileSync("result.csv", resultToCsv(result));
+```
+
+The first row is the header: `node`, `x`, `y` (2D meshes only), then one column for each field of the model, for
+example `temperature` or `u`, `v`, `p` and `velocityMagnitude`. With [units](./feascript-model.md#setunitsunits),
+each header gives its unit, for example `x [mm]` and `temperature [C]`, and the values are in those units. The
+nodes are numbered from 0, in the order of `mesh.nodes`, and every row ends with a line feed. A header with a comma
+or a quote is quoted. For example, the first rows of the [2D fin](../models/heat-conduction.md) on a mesh of
+8 × 4 quadratic quadrilaterals:
+
+```text
+node,x,y,temperature
+0,0,0,200
+1,0,0.25,185.4924228974236
+2,0,0.5,170.9451986993135
+...
+```
+
+A result built by hand needs the node coordinates (`mesh.nodes`, or the deprecated `nodesCoordinates`) and its
+values: `fields`, or `solutionVector` in a column named `solution`. A missing coordinate list, or a column with
+another number of values than there are nodes, throws a `FEAScriptError` with the code `INVALID_INPUT`.
+
+### `downloadResultCsv(result, fileName)`
+
+In the browser, saves the CSV text of `resultToCsv` as a file through the browser's download. `fileName` is
+optional and is `"result.csv"` by default. In Node.js, it throws `INVALID_INPUT`: write the text of `resultToCsv`
+to a file instead.
+
+```javascript
+import { downloadResultCsv } from "feascript";
+
+downloadResultCsv(model.solve(), "fin.csv");
+```
