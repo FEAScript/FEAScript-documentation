@@ -240,7 +240,7 @@ A unit is text, for example `"mm"`, `"kN*m"` or `"W/(m*K)"`. These units are ava
 - The SI prefixes, from `a` (atto) to `Y` (yotta), apply to `m`, `g`, `s`, `K`, `rad`, `N`, `Pa`, `J`, `W`,
   `L`, `bar` and `P`, for example `mm`, `kg`, `kN`, `MPa`, `mbar` and `cP`. Write micro as `u` or `µ`, for example
   `um` or `µm`.
-- Multiply with `*`, `·` or a space: `N*m`, `N·m` and `N m` are the same unit.
+- Multiply with `*`, `·`, `.` or a space: `N*m`, `N·m`, `N.m` and `N m` are the same unit.
 - Divide with `/`. After a `/`, put the rest of the unit in parentheses: write `W/(m*K)`, not `W/m*K` or `W/m K`.
   These forms are ambiguous, because they can mean W/(m·K) or (W/m)·K [1]. FEAScript refuses them.
 - Write a power as `^2`, `²` or `2` after the unit: `m^2`, `m²` and `m2` are the same unit. Negative powers are
