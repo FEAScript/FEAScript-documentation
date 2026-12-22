@@ -17,9 +17,9 @@ the names of the 1D physical groups, the node sets by the `Physical Point` group
 `Physical Surface` groups. See [Mesh](../fundamentals/mesh.md#gmsh-meshes) for the supported element types and
 for how boundaries and sets are defined.
 
-| Parameter | Type     | Description                                                                                                     |
-| --------- | -------- | --------------------------------------------------------------------------------------------------------------- |
-| `file`    | `object` | A `File` object, or any object with an asynchronous `text()` method that returns the content of the `.msh` file |
+| Parameter | Type               | Description                                                                                                                                 |
+| --------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `file`    | `string \| object` | The content of the `.msh` file as a string, a `File` or `Blob`, or any object with an asynchronous `text()` method that returns the content |
 
 Returns a `Promise` that resolves to the mesh. Its `dimension` (`2`) and the type and order of its elements are
 detected from the file. `mesh.importReport.skippedElements` lists the elements left out, each with its Gmsh
@@ -60,7 +60,7 @@ const mesh = await importGmshMesh(meshFile);
 
 ## In Node.js
 
-Node.js has no `File` object for files on disk, so pass an object with a `text()` method:
+Read the file and pass its content as a string. A path in place of the content throws `INVALID_INPUT`:
 
 ```javascript
 import fs from "fs";
@@ -72,7 +72,7 @@ model.setModelConfig("heatConduction");
 
 // 2. Load the Gmsh mesh
 const meshContent = fs.readFileSync("rect_quad.msh", "utf8");
-const mesh = await importGmshMesh({ text: async () => meshContent });
+const mesh = await importGmshMesh(meshContent);
 model.setMesh(mesh);
 
 // 3. Apply the boundary conditions, keyed by the names of the physical curves
@@ -82,7 +82,7 @@ model.addBoundaryCondition("top", { type: "convection", h: 1, ambientTemperature
 model.addBoundaryCondition("right", { type: "constantTemperature", temperature: 200 });
 
 // 4. Solve
-const { fields, mesh } = model.solve();
+const { fields } = model.solve();
 ```
 
 ## Limitations
