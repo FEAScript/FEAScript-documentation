@@ -112,7 +112,9 @@ const result = model.solve();
 
 The dynamic viscosity can be a positive constant or a function of the physical coordinates `(x, y) => ...`,
 evaluated at every integration point, so regions of different viscosity are supported. `coefficientFunctions`
-can be omitted entirely to use $\mu = 1$.
+can be omitted entirely to use $\mu = 1$. A constant of zero or less throws a `FEAScriptError` with the code
+`INVALID_INPUT` before the solve, and a function or formula that gives zero or less at some point throws it there,
+naming the point.
 
 ```javascript
 model.setModelConfig("creepingFlow", {

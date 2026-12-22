@@ -98,7 +98,8 @@ const result = model.solve();
 | `q`      | $q(x)$   | `(x) => 0` | No       |
 
 All coefficients must be **functions** of $x$, even when they are constant (write `EI: (x) => 2.0e6`). They are
-evaluated at the integration points of every element.
+evaluated at the integration points of every element. `EI` must be positive: where it gives zero or less, the solve
+throws a `FEAScriptError` with the code `INVALID_INPUT` that names the point.
 
 ### Boundary conditions
 
