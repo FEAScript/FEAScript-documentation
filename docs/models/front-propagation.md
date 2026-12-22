@@ -112,8 +112,9 @@ Use `{ type: "constantValue", value: 0 }` for the initial front. A non-zero valu
 
 ### Solvers
 
-`"lusolve"` (default), `"jacobi"` and `"frontal"` are supported; the selected method solves the linear system of
-each Newton–Raphson iteration.
+`"lusolve"` (default), `"jacobi"`, `"frontal"` and `"gmres"` are supported; the selected method solves the linear
+system of each Newton–Raphson iteration. The Jacobian of the eikonal equation is not symmetric, so `"pcg"` does not
+apply.
 
 ## Results
 
