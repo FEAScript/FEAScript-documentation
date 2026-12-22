@@ -23,8 +23,9 @@ Sets how much FEAScript prints to the console.
 | `"debug"` | Adds detailed messages (`[DEBUG]`), such as the nodes of every boundary condition and the number of Jacobi iterations |
 
 Errors (`[ERROR]`) and warnings (`[WARN]`) are always printed. Any other value falls back to `"basic"` with a
-warning. The timings of the solution steps (`totalSolvingTime`, `systemSolving`) are printed with `console.time`
-at every level.
+warning. The time of the whole solve is in the last progress message, "Solving process completed in ... ms", at
+`"basic"`; the times of the linear solve and of a plot are printed at `"debug"`. In every case, the time is also
+in `info.solveTime` of the result (see [`solve`](./feascript-model.md#solveoptions)).
 
 ## `compileFormula`
 
