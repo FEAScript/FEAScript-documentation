@@ -558,6 +558,26 @@ code {
   background-color: var(--bg);
 }
 
+/* On a phone a wide table scrolls inside its own box instead of widening the page. position: relative also
+   keeps KaTeX's hidden MathML inside the box, so it does not widen the page either */
+@media (max-width: 996px) {
+  .markdown table {
+    display: block;
+    position: relative;
+    overflow-x: auto;
+  }
+}
+
+/* A long equation scrolls sideways on its own. Half of KaTeX's 1em margin becomes padding, so the tops of
+   tall glyphs are not cut off and the spacing stays the same */
+.katex-display {
+  position: relative;
+  margin: 0.5em 0;
+  padding: 0.5em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
 .markdown table th {
   background: var(--bg-sunken);
   font-family: var(--font-mono);
