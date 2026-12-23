@@ -394,7 +394,8 @@ linear system solver, with a warning. It will be removed in a future version.
 ### `solve(options)`
 
 Prepares the mesh, assembles the system, applies the boundary conditions and solves it. This method is
-synchronous.
+synchronous and runs on one thread; for the iterative solvers on several threads, use
+[`solveAsync({ threads })`](#solveasyncoptions), which gives the same result.
 
 | Parameter | Type     | Description                                                                                                    |
 | --------- | -------- | -------------------------------------------------------------------------------------------------------------- |
@@ -447,6 +448,7 @@ every result without a warning, so that results sent from a [web worker](./web-w
 | `iterations` | `number \| null` | Iterations of the linear solver (`"jacobi"`, `"pcg"`, `"gmres"`, `"jacobi-gpu"`), summed over the Newton–Raphson iterations of a nonlinear model; `null` for `"lusolve"` and `"frontal"` |
 | `residual`   | `number \| null` | $\lVert R - \mathcal{J} u \rVert_2 / \lVert R \rVert_2$ of the linear system, in 64-bit floats for every method; `null` for `"frontal"` and for nonlinear models                         |
 | `newton`     | `object \| null` | For nonlinear models, `{ iterations, increment }`: the Newton–Raphson iterations and the last $\lVert \Delta \bar{u} \rVert_2$; `null` otherwise                                         |
+| `threads`    | `number`         | Threads of the linear solver: `1` for `solve()`, and the number used by [`solveAsync({ threads })`](#solveasyncoptions)                                                                  |
 | `solveTime`  | `number`         | Time of the whole solve in milliseconds, from the mesh to the solution                                                                                                                   |
 
 ```javascript
@@ -538,26 +540,42 @@ the threads load `feascript-worker.esm.js`, so keep it beside `feascript.esm.js`
 solves every batch in the calling thread, with the same results.
 :::
 
-### `solveAsync(computeEngine, options)`
+### `solveAsync(options)`
 
-Asynchronous version of `solve`, used with the `"jacobi-gpu"` solver method. It returns a `Promise` that resolves
-to the same object as `solve()`, `info` included.
+Asynchronous version of `solve`. It returns a `Promise` that resolves to the same object as `solve()`, `info`
+included, and is used for two things: the iterative solvers on several threads, and the `"jacobi-gpu"` solver
+method.
 
 ```javascript
-model.setModelConfig("heatConduction", { solver: { method: "jacobi-gpu" } });
+model.setModelConfig("heatConduction", { solver: { method: "pcg" } });
 // ...mesh and boundary conditions...
-const { fields, mesh } = await model.solveAsync();
+const result = await model.solveAsync({ threads: "auto" });
+console.log(result.info.threads); // The threads used
 ```
 
-| Parameter       | Type     | Description                                                                                                                                                                                                              |
-| --------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `computeEngine` | `object` | Optional. An initialized WebGPU compute engine to reuse across solves. If it is omitted or `null`, FEAScript creates an engine for the solve and terminates it after the solve. An engine that you provide stays running |
-| `options`       | `object` | Optional `{ maxIterations, tolerance }`                                                                                                                                                                                  |
+| Option          | Type                 | Description                                                                                                                                                                                                                                                                                            |
+| --------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `threads`       | `"auto"` or `number` | The threads of the linear solver (default `"auto"`). `"auto"` uses one thread below 20,000 unknowns, where starting the threads costs more than they save, and otherwise up to 4 (one per logical processor). See [Solving on several threads](../fundamentals/solvers.mdx#solving-on-several-threads) |
+| `computeEngine` | `object`             | For `"jacobi-gpu"`: an initialized WebGPU compute engine to reuse across solves. If it is omitted or `null`, FEAScript creates an engine for the solve and terminates it after the solve. An engine that you provide stays running                                                                     |
+| `maxIterations` | `number`             | As for `solve()`                                                                                                                                                                                                                                                                                       |
+| `tolerance`     | `number`             | As for `solve()`                                                                                                                                                                                                                                                                                       |
+
+The threads are used by `"pcg"` and `"gmres"` with the `"jacobi"` preconditioner and by `"jacobi"`, for every
+model, the nonlinear ones included (each Newton–Raphson iteration solves its linear system on the threads). The
+result is the same as that of `solve()`, bit for bit, on any number of threads. The other solver methods and
+preconditioners, and the assembly, run on one thread, as do pages without `SharedArrayBuffer` (a page that is not
+[cross-origin isolated](https://developer.mozilla.org/en-US/docs/Web/API/Window/crossOriginIsolated)), pages
+whose Content-Security-Policy does not allow `blob:` workers, and the [lite build](../getting-started/installation.md).
+In each of these cases `solveAsync` gives the same result, and `info.threads` is `1`.
+
+:::note
+The form of FEAScript 0.4, `solveAsync(computeEngine, options)`, still works and shows a deprecation warning
+once. Use `solveAsync({ computeEngine, ...options })`.
+:::
 
 :::caution
-`solveAsync` currently supports only `heatConduction` with the `"jacobi-gpu"` solver method, in browsers
-with WebGPU support. For other models or solver methods, it throws a `FEAScriptError` with the code
-`UNSUPPORTED_SOLVER`.
+`"jacobi-gpu"` supports only `heatConduction`, in browsers with WebGPU support. For other models it throws a
+`FEAScriptError` with the code `UNSUPPORTED_SOLVER`.
 :::
 
 ## Error handling
@@ -569,7 +587,7 @@ a wrong result. The library exports `FEAScriptError`. `error.code` holds one of 
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `INVALID_INPUT`      | A setting, a boundary condition or a coefficient that is missing, misspelled or out of range, for example a condition on a boundary that is not in the mesh or a coefficient the model does not use. Every problem found by one check is listed in `error.details` |
 | `UNSUPPORTED_MESH`   | A mesh the model or the Gmsh reader cannot use yet, for example creeping flow on linear elements or a Gmsh mesh that mixes element shapes                                                                                                                          |
-| `UNSUPPORTED_SOLVER` | The model does not support the solver method, `"pcg"` was given a non-symmetric or indefinite system, a preconditioner met a zero diagonal entry or pivot, or `solveAsync()` cannot run the model                                                                  |
+| `UNSUPPORTED_SOLVER` | The model does not support the solver method, `"pcg"` was given a non-symmetric or indefinite system, a preconditioner met a zero diagonal entry or pivot, or `"jacobi-gpu"` was used with a model other than `heatConduction`                                     |
 | `NOT_CONVERGED`      | A Jacobi, PCG or GMRES solve, a front propagation or a nonlinear general-form PDE did not converge                                                                                                                                                                 |
 | `SINGULAR_MATRIX`    | The system has no unique solution, for example with zero heat flux on every boundary or a beam that can move as a rigid body                                                                                                                                       |
 | `NON_FINITE_VALUES`  | A NaN or infinite value in the assembled system or in the solution, for example from a coefficient function that returns NaN somewhere                                                                                                                             |

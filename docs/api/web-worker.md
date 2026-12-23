@@ -63,14 +63,15 @@ model.terminate();
 | `setMesh(mesh)`                                | `Promise<boolean>` | Sets a mesh object directly, as `FEAScriptModel.setMesh`                                                           |
 | `addBoundaryCondition(boundaryKey, condition)` | `Promise<boolean>` | Adds a boundary condition                                                                                          |
 | `setSolverMethod(solverMethod)`                | `Promise<boolean>` | Deprecated: use the `solver` option of `setModelConfig`                                                            |
-| `solve(options)`                               | `Promise<object>`  | Solves the model in the worker (`maxIterations`, `tolerance`)                                                      |
+| `solve(options)`                               | `Promise<object>`  | Solves the model in the worker (`maxIterations`, `tolerance`, `threads`)                                           |
 | `getModelInfo()`                               | `Promise<object>`  | `{ solverConfig, geometry, meshConfig, mesh, meshDimension, boundaryConditions, solverMethod }`                    |
 | `ping()`                                       | `Promise<boolean>` | Resolves to `true` when the worker is ready                                                                        |
 | `terminate()`                                  | –                  | Stops the worker                                                                                                   |
 
 `solve()` resolves to the [result of `solve()`](./feascript-model.md#solveoptions) (`model`, `mesh`, `fields`,
 `fieldInfo`, `info`, `solutionVector` and the deprecated `nodesCoordinates`), plus `solverConfig` and
-`meshDimension`. The object returned by
+`meshDimension`. With `threads`, as in [`solveAsync({ threads })`](./feascript-model.md#solveasyncoptions), the
+worker runs the iterative solvers on threads of its own, with the same result. The object returned by
 `getModelInfo()` can be passed as the `model` argument of the [plotting functions](./visualization.md).
 
 ## Model options

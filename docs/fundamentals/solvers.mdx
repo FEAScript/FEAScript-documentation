@@ -298,8 +298,8 @@ $\lVert R - \mathcal{J} u \rVert_2 / \lVert R \rVert_2$, is smaller than the tol
 from the GPU, at most every 10 iterations. With double-double arithmetic the residual can fall to about
 $10^{-14}$, so the default tolerance is the same as for `"jacobi"`.
 
-Unless a compute engine is passed to `solveAsync` (see
-[`FEAScriptModel`](../api/feascript-model.md#solveasynccomputeengine-options)), each solve starts a new worker,
+Unless a compute engine is passed to `solveAsync({ computeEngine })` (see
+[`FEAScriptModel`](../api/feascript-model.md#solveasyncoptions)), each solve starts a new worker,
 requests a GPU device and uploads the matrix, and discards them after the solve.
 
 Up to version 0.4, `"jacobi-gpu"` used taichi.js, worked on a dense copy of the matrix and computed in 32-bit
@@ -307,6 +307,29 @@ floats, where the residual stopped at about $10^{-7}$ to $10^{-5}$; its default 
 
 T. J. Dekker, "A floating-point technique for extending the available precision," _Numerische Mathematik_,
 vol. 18, no. 3, pp. 224–242, 1971.
+
+## Solving on several threads
+
+`await model.solveAsync({ threads })` runs the iterative solvers `"pcg"` and `"gmres"` with the `"jacobi"`
+preconditioner, and `"jacobi"`, on several threads (see
+[`FEAScriptModel`](../api/feascript-model.md#solveasyncoptions)). The matrix in CSR format and the vectors of the
+method are copied once into `SharedArrayBuffer` memory, which all threads read and write. Each operation of an
+iteration (the matrix-vector product, a dot product, a vector update, the Jacobi preconditioner) is split among
+the threads by rows, and the threads wait for each other at a barrier, built on `Atomics.wait` and
+`Atomics.notify`, before the next operation; no message is sent during the iterations. The iterations themselves,
+with their scalars, run in one of the threads, so the calling thread only waits for the result.
+
+A sum of floating-point numbers depends on the order in which they are added, so a dot product split among the
+threads in a different way would change the solution by rounding. FEAScript therefore sums every dot product and
+norm in fixed blocks of 4,096 rows and adds the block sums in order, and each thread owns whole blocks. One thread
+and any number of threads add the same numbers in the same order, so the solution, the iterations and the run
+report are the same, bit for bit; `solve()` uses the same blocks.
+
+The matrix-vector product reads much more memory than it computes, so its speed is limited by the memory bandwidth
+rather than by the number of cores. On the 2D fin of the [benchmarks](https://github.com/FEAScript/FEAScript-benchmark)
+with 80,601 unknowns, PCG with the Jacobi preconditioner took 1.89 s on one thread, 0.77 s on two and 0.50 s on four
+(Node.js), and 8 threads were no faster than 4. The SSOR, IC(0) and ILU(0) preconditioners apply triangular solves,
+which are sequential, so they run on one thread, as do `"lusolve"` and `"frontal"`.
 
 ## Newton–Raphson method
 
