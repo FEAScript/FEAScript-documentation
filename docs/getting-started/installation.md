@@ -119,6 +119,9 @@ import type { SolveResult } from "feascript";
 
 const model = new FEAScriptModel();
 model.setModelConfig("heatConduction", { solver: { method: "frontal" } });
+model.setGeometry({ rectangle: [4, 2] });
+model.setMeshConfig({ divisions: [8, 4] });
+model.addBoundaryCondition("bottom", { type: "constantTemperature", temperature: 200 });
 model.addBoundaryCondition("top", { type: "convection", h: 1, ambientTemperature: 20 });
 const result: SolveResult = model.solve();
 console.log(result.info.solveTime);
