@@ -480,7 +480,7 @@ results.forEach((result, i) => console.log(`h = ${h[i]}: ${Math.max(...result.fi
 | Parameter | Type       | Description                                                                             |
 | --------- | ---------- | --------------------------------------------------------------------------------------- |
 | `runs`    | `object[]` | The changes of each run, in the form of a [config object](#setconfigconfig) (see below) |
-| `options` | `object`   | Optional `{ threads, signal, onResult }` (see below)                                    |
+| `options` | `object`   | Optional `{ threads, signal, onResult, workerUrl }` (see below)                         |
 
 Each run is applied on top of the model's own config, as [`toConfig`](#toconfigoptions) returns it:
 
@@ -492,11 +492,12 @@ Each run is applied on top of the model's own config, as [`toConfig`](#toconfigo
 - Every other key, such as `model`, `geometry`, `mesh` or `nonlinear`, is replaced whole. A run with a `geometry`
   drops the model's `mesh`, and a run with a `mesh` drops its `geometry` and `meshConfig`
 
-| Option     | Type                 | Description                                                                                                                                                                                                                  |
-| ---------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `threads`  | `"auto"` or `number` | The number of threads. `"auto"` (the default) uses one per logical processor, at most one per run, when the batch is large enough to gain from them (see below); `1` solves the runs one after another in the calling thread |
-| `signal`   | `AbortSignal`        | Stops the batch and its threads; the `Promise` then rejects with the reason of the signal                                                                                                                                    |
-| `onResult` | `function`           | Called as each run finishes, with the index of the run and its result (or its error), for example to show progress                                                                                                           |
+| Option      | Type                 | Description                                                                                                                                                                                                                  |
+| ----------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `threads`   | `"auto"` or `number` | The number of threads. `"auto"` (the default) uses one per logical processor, at most one per run, when the batch is large enough to gain from them (see below); `1` solves the runs one after another in the calling thread |
+| `signal`    | `AbortSignal`        | Stops the batch and its threads; the `Promise` then rejects with the reason of the signal                                                                                                                                    |
+| `onResult`  | `function`           | Called as each run finishes, with the index of the run and its result (or its error), for example to show progress                                                                                                           |
+| `workerUrl` | `string` or `URL`    | In the browser, the URL of `feascript-worker.esm.js`, for an app built with a bundler ([Bundlers](./web-worker.md#bundlers)). Node.js does not use it                                                                        |
 
 The threads are [web workers](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API) in the browser and
 [worker threads](https://nodejs.org/api/worker_threads.html) in Node.js. Each loads FEAScript and solves one run at
@@ -574,6 +575,7 @@ a wrong result. The library exports `FEAScriptError`. `error.code` holds one of 
 | `NON_FINITE_VALUES`  | A NaN or infinite value in the assembled system or in the solution, for example from a coefficient function that returns NaN somewhere                                                                                                                             |
 | `MESH_TOO_FINE`      | The triangle mesh generator passed its `maxNodes` limit ([mesh generators](./mesh-generators.md))                                                                                                                                                                  |
 | `INTERNAL_ERROR`     | A step of the frontal solver failed, or a thread of [`solveBatch`](#solvebatchruns-options) failed                                                                                                                                                                 |
+| `WORKER_UNAVAILABLE` | A web worker could not start because its file could not be loaded, for example in an app built with a bundler ([Bundlers](./web-worker.md#bundlers))                                                                                                               |
 
 The checks run before the solve. Because of this, FEAScript reports all the input mistakes at once, in
 `error.details`. An error from `FEAScriptWorker` keeps its `code` and `details`.

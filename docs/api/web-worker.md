@@ -18,7 +18,8 @@ workers itself, in the browser and in Node.js.
 
 :::note
 `FEAScriptWorker` is available in the browser only. It loads `feascript-worker.esm.js` from the same folder as
-`feascript.esm.js`, so keep the two files together when you host the library yourself.
+`feascript.esm.js`, so keep the two files together when you host the library yourself. With a bundler such as Vite
+or webpack, give the worker file's URL as `workerUrl` (see [Bundlers](#bundlers)).
 :::
 
 ```javascript
@@ -121,6 +122,52 @@ await model.setConfig({
   },
 });
 ```
+
+## Constructor options
+
+`new FEAScriptWorker(options)` takes an optional object (0.5.0 and later):
+
+| Option      | Type              | Description                                                                                                                                                 |
+| ----------- | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `workerUrl` | `string` or `URL` | The URL of `feascript-worker.esm.js`. By default it is next to `feascript.esm.js`; give it when a bundler has moved the library (see [Bundlers](#bundlers)) |
+
+A worker that cannot load its file, such as one whose `workerUrl` is wrong, rejects its first method call with a
+`FEAScriptError` of code `WORKER_UNAVAILABLE` (0.5.0 and later). Before 0.5.0 it waited 50 s and then threw
+"Timeout waiting for worker to be ready".
+
+## Bundlers
+
+A bundler such as [Vite](https://vite.dev/) or [webpack](https://webpack.js.org/) puts the library into its own
+files and leaves `feascript-worker.esm.js` behind, so `FEAScriptWorker` and the threads of
+[`solveBatch`](./feascript-model.md#solvebatchruns-options) cannot find their worker. The package exports the worker
+file as `feascript/worker` (0.5.0 and later): import its URL and give it as `workerUrl`. The bundler then copies the
+file into the build.
+
+With Vite:
+
+```javascript
+import { FEAScriptModel, FEAScriptWorker } from "feascript";
+import workerUrl from "feascript/worker?url";
+
+const worker = new FEAScriptWorker({ workerUrl });
+const results = await new FEAScriptModel(config).solveBatch(runs, { workerUrl });
+```
+
+With webpack 5:
+
+```javascript
+import { FEAScriptModel, FEAScriptWorker } from "feascript";
+
+const workerUrl = new URL("feascript/worker", import.meta.url);
+const worker = new FEAScriptWorker({ workerUrl });
+```
+
+The plotting functions load [vtk.js](https://kitware.github.io/vtk-js/) only when they are called, and webpack stops
+the build when it cannot find it. If you do not use the vtk.js plots, add
+`resolve: { alias: { "@kitware/vtk.js": false } }` to `webpack.config.js`; otherwise install `@kitware/vtk.js`.
+
+The `"jacobi-gpu"` solver loads its own worker from the `src/` folder of the package, which a bundler does not copy.
+To use it in a bundled app, load FEAScript from a CDN, such as `https://core.feascript.com/dist/feascript.esm.js`.
 
 ## Logging
 
