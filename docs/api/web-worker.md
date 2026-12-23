@@ -122,6 +122,12 @@ await model.setConfig({
 });
 ```
 
+## Logging
+
+A worker logs at the level that [`logSystem`](./utilities.md#logsystem) set in the page when the worker started, so at
+`"none"` it prints nothing (0.5.0 and later). Call `logSystem` before you create the worker. An error in the worker
+reaches the page as the rejection of the method's `Promise`, and the worker's console shows it only at `"debug"`.
+
 ## Limitations
 
 - `solveAsync` and the `"jacobi-gpu"` method are not available through the worker.
