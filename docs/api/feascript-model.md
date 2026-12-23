@@ -443,15 +443,16 @@ every result without a warning, so that results sent from a [web worker](./web-w
 
 `info` reports the result of the solve. It has the same properties for every model and solver method:
 
-| Property     | Type             | Description                                                                                                                                                                              |
-| ------------ | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `method`     | `string`         | The linear solver method used, for example `"lusolve"`                                                                                                                                   |
-| `converged`  | `boolean`        | Always `true`: a solve that does not converge throws a `FEAScriptError` with the code `NOT_CONVERGED`                                                                                    |
-| `iterations` | `number \| null` | Iterations of the linear solver (`"jacobi"`, `"pcg"`, `"gmres"`, `"jacobi-gpu"`), summed over the Newton–Raphson iterations of a nonlinear model; `null` for `"lusolve"` and `"frontal"` |
-| `residual`   | `number \| null` | $\lVert R - \mathcal{J} u \rVert_2 / \lVert R \rVert_2$ of the linear system, in 64-bit floats for every method; `null` for `"frontal"` and for nonlinear models                         |
-| `newton`     | `object \| null` | For nonlinear models, `{ iterations, increment }`: the Newton–Raphson iterations and the last $\lVert \Delta \bar{u} \rVert_2$; `null` otherwise                                         |
-| `threads`    | `number`         | Threads of the linear solver: `1` for `solve()`, and the number used by [`solveAsync({ threads })`](#solveasyncoptions)                                                                  |
-| `solveTime`  | `number`         | Time of the whole solve in milliseconds, from the mesh to the solution                                                                                                                   |
+| Property         | Type             | Description                                                                                                                                                                              |
+| ---------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `method`         | `string`         | The linear solver method used, for example `"lusolve"`                                                                                                                                   |
+| `converged`      | `boolean`        | Always `true`: a solve that does not converge throws a `FEAScriptError` with the code `NOT_CONVERGED`                                                                                    |
+| `iterations`     | `number \| null` | Iterations of the linear solver (`"jacobi"`, `"pcg"`, `"gmres"`, `"jacobi-gpu"`), summed over the Newton–Raphson iterations of a nonlinear model; `null` for `"lusolve"` and `"frontal"` |
+| `residual`       | `number \| null` | $\lVert R - \mathcal{J} u \rVert_2 / \lVert R \rVert_2$ of the linear system, in 64-bit floats for every method; `null` for `"frontal"` and for nonlinear models                         |
+| `newton`         | `object \| null` | For nonlinear models, `{ iterations, increment }`: the Newton–Raphson iterations and the last $\lVert \Delta \bar{u} \rVert_2$; `null` otherwise                                         |
+| `preconditioner` | `string \| null` | The preconditioner in use: `"ic0"` (default), `"jacobi"` or `"ssor"` for `"pcg"`, `"ilu0"` (default) or `"jacobi"` for `"gmres"`; `null` for the other methods                           |
+| `threads`        | `number`         | Threads of the linear solver: `1` for `solve()`, and the number used by [`solveAsync({ threads })`](#solveasyncoptions)                                                                  |
+| `solveTime`      | `number`         | Time of the whole solve in milliseconds, from the mesh to the solution                                                                                                                   |
 
 ```javascript
 const { info } = model.solve();
