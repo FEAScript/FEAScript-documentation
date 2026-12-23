@@ -175,7 +175,8 @@ behaves as `"zeroGradient"`.
 | Nonlinear | `"lusolve"`, `"jacobi"`, `"frontal"`, `"pcg"`, `"gmres"` (inside Newton–Raphson) |
 
 `"pcg"` needs a symmetric matrix, so it works only without advection ($B = 0$); with an advection term it throws
-`UNSUPPORTED_SOLVER`. `"gmres"` solves the system with or without advection.
+`UNSUPPORTED_SOLVER`. `"gmres"` solves the system with or without advection. Without a method, the linear form uses
+`"pcg"` and falls back to `"lusolve"` when the system has advection; the nonlinear form uses `"lusolve"`.
 
 ## Results
 

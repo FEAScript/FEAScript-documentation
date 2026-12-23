@@ -77,7 +77,7 @@ the same folder:
    `{ type: "convection", h: 1, ambientTemperature: 20 }`. For the condition types of each model, see
    [Boundary conditions](../fundamentals/boundary-conditions.md).
 4. **Solve.** `solve()` returns the result: the named `fields` and the `mesh`. The `solver` option
-   of `setModelConfig` is optional; the default method is `"lusolve"` (see [Solvers](../fundamentals/solvers.mdx)).
+   of `setModelConfig` is optional; heat conduction uses `"pcg"` by default (see [Solvers](../fundamentals/solvers.mdx)).
 5. **Plot the results.** [`plotSolution`](../api/visualization.md) draws the result in the `resultsCanvas` element.
 
 ## The result

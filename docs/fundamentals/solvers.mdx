@@ -7,7 +7,10 @@ sidebar_position: 4
 <img className="topic-logo" src="/assets/topics/solver.svg" alt="" />
 
 The linear system solver is selected with the `solver` option of `setModelConfig`. If it is not set, FEAScript
-uses `"lusolve"`. The [lite build](../getting-started/installation.md#lite-build) has only `"frontal"` (its
+uses `"pcg"` with the `"ic0"` preconditioner for the models whose system is symmetric positive definite (heat
+conduction, the Euler–Bernoulli beam and the linear general-form PDE), and `"lusolve"` for the others (front
+propagation, creeping flow and the nonlinear general-form PDE). A system that the default `"pcg"` cannot solve
+falls back to `"lusolve"` (see [below](#preconditioned-conjugate-gradient-pcg)). The [lite build](../getting-started/installation.md#lite-build) has only `"frontal"` (its
 default), `"jacobi"`, `"pcg"` and `"gmres"`, so it solves the models of the table below that have a ✓ under `"frontal"`.
 
 ```javascript
@@ -38,7 +41,8 @@ model.setModelConfig("heatConduction", { solver: { method: "frontal" } });
 Use `"lusolve"` or `"pcg"`.
 
 † Without advection ($B = 0$): an advection term makes the matrix non-symmetric, and `"pcg"` then throws
-`UNSUPPORTED_SOLVER` (see [below](#preconditioned-conjugate-gradient-pcg)); use `"gmres"` for it.
+`UNSUPPORTED_SOLVER` (see [below](#preconditioned-conjugate-gradient-pcg)); use `"gmres"` for it. Without a method
+set, such a system falls back to `"lusolve"`.
 
 Any other combination throws a `FEAScriptError` with the code `UNSUPPORTED_SOLVER`.
 An unknown method, or an unknown option in `solver`, throws `INVALID_INPUT` when `setModelConfig` is called.
@@ -56,9 +60,10 @@ preconditioners of `"pcg"` and `"gmres"` can be applied to it; use `"lusolve"`.
 
 ## LU decomposition (`"lusolve"`)
 
-The default method. The assembled sparse matrix is factorized with the sparse LU decomposition of math.js
-(with partial pivoting) and the system is solved directly. It works for every model and needs no tuning, so it
-is a good first choice.
+The default method of front propagation, creeping flow and the nonlinear general-form PDE, and the fallback of
+the default `"pcg"`. The assembled sparse matrix is factorized with the sparse LU decomposition of math.js
+(with partial pivoting) and the system is solved directly. It works for every model and needs no tuning, and its
+solution is exact to rounding, but its time and memory grow faster with the mesh than those of `"pcg"`.
 
 The matrix is assembled directly in compressed sparse row (CSR) storage, in typed arrays: the sparsity pattern
 is computed once from the element connectivity, and the element contributions are added at fixed positions.
@@ -128,6 +133,25 @@ $n$ iterations, and in practice in far fewer. A preconditioner $M \approx \mathc
 lowers the number of iterations: each iteration then works with $M^{-1}\bar{r}$ instead of the residual
 $\bar{r}$ (see [Preconditioners](#preconditioners) below).
 
+`"pcg"` with the `"ic0"` preconditioner is the default method of heat conduction, the Euler–Bernoulli beam and the
+linear general-form PDE. On the 2D fin with quadratic quadrilaterals (Node.js, AMD Ryzen 5 9600X, the threads
+benchmark of [FEAScript-benchmark](https://github.com/FEAScript/FEAScript-benchmark)), it solves about six times
+faster than `"lusolve"`, and the gap grows with the mesh:
+
+| Nodes   | `"lusolve"` | `"pcg"`, `"ic0"` | `"pcg"`, `"jacobi"` |
+| ------- | ----------- | ---------------- | ------------------- |
+| 5,151   | 0.22 s      | 0.040 s          | 0.048 s             |
+| 20,301  | 0.80 s      | 0.13 s           | 0.22 s              |
+| 80,601  | 4.2 s       | 0.73 s           | 1.4 s               |
+| 321,201 | –           | 5.1 s            | 10 s                |
+
+The times are those of the whole solve, with meshing and assembly, on one thread. The solution of `"pcg"` differs
+from that of `"lusolve"` within the tolerance, a relative residual of $10^{-8}$; set `solver: { method: "lusolve" }`
+for the direct solver. When the method is not set, a system that `"pcg"` cannot solve falls back to `"lusolve"`: a
+non-symmetric one (a general-form PDE with advection) without a word, and one that is not positive definite or does
+not converge within `maxIterations` with a warning. `result.info.method` gives the method that solved the system.
+A method that is set never falls back.
+
 The models assemble $\mathcal{J} = -K$, which is negative definite, while a Dirichlet condition puts $1$ on the
 diagonal of its row (see [Boundary conditions](./boundary-conditions.md)). Each row is therefore multiplied by
 the sign of its diagonal entry before iterating. This does not change the solution or the residual, and makes the
@@ -141,11 +165,11 @@ not positive definite (for example, a singular system with no fixed value on any
 The iterations stop on the same relative residual as for `"jacobi"`, and if they do not converge within
 `maxIterations`, the solve throws `NOT_CONVERGED`.
 
-| Option           | Default    | Description                                     |
-| ---------------- | ---------- | ----------------------------------------------- |
-| `maxIterations`  | `10000`    | Maximum number of PCG iterations                |
-| `tolerance`      | `1e-8`     | Tolerance on the residual relative to $\bar{R}$ |
-| `preconditioner` | `"jacobi"` | `"jacobi"`, `"ssor"` or `"ic0"` (see below)     |
+| Option           | Default | Description                                     |
+| ---------------- | ------- | ----------------------------------------------- |
+| `maxIterations`  | `10000` | Maximum number of PCG iterations                |
+| `tolerance`      | `1e-8`  | Tolerance on the residual relative to $\bar{R}$ |
+| `preconditioner` | `"ic0"` | `"ic0"`, `"jacobi"` or `"ssor"` (see below)     |
 
 ```javascript
 model.setModelConfig("heatConduction", {
@@ -154,7 +178,8 @@ model.setModelConfig("heatConduction", {
 ```
 
 The `preconditioner` option applies only to `"pcg"` and `"gmres"`; with another method, or with an unknown name, it
-throws `INVALID_INPUT`.
+throws `INVALID_INPUT`. Without a method, a preconditioner of `"pcg"` is taken as one of the default `"pcg"`, e.g.
+`solver: { preconditioner: "jacobi" }` for a solve on several threads.
 
 ### Preconditioners
 
@@ -311,12 +336,18 @@ vol. 18, no. 3, pp. 224–242, 1971.
 ## Solving on several threads
 
 `await model.solveAsync({ threads })` runs the iterative solvers `"pcg"` and `"gmres"` with the `"jacobi"`
-preconditioner, and `"jacobi"`, on several threads (see
+preconditioner, and `"jacobi"`, on several threads. The default preconditioner of `"pcg"`, `"ic0"`, runs on one
+thread, so set `solver: { preconditioner: "jacobi" }` for threads; a solve asked for threads with `"ic0"` says so
+once (see
 [`FEAScriptModel`](../api/feascript-model.md#solveasyncoptions)). The matrix in CSR format and the vectors of the
 method are copied once into `SharedArrayBuffer` memory, which all threads read and write. Each operation of an
 iteration (the matrix-vector product, a dot product, a vector update, the Jacobi preconditioner) is split among
 the threads by rows, and the threads wait for each other at a barrier, built on `Atomics.wait` and
-`Atomics.notify`, before the next operation; no message is sent during the iterations. The iterations themselves,
+`Atomics.notify`, before the next operation; no message is sent during the iterations. Operations that can share a
+pass over the rows are fused, so the threads meet three times per PCG iteration (the product $\mathcal{A}\bar{p}$
+with $\bar{p}^T\mathcal{A}\bar{p}$; the updates of $\bar{x}$ and $\bar{r}$ with $\bar{r}^T\bar{r}$, the
+preconditioner and $\bar{r}^T M^{-1}\bar{r}$; the new direction) and once per Jacobi iteration. A thread spins for a
+few microseconds at the barrier before it sleeps. The iterations themselves,
 with their scalars, run in one of the threads, so the calling thread only waits for the result.
 
 A sum of floating-point numbers depends on the order in which they are added, so a dot product split among the
@@ -326,9 +357,21 @@ and any number of threads add the same numbers in the same order, so the solutio
 report are the same, bit for bit; `solve()` uses the same blocks.
 
 The matrix-vector product reads much more memory than it computes, so its speed is limited by the memory bandwidth
-rather than by the number of cores. On the 2D fin of the [benchmarks](https://github.com/FEAScript/FEAScript-benchmark)
-with 80,601 unknowns, PCG with the Jacobi preconditioner took 1.89 s on one thread, 0.77 s on two and 0.50 s on four
-(Node.js), and 8 threads were no faster than 4. The SSOR, IC(0) and ILU(0) preconditioners apply triangular solves,
+rather than by the number of cores. On the 2D fin of the threads benchmark of
+[FEAScript-benchmark](https://github.com/FEAScript/FEAScript-benchmark) (quadratic quadrilaterals, Node.js, AMD Ryzen
+5 9600X), the linear solve of PCG with the Jacobi preconditioner took:
+
+| Nodes   | 1 thread | 2 threads | 4 threads | 8 threads |
+| ------- | -------- | --------- | --------- | --------- |
+| 5,151   | 0.029 s  | 0.026 s   | 0.027 s   | 0.031 s   |
+| 20,301  | 0.18 s   | 0.11 s    | 0.081 s   | 0.073 s   |
+| 80,601  | 1.29 s   | 0.72 s    | 0.42 s    | 0.45 s    |
+| 321,201 | 9.9 s    | 5.3 s     | 3.1 s     | 3.1 s     |
+
+Small systems gain little, since the threads meet several times per iteration; `threads: "auto"` therefore uses one
+thread below 10,000 unknowns. A system that fits in the processor's cache gains most. A large one is limited by the
+memory bandwidth, which four threads use up on this machine with two memory channels; a machine with more memory
+channels gains from more threads. The SSOR, IC(0) and ILU(0) preconditioners apply triangular solves,
 which are sequential, so they run on one thread, as do `"lusolve"` and `"frontal"`.
 
 ## Newton–Raphson method

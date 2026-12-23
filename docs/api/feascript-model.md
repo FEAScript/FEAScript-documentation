@@ -45,8 +45,10 @@ const saved = JSON.stringify(model.toConfig({ json: true }));
 Creates a model. Without `config`, the model is empty and you set it with the methods below. With `config`, the
 constructor calls [`setConfig(config)`](#setconfigconfig).
 
-The solver method defaults to `"lusolve"` (`"frontal"` in the
-[lite build](../getting-started/installation.md#lite-build)).
+Without a solver method, heat conduction, the Euler–Bernoulli beam and the linear general-form PDE use `"pcg"`
+with the `"ic0"` preconditioner, which falls back to `"lusolve"` for a system it cannot solve, and the other models
+`"lusolve"` (every model uses `"frontal"` in the [lite build](../getting-started/installation.md#lite-build)). See
+[Solvers](../fundamentals/solvers.mdx).
 
 ## Methods
 
@@ -293,12 +295,12 @@ Selects the physical model and sets its options.
 
 The `solver` option selects the linear system solver and sets its iterations:
 
-| `solver` property | Type     | Description                                                                                                                                       |
-| ----------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `method`          | `string` | `"lusolve"` (default), `"jacobi"`, `"frontal"`, `"pcg"`, `"gmres"` or `"jacobi-gpu"` (with `solveAsync()`)                                        |
-| `maxIterations`   | `number` | Maximum iterations of the iterative solvers (Jacobi, PCG and GMRES), also inside Newton–Raphson                                                   |
-| `tolerance`       | `number` | Tolerance of the iterative solvers, on the residual relative to the right-hand side                                                               |
-| `preconditioner`  | `string` | The preconditioner of `"pcg"`: `"jacobi"` (default), `"ssor"` or `"ic0"`; of `"gmres"`: `"ilu0"` (default) or `"jacobi"`; only with those methods |
+| `solver` property | Type     | Description                                                                                                                                                                 |
+| ----------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `method`          | `string` | `"lusolve"`, `"jacobi"`, `"frontal"`, `"pcg"`, `"gmres"` or `"jacobi-gpu"` (with `solveAsync()`); default `"pcg"` or `"lusolve"`, by model (see above)                      |
+| `maxIterations`   | `number` | Maximum iterations of the iterative solvers (Jacobi, PCG and GMRES), also inside Newton–Raphson                                                                             |
+| `tolerance`       | `number` | Tolerance of the iterative solvers, on the residual relative to the right-hand side                                                                                         |
+| `preconditioner`  | `string` | The preconditioner of `"pcg"`: `"ic0"` (default), `"jacobi"` (runs on several threads) or `"ssor"`; of `"gmres"`: `"ilu0"` (default) or `"jacobi"`; only with those methods |
 
 An unknown method or property, or an iteration limit or tolerance that is not positive, throws a
 `FEAScriptError` with the code `INVALID_INPUT`. See [Solvers](../fundamentals/solvers.mdx) for the methods
@@ -553,12 +555,12 @@ const result = await model.solveAsync({ threads: "auto" });
 console.log(result.info.threads); // The threads used
 ```
 
-| Option          | Type                 | Description                                                                                                                                                                                                                                                                                            |
-| --------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `threads`       | `"auto"` or `number` | The threads of the linear solver (default `"auto"`). `"auto"` uses one thread below 20,000 unknowns, where starting the threads costs more than they save, and otherwise up to 4 (one per logical processor). See [Solving on several threads](../fundamentals/solvers.mdx#solving-on-several-threads) |
-| `computeEngine` | `object`             | For `"jacobi-gpu"`: an initialized WebGPU compute engine to reuse across solves. If it is omitted or `null`, FEAScript creates an engine for the solve and terminates it after the solve. An engine that you provide stays running                                                                     |
-| `maxIterations` | `number`             | As for `solve()`                                                                                                                                                                                                                                                                                       |
-| `tolerance`     | `number`             | As for `solve()`                                                                                                                                                                                                                                                                                       |
+| Option          | Type                 | Description                                                                                                                                                                                                                                                                                                                                                                                                   |
+| --------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `threads`       | `"auto"` or `number` | The threads of the linear solver (default `"auto"`). `"auto"` uses one thread below 10,000 unknowns, where starting the threads costs more than they save, and otherwise up to 4 (one per logical processor). Only `"pcg"` and `"gmres"` with the `"jacobi"` preconditioner, and `"jacobi"`, run on several threads. See [Solving on several threads](../fundamentals/solvers.mdx#solving-on-several-threads) |
+| `computeEngine` | `object`             | For `"jacobi-gpu"`: an initialized WebGPU compute engine to reuse across solves. If it is omitted or `null`, FEAScript creates an engine for the solve and terminates it after the solve. An engine that you provide stays running                                                                                                                                                                            |
+| `maxIterations` | `number`             | As for `solve()`                                                                                                                                                                                                                                                                                                                                                                                              |
+| `tolerance`     | `number`             | As for `solve()`                                                                                                                                                                                                                                                                                                                                                                                              |
 
 The threads are used by `"pcg"` and `"gmres"` with the `"jacobi"` preconditioner and by `"jacobi"`, for every
 model, the nonlinear ones included (each Newton–Raphson iteration solves its linear system on the threads). The
