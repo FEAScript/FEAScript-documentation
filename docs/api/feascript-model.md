@@ -299,7 +299,7 @@ The `solver` option selects the linear system solver and sets its iterations:
 | ----------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `method`          | `string` | `"lusolve"`, `"jacobi"`, `"frontal"`, `"pcg"`, `"gmres"` or `"jacobi-gpu"` (with `solveAsync()`); default `"pcg"` or `"lusolve"`, by model (see above)                      |
 | `maxIterations`   | `number` | Maximum iterations of the iterative solvers (Jacobi, PCG and GMRES), also inside Newton–Raphson                                                                             |
-| `tolerance`       | `number` | Tolerance of the iterative solvers, on the residual relative to the right-hand side                                                                                         |
+| `tolerance`       | `number` | Tolerance of the iterative solvers, on the residual relative to the right-hand side (see [Solvers](../fundamentals/solvers.mdx#jacobi-method-jacobi))                       |
 | `preconditioner`  | `string` | The preconditioner of `"pcg"`: `"ic0"` (default), `"jacobi"` (runs on several threads) or `"ssor"`; of `"gmres"`: `"ilu0"` (default) or `"jacobi"`; only with those methods |
 
 An unknown method or property, or an iteration limit or tolerance that is not positive, throws a

@@ -93,12 +93,22 @@ $$
 u_i^{(m+1)} = \frac{1}{\mathcal{J}_{ii}} \left( R_i - \sum_{j \ne i} \mathcal{J}_{ij} \, u_j^{(m)} \right),
 $$
 
-starting from $\bar{u}^{(0)} = 0$. The iterations stop when the residual, relative to the right-hand side, is
-smaller than the tolerance:
+starting from $\bar{u}^{(0)} = 0$. The iterations stop when two measures are below the
+tolerance: the residual relative to the right-hand side,
 
 $$
-\frac{\lVert \bar{R} - \mathcal{J} \bar{u}^{(m)} \rVert_2}{\lVert \bar{R} \rVert_2} < \text{tolerance}.
+\frac{\lVert \bar{R} - \mathcal{J} \bar{u}^{(m)} \rVert_2}{\lVert \bar{R} \rVert_2} < \text{tolerance},
 $$
+
+and the same with each row divided by its diagonal entry,
+
+$$
+\frac{\lVert D^{-1} (\bar{R} - \mathcal{J} \bar{u}^{(m)}) \rVert_2}{\lVert D^{-1} \bar{R} \rVert_2} < \text{tolerance},
+$$
+
+where $D$ is the diagonal of $\mathcal{J}$. The second one is needed when the coefficients are small, such as a
+conductivity in W/(mm·K): a Dirichlet row keeps $1$ on its diagonal and the prescribed value in $\bar{R}$ whatever the
+coefficients, so the first measure can be small while the solution is still far from converged.
 
 The size of the change between two iterations is not used: the Jacobi method can converge slowly, so the changes
 become small while the iterate is still far from the solution.
@@ -162,17 +172,8 @@ with advection, or a direction $\bar{p}$ with $\bar{p}^T \mathcal{A} \bar{p} \le
 not positive definite (for example, a singular system with no fixed value on any boundary), stops the solve with
 `UNSUPPORTED_SOLVER` instead of returning a wrong result; use `"lusolve"` for such a system.
 
-The iterations stop when two measures are below the tolerance: the same relative residual as for `"jacobi"`, and
-the same with each row divided by its diagonal entry,
-
-$$
-\frac{\lVert D^{-1} (\bar{R} - \mathcal{J} \bar{u}^{(m)}) \rVert_2}{\lVert D^{-1} \bar{R} \rVert_2} < \text{tolerance},
-$$
-
-where $D$ is the diagonal of $\mathcal{J}$. The second one is needed when the coefficients are small, such as a
-conductivity in W/(mm·K): a Dirichlet row keeps $1$ on its diagonal and the prescribed value in $\bar{R}$ whatever the
-coefficients, so the first measure can be small while the solution is still far from converged. If the iterations do not
-converge within `maxIterations`, the solve throws `NOT_CONVERGED`.
+The iterations stop on the same two measures as for [`"jacobi"`](#jacobi-method-jacobi). If they do not converge
+within `maxIterations`, the solve throws `NOT_CONVERGED`.
 
 | Option           | Default | Description                                     |
 | ---------------- | ------- | ----------------------------------------------- |
@@ -244,8 +245,9 @@ basis takes at most 51 vectors of the size of the system. A restart throws away 
 hard system with a weak preconditioner the iterations can stall.
 
 The preconditioner is applied on the right, $\mathcal{A} M^{-1} \bar{y} = \bar{b}$ with $\bar{u} = M^{-1}\bar{y}$.
-The residual that GMRES minimizes is then the residual of the system itself, so the iterations stop on the same
-relative residual as for `"jacobi"` and `"pcg"`. Within a cycle its norm comes from the small least-squares problem
+The residual that GMRES minimizes is then the residual of the system itself, here with each row divided by its
+diagonal entry. The iterations stop on the same two measures as for `"jacobi"` and `"pcg"`; the residual without
+that division is computed at each restart. Within a cycle the norm of the minimized residual comes from the small least-squares problem
 at no cost; at each restart it is computed again from the matrix, so rounding cannot report a convergence that the
 solution does not have. If the iterations do not converge within `maxIterations`, which counts steps over all the
 cycles, the solve throws `NOT_CONVERGED`.
@@ -326,9 +328,10 @@ product of wgblas. WGSL, the shading language of WebGPU, has no 64-bit floats, s
 double-double arithmetic: each value is stored as the unevaluated sum of two 32-bit floats, which gives about 48
 bits of mantissa (Dekker, 1971).
 
-The `maxIterations` (default `10000`) and `tolerance` (default `1e-8`) options have the same meaning as for
-`"jacobi"`: the iterations stop when the residual relative to the right-hand side,
-$\lVert R - \mathcal{J} u \rVert_2 / \lVert R \rVert_2$, is smaller than the tolerance. Only this norm is read back
+The `maxIterations` (default `10000`) and `tolerance` (default `1e-8`) options are those of
+`"jacobi"`, but the iterations stop on the first of its two measures only, the residual relative to the right-hand
+side, $\lVert R - \mathcal{J} u \rVert_2 / \lVert R \rVert_2$, so with small coefficients they can stop early; lower the
+tolerance there. Only this norm is read back
 from the GPU, at most every 10 iterations. With double-double arithmetic the residual can fall to about
 $10^{-14}$, so the default tolerance is the same as for `"jacobi"`.
 
