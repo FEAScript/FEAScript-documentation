@@ -88,7 +88,8 @@ const { fields, mesh } = model.solve();
 Each coefficient can be a constant or a function of the physical coordinates: `(x) => ...` in 1D and
 `(x, y) => ...` in 2D. Functions are evaluated at every integration point, so piecewise (for example
 multi-material) and smooth variations are both supported. `coefficientFunctions` can be omitted entirely to use
-the defaults.
+the defaults. With [`setUnits`](../api/feascript-model.md#setunitsunits), the default conductivity is 1 in the unit set
+for it.
 
 The conductivity must be positive. A constant of zero or less throws a `FEAScriptError` with the code
 `INVALID_INPUT` before the solve, and a function or formula that gives zero or less at some point throws it there,

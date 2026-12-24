@@ -64,7 +64,8 @@ stress-free boundaries. The model is linear, so the system is solved once.
 
 If every boundary has a velocity condition, the pressure is defined only up to a constant. In that case
 FEAScript sets $p = 0$ at the first pressure node (for a structured mesh, the bottom-left corner of the domain).
-When at least one boundary is `"stressFree"`, the pressure level is set by that boundary and no node is fixed.
+When a part of the boundary is open, `"stressFree"` or without a condition, it sets the pressure level and no node is
+fixed.
 
 With velocity conditions on every boundary, the net flow through the boundary must be zero. At a node shared by
 two boundaries, a zero velocity (no slip) therefore takes precedence over a nonzero one, whatever the boundary
@@ -112,7 +113,8 @@ const result = model.solve();
 
 The dynamic viscosity can be a positive constant or a function of the physical coordinates `(x, y) => ...`,
 evaluated at every integration point, so regions of different viscosity are supported. `coefficientFunctions`
-can be omitted entirely to use $\mu = 1$. A constant of zero or less throws a `FEAScriptError` with the code
+can be omitted entirely to use $\mu = 1$ (with [`setUnits`](../api/feascript-model.md#setunitsunits), 1 in the unit set
+for the viscosity). A constant of zero or less throws a `FEAScriptError` with the code
 `INVALID_INPUT` before the solve, and a function or formula that gives zero or less at some point throws it there,
 naming the point.
 
@@ -133,8 +135,7 @@ model.setModelConfig("creepingFlow", {
 | `{ type: "stressFree" }`             | –                                        | Neumann (natural) |
 
 Use `{ type: "constantVelocity", u: 0, v: 0 }` for no-slip walls, a non-zero velocity for moving walls and inflows, and
-`{ type: "stressFree" }` for outflows. A boundary without a condition behaves as `"stressFree"`, but it does not prevent
-the pressure from being fixed at the first pressure node: mark open boundaries explicitly with `"stressFree"`.
+`{ type: "stressFree" }` for outflows. A boundary without a condition behaves as `"stressFree"`.
 
 ### Solvers
 

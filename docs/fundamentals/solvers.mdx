@@ -89,7 +89,9 @@ breadth-first order through neighboring elements) and uses the one with the narr
 sweeps across the short side of the domain, also on unstructured Gmsh meshes.
 
 As with `"lusolve"`, the solution does not depend on the size of the coefficients. The solve throws `SINGULAR_MATRIX`
-when a pivot is smaller than $10^{-12}$ of the largest entry assembled in its row.
+when a pivot is smaller than $10^{-12}$ of the largest entry assembled in its row. A node with a small pivot, for
+example where advection cancels the diagonal, is eliminated after the next element is assembled, with more pivots to
+choose from.
 
 ## Jacobi method (`"jacobi"`)
 
