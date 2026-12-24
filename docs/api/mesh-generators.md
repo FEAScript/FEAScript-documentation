@@ -84,11 +84,11 @@ bottom side (the first edge of the shape) to the top side, and the columns from 
 side; the nodes are numbered column by column, as in
 [Node numbering](../fundamentals/mesh.md#node-numbering).
 
-| Option         | Type       | Description                                                                                                                                      |
-| -------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `size`         | `number`   | The length of an element side: each side of the shape is divided into `round(length / size)` elements, the longer of two opposite sides deciding |
-| `divisions`    | `number[]` | `[nx, ny]`, the number of elements along the bottom and the left side, instead of `size`; for blocks, also a list of one `[nx, ny]` per block    |
-| `elementOrder` | `string`   | `"linear"` (4-node elements, default) or `"quadratic"` (9-node elements)                                                                         |
+| Option         | Type     | Description                                                                                                                                                                                                                                   |
+| -------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `size`         | `number` | The length of an element side: each side of the shape is divided into `round(length / size)` elements, the longer of two opposite sides deciding                                                                                              |
+| `divisions`    | `array`  | `[nx, ny]`, the number of elements along the bottom and the left side, instead of `size`; for blocks, also a list of one `[nx, ny]` per block. Each number can be an object, for [graded divisions](../fundamentals/mesh.md#graded-divisions) |
+| `elementOrder` | `string` | `"linear"` (4-node elements, default) or `"quadratic"` (9-node elements)                                                                                                                                                                      |
 
 A shape with more than four points, a non-convex one, holes, embedded points, a `size` function, or an option that
 is not in this table throw `"INVALID_INPUT"`; triangles cover the shapes. `elements: "quadrilaterals"` is accepted, as in a `meshConfig`.

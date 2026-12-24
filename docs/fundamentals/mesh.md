@@ -140,7 +140,7 @@ The edges that A shares with B, and B with C, have no name. The boundaries of th
 - The blocks must be convex, must not overlap, and must meet corner to corner, along whole edges: an edge either
   is an edge of another block or touches no other block except at its corners. They must be joined through their
   shared edges into one domain.
-- Two blocks that share an edge have the same number of elements along it, and so do the opposite edges of a
+- Two blocks that share an edge have the same elements along it, and so do the opposite edges of a
   block. With `size`, each chain of edges that must match takes the largest `round(length / size)` of its edges.
   `divisions` takes one `[nx, ny]` for every block, or a list of one `[nx, ny]` per block, `nx` along the first
   edge of the block (from its first point) and `ny` along its last. Divisions that do not match along a chain
@@ -173,14 +173,14 @@ minus one for a Gmsh mesh. They are removed in a later release; use the names.
 
 `setMeshConfig` takes how the geometry is meshed:
 
-| Property       | Type                   | Description                                                                                                                                                                                                 |
-| -------------- | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `elements`     | `string`               | `"quadrilaterals"` (default) or `"triangles"`. A line has 1D elements, whatever the value                                                                                                                   |
-| `elementOrder` | `string`               | `"linear"` (default) or `"quadratic"`                                                                                                                                                                       |
-| `size`         | `number` or `function` | The length of an element side. For triangles, also a function `(x, y)` of position, for a mesh size that varies                                                                                             |
-| `divisions`    | `number` or `number[]` | Instead of `size`: the number of elements of a line, or `[nx, ny]` along the bottom and the left side of a quadrilateral, for an exact element count; for blocks, one `[nx, ny]` or a list of one per block |
-| `minAngle`     | `number`               | Triangles: the smallest angle of the elements, in degrees (default `20`)                                                                                                                                    |
-| `maxNodes`     | `number`               | Triangles: the limit on the number of vertices before the refinement stops with a `"MESH_TOO_FINE"` error (default `100000`)                                                                                |
+| Property       | Type                   | Description                                                                                                                                                                                                                                                                          |
+| -------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `elements`     | `string`               | `"quadrilaterals"` (default) or `"triangles"`. A line has 1D elements, whatever the value                                                                                                                                                                                            |
+| `elementOrder` | `string`               | `"linear"` (default) or `"quadratic"`                                                                                                                                                                                                                                                |
+| `size`         | `number` or `function` | The length of an element side. For triangles, also a function `(x, y)` of position, for a mesh size that varies                                                                                                                                                                      |
+| `divisions`    | `number` or `array`    | Instead of `size`: the number of elements of a line, or `[nx, ny]` along the bottom and the left side of a quadrilateral, for an exact element count; for blocks, one `[nx, ny]` or a list of one per block. Each number can be an object, for [graded divisions](#graded-divisions) |
+| `minAngle`     | `number`               | Triangles: the smallest angle of the elements, in degrees (default `20`)                                                                                                                                                                                                             |
+| `maxNodes`     | `number`               | Triangles: the limit on the number of vertices before the refinement stops with a `"MESH_TOO_FINE"` error (default `100000`)                                                                                                                                                         |
 
 ### Quadrilateral elements
 
@@ -210,6 +210,40 @@ model.setMeshConfig({ elements: "quadrilaterals", elementOrder: "linear", divisi
 ```
 
 ![A 6 by 4 mesh of quadrilaterals mapped onto a trapezoid](/assets/fundamentals/skewed-mesh.svg)
+
+#### Graded divisions
+
+Near a wall or a corner the solution often changes fast, and smaller elements are needed there only. Each number of
+`divisions` can also be an object `{ count, ratio, symmetric }` (since FEAScript 0.5.0):
+
+```javascript
+// 20 elements along x, the last one 10 times as long as the first, and 8 even ones along y
+model.setMeshConfig({ divisions: [{ count: 20, ratio: 10 }, 8] });
+
+// A channel between two walls: small elements at the bottom and the top
+model.setMeshConfig({ divisions: [40, { count: 16, ratio: 8, symmetric: true }] });
+
+// A line, with small elements at its right end
+model.setMeshConfig({ divisions: { count: 20, ratio: 0.1 } });
+```
+
+| Property    | Type      | Description                                                                                                                                            |
+| ----------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `count`     | `number`  | Required. The number of elements                                                                                                                       |
+| `ratio`     | `number`  | The length of the last element over that of the first, from `1e-6` to `1e6` (default `1`, even elements)                                               |
+| `symmetric` | `boolean` | The elements mirror each other about the middle, and `ratio` is the length of the middle element over that of the first and the last (default `false`) |
+
+![Quadrilaterals graded with a ratio of 10, symmetric with a ratio of 10 and symmetric with a ratio of 0.1](/assets/fundamentals/graded-mesh.svg)
+
+The lengths form a geometric series: with $n$ elements and the ratio $r$, each element is $r^{1/(n-1)}$ times as long
+as the one before it. A line is graded from its left end, a rectangle from its lower left corner,
+and a four-point shape or a block from its first point. The middle nodes of quadratic elements stay in the middle of each side.
+
+With [blocks](#quadrilateral-blocks), the elements on a shared edge must match from both sides. A block that starts
+from the other end of the edge needs the inverse ratio there. Gradings that do not match throw `"INVALID_INPUT"`, with
+the two edges and the ratio needed.
+
+For triangles, give a `size` function instead.
 
 #### Node numbering
 

@@ -1,5 +1,5 @@
 """Generate the figures of the fundamentals and model pages: reference elements, boundary names, the skewed mesh,
-the Taylor–Hood elements and the beam conditions.
+the graded meshes, the Taylor–Hood elements and the beam conditions.
 
 The figures follow the style of the other figures (see figure_style.py): in the beam, supports in ink, loads in
 structure green and the spring in gold; in the Taylor–Hood elements, velocity nodes in flow blue and pressure nodes as
@@ -161,6 +161,34 @@ def skewed_mesh():
     return svg(690, 400, body, "6 x 4 linear quadrilaterals mapped onto a trapezoid whose sides lean at 60 and 75 degrees")
 
 
+# ── Graded divisions ────────────────────────────────────────────────────────
+
+
+def graded_mesh():
+    count, width, height, top = 12, 190, 110, 40
+
+    def positions(ratio, symmetric):
+        """The positions of the nodes from 0 to 1, as the core places them."""
+        steps = math.ceil(count / 2) - 1 if symmetric else count - 1
+        lengths = [ratio ** ((min(i, count - 1 - i) if symmetric else i) / steps) for i in range(count)]
+        return [sum(lengths[:i]) / sum(lengths) for i in range(count + 1)]
+
+    body = []
+    cases = (("ratio: 10", 10, False), ("ratio: 10, symmetric", 10, True), ("ratio: 0.1, symmetric", 0.1, True))
+    for k, (label, ratio, symmetric) in enumerate(cases):
+        x0 = 30 + k * (width + 30)
+        corners = [(x0, top + height), (x0 + width, top + height), (x0 + width, top), (x0, top)]
+        body += [outline(corners, filled=True), f"<g {MESH_STYLE}>"]
+        for s in positions(ratio, symmetric)[1:-1]:
+            x = fmt(x0 + s * width)
+            body.append(f'  <line x1="{x}" y1="{top}" x2="{x}" y2="{top + height}"/>')
+        for j in range(1, 4):
+            y = fmt(top + j * height / 4)
+            body.append(f'  <line x1="{x0}" y1="{y}" x2="{x0 + width}" y2="{y}"/>')
+        body += ["</g>", outline(corners), text(x0 + width / 2, top + height + 28, label, 12)]
+    return svg(690, 200, body, "12 by 4 quadrilaterals graded along x: ratio 10, symmetric with ratio 10, and symmetric with ratio 0.1")
+
+
 # ── Taylor–Hood elements ────────────────────────────────────────────────────
 
 
@@ -246,6 +274,7 @@ FIGURES = {
     "reference-elements.svg": reference_elements,
     "mesh-boundaries.svg": mesh_boundaries,
     "skewed-mesh.svg": skewed_mesh,
+    "graded-mesh.svg": graded_mesh,
     "taylor-hood-elements.svg": taylor_hood,
     "beam-conditions.svg": beam_conditions,
 }

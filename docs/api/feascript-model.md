@@ -342,14 +342,14 @@ lists every problem.
 Sets how to mesh the geometry. FEAScript generates the mesh at the first solve, or at the first call to
 `getMesh()`.
 
-| Property       | Type                   | Description                                                                                                    |
-| -------------- | ---------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `elements`     | `string`               | `"quadrilaterals"` (default; a rectangle or a convex four-point shape) or `"triangles"` (any shape with holes) |
-| `elementOrder` | `string`               | `"linear"` (default) or `"quadratic"`                                                                          |
-| `size`         | `number` or `function` | The length of an element side; for triangles also a function `(x, y)` of position                              |
-| `divisions`    | `number` or `number[]` | Instead of `size`: the number of elements of a line, or `[nx, ny]` of a quadrilateral                          |
-| `minAngle`     | `number`               | Triangles: the smallest angle of the elements, in degrees (default `20`)                                       |
-| `maxNodes`     | `number`               | Triangles: the limit on the number of vertices (default `100000`)                                              |
+| Property       | Type                   | Description                                                                                                                                                                                     |
+| -------------- | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `elements`     | `string`               | `"quadrilaterals"` (default; a rectangle or a convex four-point shape) or `"triangles"` (any shape with holes)                                                                                  |
+| `elementOrder` | `string`               | `"linear"` (default) or `"quadratic"`                                                                                                                                                           |
+| `size`         | `number` or `function` | The length of an element side; for triangles also a function `(x, y)` of position                                                                                                               |
+| `divisions`    | `number` or `array`    | Instead of `size`: the number of elements of a line, or `[nx, ny]` of a quadrilateral, each also `{ count, ratio, symmetric }` for [graded divisions](../fundamentals/mesh.md#graded-divisions) |
+| `minAngle`     | `number`               | Triangles: the smallest angle of the elements, in degrees (default `20`)                                                                                                                        |
+| `maxNodes`     | `number`               | Triangles: the limit on the number of vertices (default `100000`)                                                                                                                               |
 
 The mesh settings of FEAScript 0.3 (`meshDimension`, `numElementsX`, `maxX`, `numElementsY`, `maxY`,
 `angleLeft`, `angleRight`, and `parsedMesh`) keep working with a deprecation warning; see
