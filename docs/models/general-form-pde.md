@@ -140,7 +140,9 @@ const { fields, mesh } = model.solve({ maxIterations: 100, tolerance: 1e-5 });
 | `maxIterations`        | `number`  | `100`   | Maximum Newton–Raphson iterations (nonlinear form)                            |
 | `tolerance`            | `number`  | `1e-4`  | Newton–Raphson tolerance on $\lVert \Delta \bar{u} \rVert_2$ (nonlinear form) |
 
-`maxIterations` and `tolerance` can also be passed to `solve()`, which takes precedence. In the linear form,
+`maxIterations` and `tolerance` can also be passed to `solve()`, which takes precedence. When the norm of the
+solution is below 1, the Newton–Raphson tolerance is relative to it (see
+[Solvers](../fundamentals/solvers.mdx#newtonraphson-method)). In the linear form,
 they apply to the `"jacobi"`, `"pcg"` and `"gmres"` solvers instead.
 
 ### Coefficient functions

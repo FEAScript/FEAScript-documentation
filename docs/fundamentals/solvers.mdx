@@ -146,7 +146,7 @@ faster than `"lusolve"`, and the gap grows with the mesh:
 | 321,201 | –           | 5.1 s            | 10 s                |
 
 The times are those of the whole solve, with meshing and assembly, on one thread. The solution of `"pcg"` differs
-from that of `"lusolve"` within the tolerance, a relative residual of $10^{-8}$; set `solver: { method: "lusolve" }`
+from that of `"lusolve"` within the tolerance, $10^{-8}$ on the relative residual; set `solver: { method: "lusolve" }`
 for the direct solver. When the method is not set, a system that `"pcg"` cannot solve falls back to `"lusolve"`: a
 non-symmetric one (a general-form PDE with advection) without a word, and one that is not positive definite or does
 not converge within `maxIterations` with a warning. `result.info.method` gives the method that solved the system.
@@ -162,8 +162,17 @@ with advection, or a direction $\bar{p}$ with $\bar{p}^T \mathcal{A} \bar{p} \le
 not positive definite (for example, a singular system with no fixed value on any boundary), stops the solve with
 `UNSUPPORTED_SOLVER` instead of returning a wrong result; use `"lusolve"` for such a system.
 
-The iterations stop on the same relative residual as for `"jacobi"`, and if they do not converge within
-`maxIterations`, the solve throws `NOT_CONVERGED`.
+The iterations stop when two measures are below the tolerance: the same relative residual as for `"jacobi"`, and
+the same with each row divided by its diagonal entry,
+
+$$
+\frac{\lVert D^{-1} (\bar{R} - \mathcal{J} \bar{u}^{(m)}) \rVert_2}{\lVert D^{-1} \bar{R} \rVert_2} < \text{tolerance},
+$$
+
+where $D$ is the diagonal of $\mathcal{J}$. The second one is needed when the coefficients are small, such as a
+conductivity in W/(mm·K): a Dirichlet row keeps $1$ on its diagonal and the prescribed value in $\bar{R}$ whatever the
+coefficients, so the first measure can be small while the solution is still far from converged. If the iterations do not
+converge within `maxIterations`, the solve throws `NOT_CONVERGED`.
 
 | Option           | Default | Description                                     |
 | ---------------- | ------- | ----------------------------------------------- |
@@ -378,15 +387,16 @@ which are sequential, so they run on one thread, as do `"lusolve"` and `"frontal
 
 Nonlinear models are solved with the Newton–Raphson method (see
 [Finite element method](./finite-element-method.md#linear-and-nonlinear-systems)). It starts from
-$\bar{u} = 0$ and stops when $\lVert \Delta \bar{u} \rVert_2$ is smaller than or equal to the tolerance. If the
-norm of an increment exceeds $10^2$, the iterations are stopped with a warning. A Newton–Raphson solve that
-stops this way, or that reaches `maxIterations` without converging, throws a `FEAScriptError` with the code
-`NOT_CONVERGED`.
+$\bar{u} = 0$ and stops when $\lVert \Delta \bar{u} \rVert_2$ is smaller than or equal to the tolerance. When the norm
+of the solution is below $1$, the tolerance is relative to that norm, so small solutions are computed as accurately as
+others. If the norm of an increment exceeds 100 times the largest of $1$, the norm of the first increment and the norm
+of the starting solution, the iterations are stopped with a warning. A Newton–Raphson solve that stops this way, or
+that reaches `maxIterations` without converging, throws a `FEAScriptError` with the code `NOT_CONVERGED`.
 
-| Option          | Default | Description                                   |
-| --------------- | ------- | --------------------------------------------- |
-| `maxIterations` | `100`   | Maximum number of Newton–Raphson iterations   |
-| `tolerance`     | `1e-4`  | Tolerance on $\lVert \Delta \bar{u} \rVert_2$ |
+| Option          | Default | Description                                                                             |
+| --------------- | ------- | --------------------------------------------------------------------------------------- |
+| `maxIterations` | `100`   | Maximum number of Newton–Raphson iterations                                             |
+| `tolerance`     | `1e-4`  | Tolerance on $\lVert \Delta \bar{u} \rVert_2$, relative for solutions of norm below $1$ |
 
 For `generalFormPDE`, the top-level `maxIterations` and `tolerance` of `setModelConfig` (or of `solve()`) apply
 to the Newton–Raphson iterations, and the linear system of each iteration takes those of the `solver` option, or
