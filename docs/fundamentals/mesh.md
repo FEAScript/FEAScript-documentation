@@ -377,10 +377,16 @@ gmsh rect.geo -2 -format msh41 -o rect.msh
 Add `Recombine Surface{1};` in the `.geo` file for quadrilaterals, and `Mesh.ElementOrder = 2;` for quadratic
 elements.
 
+## Meshes from other tools
+
+[`importMesh`](../api/mesh-import.md) reads Abaqus and CalculiX (`.inp`) and VTK (`.vtu`) meshes, besides those of
+Gmsh. The boundaries of an `.inp` file are its surfaces and its sets of line elements. Those of a `.vtu` file are the
+line cells that an integer cell array marks. Added in FEAScript 0.5.0.
+
 ## Mesh format
 
 Every mesh has the same form, whatever made it: [`generateTriangleMesh` and
-`generateQuadrilateralMesh`](../api/mesh-generators.md), [`importGmshMesh`](../api/gmsh-import.md), and
+`generateQuadrilateralMesh`](../api/mesh-generators.md), [`importMesh`](../api/mesh-import.md), and
 `model.getMesh()`, which generates the mesh of a model from its geometry and mesh configuration if needed. So a
 mesh can be inspected, plotted, saved as JSON or reused in another model, and boundary conditions are written the
 same way whatever made the mesh. `setMesh` takes the same form.

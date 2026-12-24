@@ -25,7 +25,7 @@ import { FEAScriptModel } from "feascript";
 
 Lite build (0.4.2 and later): `https://cdn.jsdelivr.net/npm/feascript@0.4.2/dist/feascript-lite.umd.min.js` (global `FEAScript`) or `import { FEAScriptModel } from "feascript/lite"`. Same API, about 195 KB (61 KB gzipped) from 0.5.0, no dependencies. Only `heatConduction`, `generalFormPDE` and `frontPropagation`, with `"frontal"` (its default) and `"jacobi"` (and `"pcg"` and `"gmres"` from 0.5.0); `creepingFlow`, `eulerBernoulliBeam`, `"lusolve"`, `"jacobi-gpu"`, `FEAScriptWorker` and the vtk.js functions throw `"UNSUPPORTED_SOLVER"`. Use it when the page needs a small file or has a strict Content Security Policy.
 
-Exports: `FEAScriptModel`, `FEAScriptWorker`, `FEAScriptError`, `importGmshMesh`, `generateTriangleMesh`, `generateQuadrilateralMesh`, `logSystem`, `version` (a string constant, e.g. `"0.4.2"`), `plotSolution`, `plotInterpolatedSolution`, `plotSolutionVtk`, `plotInterpolatedSolutionVtk`, `createColorScale`, `createContourLineOptions`, `transformSolverOutputToVtkData`, `transformSolverOutputToVTP`, `transformSolverOutputToMLBuffers`, and from 0.4.1 `evaluateSolution`.
+Exports: `FEAScriptModel`, `FEAScriptWorker`, `FEAScriptError`, `importMesh`, `importGmshMesh`, `generateTriangleMesh`, `generateQuadrilateralMesh`, `logSystem`, `version` (a string constant, e.g. `"0.4.2"`), `plotSolution`, `plotInterpolatedSolution`, `plotSolutionVtk`, `plotInterpolatedSolutionVtk`, `createColorScale`, `createContourLineOptions`, `transformSolverOutputToVtkData`, `transformSolverOutputToVTP`, `transformSolverOutputToMLBuffers`, and from 0.4.1 `evaluateSolution`.
 
 ## Workflow
 
@@ -282,7 +282,8 @@ model.setMesh(triMesh); // The geometry and mesh configuration are then not used
 
 - Gmsh: `.msh` version 4.1 ASCII (`gmsh model.geo -2 -format msh41 -o model.msh`) or, from 0.5.0, 2.2 ASCII (another version or a binary file throws `UNSUPPORTED_MESH`), 2D only, all quadrilaterals or all triangles, all linear or all quadratic. Element dimension and order are detected from the file. Elements of other types (e.g. tetrahedra) are left out with a warning and listed in `mesh.importReport.skippedElements`; the 2D elements left must be in a plane.
 - The boundaries of a Gmsh mesh are named after its 1D physical groups, e.g. `Physical Line("top") = {3};` gives the boundary `"top"`. Add a `Physical Surface` too, or Gmsh saves no 2D elements. `Physical Point` groups become `mesh.nodeSets`, `Physical Surface` groups `mesh.elementSets`, by name.
-- Every mesh (generators, `importGmshMesh`, `model.getMesh()`) has the same mesh format, and `setMesh` takes it, also built by hand or loaded from JSON:
+- `importMesh(file, { format })` (0.5.0) reads `"msh"` (Gmsh), `"inp"` (Abaqus, CalculiX) and `"vtu"` (VTK) meshes; `file` is a `File`, its text or its bytes (`fs.readFileSync("plate.inp")`), and `format` can be left out for a `File`. Boundaries: `*SURFACE` and sets of line elements in `.inp`, line cells marked by an integer cell array in `.vtu`. `mesh.importReport` lists what was left out or changed; `mesh.pointFields` and `mesh.cellFields` hold the arrays of a `.vtu` file as `{ components, values }`
+- Every mesh (generators, `importMesh`, `importGmshMesh`, `model.getMesh()`) has the same mesh format, and `setMesh` takes it, also built by hand or loaded from JSON:
 
 ```javascript
 {

@@ -61,6 +61,7 @@ const sidebars = {
       label: "API Reference",
       items: [
         { type: "doc", id: "api/feascript-model", className: "logo-item topic-model" },
+        { type: "doc", id: "api/mesh-import", className: "logo-item topic-mesh-import" },
         { type: "doc", id: "api/gmsh-import", className: "logo-item topic-mesh-import" },
         { type: "doc", id: "api/mesh-generators", className: "logo-item topic-mesh" },
         { type: "doc", id: "api/visualization", className: "logo-item topic-visualization" },
