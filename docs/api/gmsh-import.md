@@ -87,6 +87,12 @@ model.addBoundaryCondition("right", { type: "constantTemperature", temperature: 
 const { fields } = model.solve();
 ```
 
+## Clockwise elements
+
+Gmsh writes the elements of a surface clockwise when the curve loop of the surface runs that way. The elements of
+FEAScript are counter-clockwise, so the reader turns the clockwise ones and lists them in
+`mesh.importReport.changes` with the type `reversedElements`. You do not have to change the geometry.
+
 ## Limitations
 
 - Only 2D meshes are solved. Elements that cannot be used, such as the tetrahedra of a 3D mesh, are left out and
