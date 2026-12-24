@@ -247,10 +247,10 @@ hard system with a weak preconditioner the iterations can stall.
 The preconditioner is applied on the right, $\mathcal{A} M^{-1} \bar{y} = \bar{b}$ with $\bar{u} = M^{-1}\bar{y}$.
 The residual that GMRES minimizes is then the residual of the system itself, here with each row divided by its
 diagonal entry. The iterations stop on the same two measures as for `"jacobi"` and `"pcg"`; the residual without
-that division is computed at each restart. Within a cycle the norm of the minimized residual comes from the small least-squares problem
-at no cost; at each restart it is computed again from the matrix, so rounding cannot report a convergence that the
-solution does not have. If the iterations do not converge within `maxIterations`, which counts steps over all the
-cycles, the solve throws `NOT_CONVERGED`.
+that division is computed at each restart. Within a cycle the norm of the minimized residual comes from the small
+least-squares problem at no cost; at each restart it is computed again from the matrix, so rounding cannot report a
+convergence that the solution does not have. If the iterations do not converge within `maxIterations`, which counts
+steps over all the cycles, the solve throws `NOT_CONVERGED`.
 
 | Option           | Default  | Description                                     |
 | ---------------- | -------- | ----------------------------------------------- |
@@ -328,11 +328,9 @@ product of wgblas. WGSL, the shading language of WebGPU, has no 64-bit floats, s
 double-double arithmetic: each value is stored as the unevaluated sum of two 32-bit floats, which gives about 48
 bits of mantissa (Dekker, 1971).
 
-The `maxIterations` (default `10000`) and `tolerance` (default `1e-8`) options are those of
-`"jacobi"`, but the iterations stop on the first of its two measures only, the residual relative to the right-hand
-side, $\lVert R - \mathcal{J} u \rVert_2 / \lVert R \rVert_2$, so with small coefficients they can stop early; lower the
-tolerance there. Only this norm is read back
-from the GPU, at most every 10 iterations. With double-double arithmetic the residual can fall to about
+The `maxIterations` (default `10000`) and `tolerance` (default `1e-8`) options have the same meaning as for
+[`"jacobi"`](#jacobi-method-jacobi), and the iterations stop on the same two measures. Only their norms are read
+back from the GPU, at most every 10 iterations. With double-double arithmetic the residual can fall to about
 $10^{-14}$, so the default tolerance is the same as for `"jacobi"`.
 
 Unless a compute engine is passed to `solveAsync({ computeEngine })` (see
