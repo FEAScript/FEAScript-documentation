@@ -441,7 +441,9 @@ the nodes of each element. Tetrahedra and hexahedra will follow with 3D.
 ### A mesh made by hand or saved as JSON
 
 `setMesh` checks a mesh in this form before using it, so a mesh can be built by hand, or saved as JSON and loaded
-again. The `nodes` of a boundary, the `dimension` of a boundary, and the sets may be left out. The unit square in
+again. The `nodes` of a boundary, the `dimension` of a boundary, and the sets may be left out. Every coordinate must
+be a finite number, and every node must be in an element. An element that runs clockwise (or towards smaller x in 1D)
+is turned in a copy, so the mesh of the result can list its nodes in another order than your mesh. The unit square in
 two linear triangles, with T = 0 on the left side and T = 1 on the right:
 
 ```javascript
