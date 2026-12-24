@@ -88,6 +88,9 @@ assembled. FEAScript compares a few element orders (the order of the mesh, sweep
 breadth-first order through neighboring elements) and uses the one with the narrowest front, so the front
 sweeps across the short side of the domain, also on unstructured Gmsh meshes.
 
+As with `"lusolve"`, the solution does not depend on the size of the coefficients. The solve throws `SINGULAR_MATRIX`
+when a pivot is smaller than $10^{-12}$ of the largest entry assembled in its row.
+
 ## Jacobi method (`"jacobi"`)
 
 An iterative method: at each iteration, every unknown is updated from the values of the previous iteration,
