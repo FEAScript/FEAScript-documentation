@@ -1,13 +1,13 @@
 ---
-sidebar_position: 5
+sidebar_position: 6
 ---
 
 # Euler–Bernoulli beam
 
 <img className="physics-logo" src="/assets/physics/structural-mechanics.svg" alt="" />
 
-Verification of [`eulerBernoulliBeam`](../models/euler-bernoulli-beam) against closed-form solutions. All
-results are from FEAScript-core 0.4.0.
+Verification of [`eulerBernoulliBeam`](../models/euler-bernoulli-beam) against closed-form solutions. The
+results are from FEAScript-core 0.4.0, except those under a uniform load, which are from 0.5.0.
 
 ## Cantilever beam
 
@@ -37,9 +37,59 @@ are exactly 0 because they are prescribed.
 
 The test requires each value to match within `1e-9`.
 
+## Uniform load
+
+Two beams of length $L = 4$, $EI = 10^5$, under a uniform load $q = -250$, on four elements: one simply supported
+(`pinned` at both ends) and one clamped at $x = 0$ and free at $x = L$. A positive $q$ acts in the direction of a
+positive deflection $w$, so this load acts downwards.
+
+![Two beams of length 4 on four elements under a uniform load: one pinned at nodes 1 and 5, and one clamped at node 1](/assets/verification/uniform-load-geometry.svg)
+
+The exact deflection and rotation of the simply supported beam are
+
+$$
+w(x) = \frac{q x \left( L^3 - 2 L x^2 + x^3 \right)}{24 EI}, \qquad
+\theta(x) = \frac{q \left( L^3 - 6 L x^2 + 4 x^3 \right)}{24 EI},
+$$
+
+and those of the cantilever are
+
+$$
+w(x) = \frac{q x^2 \left( 6 L^2 - 4 L x + x^2 \right)}{24 EI}, \qquad
+\theta(x) = \frac{q x \left( 3 L^2 - 3 L x + x^2 \right)}{6 EI}.
+$$
+
+These deflections are polynomials of degree 4, so a cubic element cannot reproduce them between its nodes. The
+nodal values are still exact, because the load vector is integrated exactly and $EI$ is constant.
+
+Simply supported beam:
+
+| $x$ | Exact $w$                    | FEAScript $w$ | Relative error | Exact $\theta$                 | FEAScript $\theta$ | Relative error |
+| --- | ---------------------------- | ------------- | -------------- | ------------------------------ | ------------------ | -------------- |
+| 0   | 0                            | 0             | –              | $-1/150 \approx -0.00666667$   | −0.00666667        | 0              |
+| 1   | −0.0059375                   | −0.0059375    | 4.4e-16        | $-11/2400 \approx -0.00458333$ | −0.00458333        | 9.5e-16        |
+| 2   | $-1/120 \approx -0.00833333$ | −0.00833333   | 8.3e-16        | 0                              | −2.0e-18           | –              |
+| 3   | −0.0059375                   | −0.0059375    | 1.5e-15        | $11/2400 \approx 0.00458333$   | 0.00458333         | 7.6e-16        |
+| 4   | 0                            | 0             | –              | $1/150 \approx 0.00666667$     | 0.00666667         | 2.6e-15        |
+
+Cantilever:
+
+| $x$ | Exact $w$                    | FEAScript $w$ | Relative error | Exact $\theta$                | FEAScript $\theta$ | Relative error |
+| --- | ---------------------------- | ------------- | -------------- | ----------------------------- | ------------------ | -------------- |
+| 0   | 0                            | 0             | –              | 0                             | 0                  | –              |
+| 1   | −0.0084375                   | −0.0084375    | 1.0e-15        | $-37/2400 \approx -0.0154167$ | −0.0154167         | 1.0e-15        |
+| 2   | $-17/600 \approx -0.0283333$ | −0.0283333    | 9.8e-16        | $-7/300 \approx -0.0233333$   | −0.0233333         | 5.9e-16        |
+| 3   | −0.0534375                   | −0.0534375    | 6.5e-16        | −0.02625                      | −0.02625           | 5.3e-16        |
+| 4   | −0.08                        | −0.08         | 5.2e-16        | $-2/75 \approx -0.0266667$    | −0.0266667         | 9.1e-16        |
+
+Every nodal value is exact to round-off. The rotation at midspan of the simply supported beam is 0 by symmetry, and
+the computed −2.0e-18 is round-off.
+
+The test requires the deflection and the rotation at every node to match within `1e-9`.
+
 ## Element stiffness matrix
 
-The test also compares the assembled stiffness matrix of a single element, entry by entry, with the textbook
+The same test also compares the assembled stiffness matrix of a single element, entry by entry, with the textbook
 Hermite beam matrix, whose entries scale with $EI / L$, $EI / L^2$ and $EI / L^3$. It does this for two combinations of $EI$ and $L$, so
 that both scalings are checked.
 

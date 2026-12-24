@@ -51,6 +51,7 @@ const sidebars = {
       items: [
         { type: "doc", id: "verification/overview", className: "logo-item topic-verification" },
         { type: "doc", id: "verification/heat-conduction", className: "logo-item physics-heat-transfer" },
+        { type: "doc", id: "verification/general-form-pde", className: "logo-item physics-general-form-pde" },
         { type: "doc", id: "verification/creeping-flow", className: "logo-item physics-creeping-flow" },
         { type: "doc", id: "verification/front-propagation", className: "logo-item physics-front-propagation" },
         { type: "doc", id: "verification/euler-bernoulli-beam", className: "logo-item physics-structural-mechanics" },

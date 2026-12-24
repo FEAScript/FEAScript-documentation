@@ -346,6 +346,51 @@ def cantilever():
     return svg(600, 240, body, "Cantilever beam: one cubic Hermite element, tip load P")
 
 
+def uniform_load_beam(y, clamped):
+    """A beam of length 4 on four elements under a uniform load, on two pins or clamped at node 1."""
+    xs = [100 + 100 * k for k in range(5)]
+    body = [f'<rect x="100" y="{y - 5}" width="400" height="10" fill="{AREA}" stroke="#000" stroke-width="2"/>']
+    if clamped:
+        body += [f'<line x1="100" y1="{y - 40}" x2="100" y2="{y + 40}" stroke="#000" stroke-width="4"/>', '<g stroke="#000" stroke-width="1">']
+        body += [f'  <line x1="100" y1="{y - 36 + 14 * k}" x2="88" y2="{y - 24 + 14 * k}"/>' for k in range(5)]
+        body += ["</g>"]
+    else:
+        for x in (100, 500):
+            body += [f'<path d="M{x},{y + 7} l-11,18 h22 z" fill="none" stroke="#000" stroke-width="2"/>']
+    below = {100: 56} if clamped else {100: 42, 500: 42}  # Clear of the supports
+    body += [f'<line x1="100" y1="{y - 50}" x2="500" y2="{y - 50}" stroke="{STRUCTURE}" stroke-width="2"/>']
+    for k in range(9):
+        x = 100 + 50 * k
+        body += [f'<line x1="{x}" y1="{y - 50}" x2="{x}" y2="{y - 13}" stroke="{STRUCTURE}" stroke-width="2" marker-end="url(#arrow-structure)"/>']
+    body += [dot(x, y) for x in xs]
+    body += [text(300, y - 60, f"{italic('q')} = −250")]
+    body += [text(x, y + below.get(x, 24), f'"{node}"', 12, "#666") for node, x in enumerate(xs, 1)]
+    return body
+
+
+def uniform_load():
+    body = [text(100, 30, "Simply supported", 14, anchor="start", weight="bold")]
+    body += uniform_load_beam(125, False)
+    body += [text(100, 210, "Cantilever", 14, anchor="start", weight="bold")]
+    body += uniform_load_beam(305, True)
+    body += dimension(100, 370, 500, 370, f"{italic('L')} = 4, four elements", offset_y=20)
+    return svg(600, 410, body, "Beams under a uniform load q: simply supported and cantilever, four cubic Hermite elements")
+
+
+# ── General-form PDE ────────────────────────────────────────────────────────
+
+
+def advection_diffusion():
+    x0, x1, y = 100, 500, 80
+    body = [f'<line x1="{x0}" y1="{y}" x2="{x1}" y2="{y}" stroke="#000" stroke-width="2"/>']
+    body += [end_dot(x0, y, "#000"), end_dot(x1, y, "#000")]
+    body += [text(x0, y - 38, f"{italic('u')} = 0"), text(x0, y - 20, bname("left"), 12, "#666")]
+    body += [text(x1, y - 38, f"{italic('u')} = 1"), text(x1, y - 20, bname("right"), 12, "#666")]
+    body += [text(300, y - 20, f"{italic('u″')} − Pe {italic('u′')} = 0")]
+    body += dimension(x0, y + 35, x1, y + 35, "1", offset_y=20)
+    return svg(600, 150, body, "Advection-diffusion: 1D domain [0, 1] with u fixed at both ends")
+
+
 FIGURES = {
     "nafems-t4-geometry.svg": nafems_t4,
     "nafems-t4-mesh.svg": nafems_t4_mesh,
@@ -359,6 +404,8 @@ FIGURES = {
     "planar-front-geometry.svg": planar_front,
     "planar-front-meshes.svg": planar_front_meshes,
     "cantilever-geometry.svg": cantilever,
+    "uniform-load-geometry.svg": uniform_load,
+    "advection-diffusion-geometry.svg": advection_diffusion,
 }
 
 if __name__ == "__main__":
