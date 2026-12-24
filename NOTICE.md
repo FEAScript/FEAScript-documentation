@@ -1,7 +1,7 @@
 # NOTICE
 
 FEAScript documentation
-Copyright (c) 2024-2026 FEAScript
+Copyright (c) 2024-2027 FEAScript
 
 The FEAScript documentation is built with the following third-party software, parts of which are included in the built site:
 
