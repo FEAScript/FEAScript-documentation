@@ -74,6 +74,9 @@ ordering of $\mathcal{J} + \mathcal{J}^T$ for the symmetric-like matrices of mos
 $\mathcal{J}^T \mathcal{J}$, with a relaxed pivoting threshold, for the creeping flow matrix, whose pressure
 rows have zeros on the diagonal.
 
+The solution does not depend on the size of the coefficients. The matrix is taken as singular, and the solve throws
+`SINGULAR_MATRIX`, when a pivot is zero but for rounding, compared with the terms it was computed from.
+
 ## Frontal solver (`"frontal"`)
 
 The frontal solver assembles and eliminates the equations element by element, so only the equations of the
