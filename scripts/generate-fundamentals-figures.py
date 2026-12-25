@@ -1,3 +1,10 @@
+# ════════════════════════════════════════════════════════════════
+#  FEAScript Documentation
+#  Finite Element Simulation in JavaScript
+#  https://docs.feascript.com
+#  CC BY 4.0 License © 2024–2027 FEAScript
+# ════════════════════════════════════════════════════════════════
+
 """Generate the figures of the fundamentals and model pages: reference elements, boundary names, the skewed mesh,
 the graded meshes, the Taylor–Hood elements and the beam conditions.
 

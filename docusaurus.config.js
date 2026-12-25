@@ -1,3 +1,12 @@
+/**
+ * ════════════════════════════════════════════════════════════════
+ *  FEAScript Documentation
+ *  Finite Element Simulation in JavaScript
+ *  https://docs.feascript.com
+ *  CC BY 4.0 License © 2024–2027 FEAScript
+ * ════════════════════════════════════════════════════════════════
+ */
+
 // @ts-check
 import { themes as prismThemes } from "prism-react-renderer";
 import remarkMath from "remark-math";

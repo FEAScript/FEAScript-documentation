@@ -1,3 +1,10 @@
+# ════════════════════════════════════════════════════════════════
+#  FEAScript Documentation
+#  Finite Element Simulation in JavaScript
+#  https://docs.feascript.com
+#  CC BY 4.0 License © 2024–2027 FEAScript
+# ════════════════════════════════════════════════════════════════
+
 """Generate the log-log plots of the documentation: convergence, comparison with Elmer and solver times.
 
 The plots follow the style of the other figures in static/assets (see scripts/figure_style.py), with their series in

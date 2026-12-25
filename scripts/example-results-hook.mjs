@@ -1,3 +1,12 @@
+/**
+ * ════════════════════════════════════════════════════════════════
+ *  FEAScript Documentation
+ *  Finite Element Simulation in JavaScript
+ *  https://docs.feascript.com
+ *  CC BY 4.0 License © 2024–2027 FEAScript
+ * ════════════════════════════════════════════════════════════════
+ */
+
 // Preloaded by export-example-results.mjs: records the mesh and the solution of every solve() call of a
 // FEAScript-core example, without changing the example. FEASCRIPT_CORE is the FEAScript-core directory and
 // EXAMPLE_RESULT the output file (without the extension; a counter is appended for each solve)

@@ -1,3 +1,12 @@
+/**
+ * ════════════════════════════════════════════════════════════════
+ *  FEAScript Documentation
+ *  Finite Element Simulation in JavaScript
+ *  https://docs.feascript.com
+ *  CC BY 4.0 License © 2024–2027 FEAScript
+ * ════════════════════════════════════════════════════════════════
+ */
+
 // Runs every Node.js example of FEAScript-core and records its mesh and solution in scripts/.example-results/,
 // for generate-example-figures.py. The examples run unchanged; example-results-hook.mjs records each solve().
 // FEAScript-core is expected next to this repository and must be built (npm run build) first.

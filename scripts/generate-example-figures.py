@@ -1,3 +1,10 @@
+# ════════════════════════════════════════════════════════════════
+#  FEAScript Documentation
+#  Finite Element Simulation in JavaScript
+#  https://docs.feascript.com
+#  CC BY 4.0 License © 2024–2027 FEAScript
+# ════════════════════════════════════════════════════════════════
+
 """Generate the geometry, mesh and result figures of the example pages.
 
 Run scripts/export-example-results.mjs first: it runs the Node.js examples of FEAScript-core and records each mesh

@@ -1,3 +1,10 @@
+# ════════════════════════════════════════════════════════════════
+#  FEAScript Documentation
+#  Finite Element Simulation in JavaScript
+#  https://docs.feascript.com
+#  CC BY 4.0 License © 2024–2027 FEAScript
+# ════════════════════════════════════════════════════════════════
+
 """Generate the geometry and mesh figures of the verification pages.
 
 The figures follow the style of the other figures in static/assets (see figure_style.py): boundaries colored by the

@@ -1,3 +1,12 @@
+/**
+ * ════════════════════════════════════════════════════════════════
+ *  FEAScript Documentation
+ *  Finite Element Simulation in JavaScript
+ *  https://docs.feascript.com
+ *  CC BY 4.0 License © 2024–2027 FEAScript
+ * ════════════════════════════════════════════════════════════════
+ */
+
 import React from "react";
 import clsx from "clsx";
 import useIsBrowser from "@docusaurus/useIsBrowser";
