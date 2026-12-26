@@ -7,7 +7,8 @@ sidebar_position: 2
 <img className="physics-logo" src="/assets/physics/heat-transfer.svg" alt="" />
 
 Verification of [`heatConduction`](../models/heat-conduction) against published benchmarks and closed-form
-solutions. All results are from FEAScript-core 0.4.0, solved with `lusolve`.
+solutions, and against another finite element library. The results are from FEAScript-core 0.4.0, except the
+L-shaped domain with a heat source, added with 0.5.0. All are solved with `lusolve`.
 
 The benchmark tests run on one mesh each. The convergence studies below were run for these pages with the same
 setups on a sequence of structured meshes, refined by a factor of 2 each time.
@@ -132,6 +133,21 @@ marked ¹):
 [`heatConduction2DCodeAsterTplp01`](https://github.com/FEAScript/FEAScript-core/tree/main/tests/verification/benchmark/heatConduction2DCodeAsterTplp01).
 This is an independent reproduction and is not sponsored, endorsed, or affiliated with EDF, the Code_Aster
 project, SFM or AFNOR.
+
+## Heat source in an L-shaped domain
+
+The domain and the meshes of [TPLP01](#code_aster-tplp01), with $k = 1$ W/(m·K), a uniform source
+$Q = 1000$ W/m³ and 0 °C on the whole boundary. This problem has no closed-form solution, so the reference comes from
+[scikit-fem](https://github.com/kinnala/scikit-fem) 10.0.2: quadratic triangles on uniform grids of up to 98,304
+elements, extrapolated from the last three grids (Richardson extrapolation).
+
+| Quantity                            | scikit-fem | Triangles | Quadrilaterals |
+| ----------------------------------- | ---------- | --------- | -------------- |
+| Temperature at (0.2, 0.6) (°C)      | 20.96847   | 20.96327  | 20.96757       |
+| Integral of the temperature (°C·m²) | 5.48034    | 5.47854   | 5.47940        |
+
+The largest deviation is 0.033 %. The test checks both quantities with a relative tolerance of `1e-3`:
+[`heatConduction2DLShapeSource`](https://github.com/FEAScript/FEAScript-core/tree/main/tests/verification/benchmark/heatConduction2DLShapeSource).
 
 ## Spatially varying coefficients
 

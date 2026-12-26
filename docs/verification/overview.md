@@ -13,18 +13,18 @@ is linked from its section so you can read the exact setup and rerun it.
 
 :::info Checked against
 
-The results on these pages were produced with **FEAScript-core 0.4.0**, except the general-form PDE and the beams
-under a uniform load, which were added with **0.5.0**. The docs of earlier releases are
+The results on these pages were produced with **FEAScript-core 0.4.0**, except the general-form PDE, the beams
+under a uniform load and the two cases checked against scikit-fem, which were added with **0.5.0**. The docs of earlier releases are
 in the version dropdown.
 
 :::
 
 ## Kinds of reference
 
-| Kind       | Reference                                                                                       | Folder                          |
-| ---------- | ----------------------------------------------------------------------------------------------- | ------------------------------- |
-| Analytical | A closed-form solution of the same problem, often reproduced exactly by the elements            | `tests/verification/analytical` |
-| Benchmark  | Published values of a standard problem (NAFEMS, Code_Aster validation manual), with convergence | `tests/verification/benchmark`  |
+| Kind       | Reference                                                                                                | Folder                          |
+| ---------- | -------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| Analytical | A closed-form solution of the same problem, often reproduced exactly by the elements                     | `tests/verification/analytical` |
+| Benchmark  | Published values of a standard problem (NAFEMS, Code_Aster validation manual), or values from scikit-fem | `tests/verification/benchmark`  |
 
 FEAScript-core also has regression tests (`tests/regression`). They compare against values that FEAScript itself
 produced, so they guard against unintended changes, but they are not verification and are not listed here.
@@ -49,17 +49,19 @@ They also agree on [unstructured Gmsh meshes](../examples/heat-conduction#compar
 
 ## Cases
 
-| Model                | Case                                                                               | Reference            | Elements                     | Result                                                                    |
-| -------------------- | ---------------------------------------------------------------------------------- | -------------------- | ---------------------------- | ------------------------------------------------------------------------- |
-| Heat conduction      | [NAFEMS T4](heat-conduction#nafems-t4)                                             | NAFEMS, 18.3 °C      | Linear, quadratic quads      | 18.26 °C on a 12 × 20 quadratic mesh                                      |
-| Heat conduction      | [Code_Aster TPLP302](heat-conduction#code_aster-tplp302)                           | Fourier series       | Linear, quadratic quads      | Largest error 1.6e-4 °C on a 16 × 160 quadratic mesh                      |
-| Heat conduction      | [Code_Aster TPLP01](heat-conduction#code_aster-tplp01)                             | SFM/AFNOR VPCS guide | Quadratic triangles, quads   | Within 0.24 % at 12 of 13 points                                          |
-| Heat conduction      | [Spatially varying coefficients](heat-conduction#spatially-varying-coefficients)   | Closed form          | Linear, quadratic            | Exact to round-off                                                        |
-| General-form PDE     | [Advection–diffusion](general-form-pde#advectiondiffusion)                         | Closed form          | Linear, quadratic            | Largest error 6.1e-8 (Pe = 1) and 1.4e-6 (Pe = 5) with quadratic elements |
-| Creeping flow        | [Couette flow](creeping-flow#couette-flow)                                         | Closed form          | Q2-Q1 quads, P2-P1 triangles | Exact to round-off                                                        |
-| Front propagation    | [Planar front, 1D and 2D](front-propagation#planar-front)                          | Distance function    | Linear, quadratic            | 1.0e-2 to 7.1e-2 in a boundary layer, 2.4e-10 to 2.1e-6 inside            |
-| Euler–Bernoulli beam | [Cantilever](euler-bernoulli-beam#cantilever-beam)                                 | Closed form          | Cubic Hermite                | Exact to round-off                                                        |
-| Euler–Bernoulli beam | [Uniform load](euler-bernoulli-beam#uniform-load), simply supported and cantilever | Closed form          | Cubic Hermite                | Exact to round-off at the nodes                                           |
+| Model                | Case                                                                                   | Reference            | Elements                     | Result                                                                         |
+| -------------------- | -------------------------------------------------------------------------------------- | -------------------- | ---------------------------- | ------------------------------------------------------------------------------ |
+| Heat conduction      | [NAFEMS T4](heat-conduction#nafems-t4)                                                 | NAFEMS, 18.3 °C      | Linear, quadratic quads      | 18.26 °C on a 12 × 20 quadratic mesh                                           |
+| Heat conduction      | [Code_Aster TPLP302](heat-conduction#code_aster-tplp302)                               | Fourier series       | Linear, quadratic quads      | Largest error 1.6e-4 °C on a 16 × 160 quadratic mesh                           |
+| Heat conduction      | [Code_Aster TPLP01](heat-conduction#code_aster-tplp01)                                 | SFM/AFNOR VPCS guide | Quadratic triangles, quads   | Within 0.24 % at 12 of 13 points                                               |
+| Heat conduction      | [Heat source in an L-shaped domain](heat-conduction#heat-source-in-an-l-shaped-domain) | scikit-fem           | Quadratic triangles, quads   | Within 0.033 %                                                                 |
+| Heat conduction      | [Spatially varying coefficients](heat-conduction#spatially-varying-coefficients)       | Closed form          | Linear, quadratic            | Exact to round-off                                                             |
+| General-form PDE     | [Advection–diffusion](general-form-pde#advectiondiffusion)                             | Closed form          | Linear, quadratic            | Largest error 6.1e-8 (Pe = 1) and 1.4e-6 (Pe = 5) with quadratic elements      |
+| Creeping flow        | [Couette flow](creeping-flow#couette-flow)                                             | Closed form          | Q2-Q1 quads, P2-P1 triangles | Exact to round-off                                                             |
+| Creeping flow        | [Cylinder in a channel](creeping-flow#cylinder-in-a-channel)                           | scikit-fem           | P2-P1 triangles              | Drag equal to 12 digits on the same mesh, within 0.44 % of the converged value |
+| Front propagation    | [Planar front, 1D and 2D](front-propagation#planar-front)                              | Distance function    | Linear, quadratic            | 1.0e-2 to 7.1e-2 in a boundary layer, 2.4e-10 to 2.1e-6 inside                 |
+| Euler–Bernoulli beam | [Cantilever](euler-bernoulli-beam#cantilever-beam)                                     | Closed form          | Cubic Hermite                | Exact to round-off                                                             |
+| Euler–Bernoulli beam | [Uniform load](euler-bernoulli-beam#uniform-load), simply supported and cantilever     | Closed form          | Cubic Hermite                | Exact to round-off at the nodes                                                |
 
 ## How results are reported
 
