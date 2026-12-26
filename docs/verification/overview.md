@@ -11,12 +11,12 @@ answer for the same problem. Each case on these pages is an automated test in
 [FEAScript-core](https://github.com/FEAScript/FEAScript-core/tree/main/tests), runs on every pull request, and
 is linked from its section so you can read the exact setup and rerun it.
 
+The two tables below list every case that is an automated test, and every comparison with other software.
+
 :::info Checked against
 
-The results on these pages were produced with **FEAScript-core 0.4.0**, except the general-form PDE, the beams
-under a uniform load, the two cases checked against scikit-fem, the manufactured solution of heat conduction and the
-varying viscosity of creeping flow, which were added with **0.5.0**. The docs of earlier releases are
-in the version dropdown.
+The results on these pages were produced with **FEAScript-core 0.4.0**, except the cases added with **0.5.0**; each page
+says which. The docs of earlier releases are in the version dropdown.
 
 :::
 
@@ -30,41 +30,51 @@ in the version dropdown.
 FEAScript-core also has regression tests (`tests/regression`). They compare against values that FEAScript itself
 produced, so they guard against unintended changes, but they are not verification and are not listed here.
 
-## Comparison with Elmer
+## Automated tests
 
-Two examples are also solved with [Elmer](https://www.elmerfem.org/), the open-source finite element software of
-CSC – IT Center for Science, on the same meshes, and the two programs are compared node by node: the
-[fin in 2D](../examples/heat-conduction#comparison-with-elmer), which also has an exact solution, and the
-[lid-driven cavity](../examples/creeping-flow#comparison-with-elmer), which has none. These comparisons are not
-part of the test suite; they are run with
-[FEAScript-benchmark](https://github.com/FEAScript/FEAScript-benchmark), which also times both programs (see
+| Model                | Case                                                                                   | Reference            | Elements                                     | Result                                                                         |
+| -------------------- | -------------------------------------------------------------------------------------- | -------------------- | -------------------------------------------- | ------------------------------------------------------------------------------ |
+| Heat conduction      | [NAFEMS T4](heat-conduction#nafems-t4)                                                 | NAFEMS, 18.3 °C      | Linear, quadratic quads; quadratic triangles | 18.26 °C on 12 × 20 quadratic quads, 18.27 °C on triangles                     |
+| Heat conduction      | [Code_Aster TPLP302](heat-conduction#code_aster-tplp302)                               | Fourier series       | Linear, quadratic quads                      | Largest error 1.6e-4 °C on a 16 × 160 quadratic mesh                           |
+| Heat conduction      | [Code_Aster TPLP01](heat-conduction#code_aster-tplp01)                                 | SFM/AFNOR VPCS guide | Quadratic triangles, quads                   | Within 0.24 % at 12 of 13 points                                               |
+| Heat conduction      | [Heat source in an L-shaped domain](heat-conduction#heat-source-in-an-l-shaped-domain) | scikit-fem           | Quadratic triangles, quads                   | Within 0.033 %                                                                 |
+| Heat conduction      | [Spatially varying coefficients](heat-conduction#spatially-varying-coefficients)       | Closed form          | Linear, quadratic                            | Exact to round-off                                                             |
+| Heat conduction      | [Manufactured solution](heat-conduction#manufactured-solution)                         | Closed form          | Linear, quadratic quads, triangles           | Orders 1.99 to 2.00 (linear) and 2.99 to 3.00 (quadratic)                      |
+| General-form PDE     | [Advection–diffusion](general-form-pde#advectiondiffusion)                             | Closed form          | Linear, quadratic                            | Largest error 6.1e-8 (Pe = 1) and 1.4e-6 (Pe = 5) with quadratic elements      |
+| General-form PDE     | [Manufactured solution](general-form-pde#manufactured-solution)                        | Closed form          | Linear, quadratic                            | Orders 2.00 (linear) and 3.99 (quadratic) at the nodes                         |
+| Creeping flow        | [Couette flow](creeping-flow#couette-flow)                                             | Closed form          | Q2-Q1 quads, P2-P1 triangles                 | Exact to round-off                                                             |
+| Creeping flow        | [Poiseuille flow](creeping-flow#poiseuille-flow)                                       | Closed form          | Q2-Q1 quads, P2-P1 triangles                 | Within 1e-12 away from the inlet                                               |
+| Creeping flow        | [Varying viscosity](creeping-flow#varying-viscosity)                                   | Closed form          | Q2-Q1 quads, P2-P1 triangles                 | Exact to round-off                                                             |
+| Creeping flow        | [Cylinder in a channel](creeping-flow#cylinder-in-a-channel)                           | scikit-fem           | P2-P1 triangles                              | Drag equal to 12 digits on the same mesh, within 0.44 % of the converged value |
+| Front propagation    | [Planar front, 1D and 2D](front-propagation#planar-front)                              | Distance function    | Linear, quadratic                            | 1.0e-2 to 7.1e-2 in a boundary layer, 2.4e-10 to 2.1e-6 inside                 |
+| Euler–Bernoulli beam | [Cantilever](euler-bernoulli-beam#cantilever-beam)                                     | Closed form          | Cubic Hermite                                | Exact to round-off                                                             |
+| Euler–Bernoulli beam | [Uniform load](euler-bernoulli-beam#uniform-load), simply supported and cantilever     | Closed form          | Cubic Hermite                                | Exact to round-off at the nodes                                                |
+| Euler–Bernoulli beam | [Two bending stiffnesses](euler-bernoulli-beam#two-bending-stiffnesses)                | Closed form          | Cubic Hermite                                | Exact to round-off                                                             |
+| Euler–Bernoulli beam | [Element stiffness matrix](euler-bernoulli-beam#element-stiffness-matrix)              | Textbook matrix      | Cubic Hermite                                | Exact to round-off                                                             |
+| Euler–Bernoulli beam | [Elastic foundation](euler-bernoulli-beam#elastic-foundation)                          | Closed form          | Cubic Hermite                                | Error of 1.0e-6 on 16 elements                                                 |
+| Euler–Bernoulli beam | [Spring support](euler-bernoulli-beam#spring-support)                                  | Closed form          | Cubic Hermite                                | Exact to round-off                                                             |
+
+## Comparisons with other software
+
+Two examples are also solved with two other open-source finite element programs, on the same meshes, and the results are
+compared node by node: [Elmer](https://www.elmerfem.org/), the finite element software of CSC – IT Center for Science, and
+[scikit-fem](https://github.com/kinnala/scikit-fem), a finite element library for Python. These comparisons are not part of
+the test suite, because they need the other programs. They are run with
+[FEAScript-benchmark](https://github.com/FEAScript/FEAScript-benchmark), which also times the programs (see
 [Solvers](../fundamentals/solvers#performance)).
 
-## Comparison with scikit-fem
+| Model           | Case                                                                                            | Compared with | Elements                                               | Largest difference                                       |
+| --------------- | ----------------------------------------------------------------------------------------------- | ------------- | ------------------------------------------------------ | -------------------------------------------------------- |
+| Heat conduction | [Fin in 2D](../examples/heat-conduction#comparison-with-elmer)                                  | Elmer         | Linear, quadratic quads, up to 51,681 nodes            | 2.0e-10 °C                                               |
+| Heat conduction | [Fin in 2D](../examples/heat-conduction#comparison-with-scikit-fem)                             | scikit-fem    | Linear, quadratic quads, up to 51,681 nodes            | 1.9e-10 °C                                               |
+| Heat conduction | [Fin in 2D, unstructured meshes](../examples/heat-conduction#comparison-on-unstructured-meshes) | Elmer         | Linear, quadratic triangles, quads, up to 89,209 nodes | 2.8e-11 °C                                               |
+| Heat conduction | [Fin in 2D, unstructured meshes](../examples/heat-conduction#comparison-on-unstructured-meshes) | scikit-fem    | Linear, quadratic triangles, quads, up to 89,209 nodes | 1.1e-10 °C                                               |
+| Creeping flow   | [Lid-driven cavity](../examples/creeping-flow#comparison-with-elmer)                            | Elmer         | Q2-Q1 quads, 8 × 8 to 64 × 64                          | 4.9e-5 in velocity away from the lid corners, on 64 × 64 |
+| Creeping flow   | [Lid-driven cavity](../examples/creeping-flow#comparison-with-scikit-fem)                       | scikit-fem    | Q2-Q1 quads, 8 × 8 to 64 × 64                          | 4.0e-13 in velocity, 1.1e-10 in pressure                 |
 
-The same two examples are also solved with [scikit-fem](https://github.com/kinnala/scikit-fem), an open-source finite element library
-for Python, on the same meshes. FEAScript and scikit-fem agree to within 1.9e-10 °C on the
-[fin in 2D](../examples/heat-conduction#comparison-with-scikit-fem), and to within 4.0e-13 in velocity and 1.1e-10 in
-pressure on the [lid-driven cavity](../examples/creeping-flow#comparison-with-scikit-fem), lid corners included.
-They also agree on [unstructured Gmsh meshes](../examples/heat-conduction#comparison-on-unstructured-meshes).
-
-## Cases
-
-| Model                | Case                                                                                   | Reference            | Elements                           | Result                                                                         |
-| -------------------- | -------------------------------------------------------------------------------------- | -------------------- | ---------------------------------- | ------------------------------------------------------------------------------ |
-| Heat conduction      | [NAFEMS T4](heat-conduction#nafems-t4)                                                 | NAFEMS, 18.3 °C      | Linear, quadratic quads            | 18.26 °C on a 12 × 20 quadratic mesh                                           |
-| Heat conduction      | [Code_Aster TPLP302](heat-conduction#code_aster-tplp302)                               | Fourier series       | Linear, quadratic quads            | Largest error 1.6e-4 °C on a 16 × 160 quadratic mesh                           |
-| Heat conduction      | [Code_Aster TPLP01](heat-conduction#code_aster-tplp01)                                 | SFM/AFNOR VPCS guide | Quadratic triangles, quads         | Within 0.24 % at 12 of 13 points                                               |
-| Heat conduction      | [Heat source in an L-shaped domain](heat-conduction#heat-source-in-an-l-shaped-domain) | scikit-fem           | Quadratic triangles, quads         | Within 0.033 %                                                                 |
-| Heat conduction      | [Spatially varying coefficients](heat-conduction#spatially-varying-coefficients)       | Closed form          | Linear, quadratic                  | Exact to round-off                                                             |
-| Heat conduction      | [Manufactured solution](heat-conduction#manufactured-solution)                         | Closed form          | Linear, quadratic quads, triangles | Orders 2.0 (linear) and 3.0 (quadratic)                                        |
-| General-form PDE     | [Advection–diffusion](general-form-pde#advectiondiffusion)                             | Closed form          | Linear, quadratic                  | Largest error 6.1e-8 (Pe = 1) and 1.4e-6 (Pe = 5) with quadratic elements      |
-| Creeping flow        | [Couette flow](creeping-flow#couette-flow)                                             | Closed form          | Q2-Q1 quads, P2-P1 triangles       | Exact to round-off                                                             |
-| Creeping flow        | [Varying viscosity](creeping-flow#varying-viscosity)                                   | Closed form          | Q2-Q1 quads, P2-P1 triangles       | Exact to round-off                                                             |
-| Creeping flow        | [Cylinder in a channel](creeping-flow#cylinder-in-a-channel)                           | scikit-fem           | P2-P1 triangles                    | Drag equal to 12 digits on the same mesh, within 0.44 % of the converged value |
-| Front propagation    | [Planar front, 1D and 2D](front-propagation#planar-front)                              | Distance function    | Linear, quadratic                  | 1.0e-2 to 7.1e-2 in a boundary layer, 2.4e-10 to 2.1e-6 inside                 |
-| Euler–Bernoulli beam | [Cantilever](euler-bernoulli-beam#cantilever-beam)                                     | Closed form          | Cubic Hermite                      | Exact to round-off                                                             |
-| Euler–Bernoulli beam | [Uniform load](euler-bernoulli-beam#uniform-load), simply supported and cantilever     | Closed form          | Cubic Hermite                      | Exact to round-off at the nodes                                                |
+The fin also has an exact solution, given on its page. In the cavity, Elmer applies the lid velocity next to the corners
+in another way than FEAScript and scikit-fem, so its results approach those of FEAScript as the mesh is refined, instead
+of matching them to round-off.
 
 ## How results are reported
 

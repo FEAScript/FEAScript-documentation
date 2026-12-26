@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="fig" viewBox="0 0 620 220" width="620" height="220" font-family="Roboto Mono, monospace" font-size="13" fill="#000">
+  <!-- Simply supported beam on an elastic foundation under a sine load -->
+  <style>
+    .fig { font-family: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .fig[fill="#000"], .fig [fill="#000"] { fill: var(--fig-ink, #333333); }
+    .fig [stroke="#000"] { stroke: var(--fig-ink, #333333); }
+    .fig [fill="#666"] { fill: var(--fig-muted, #6b6960); }
+    .fig [fill="#fff"] { fill: var(--fig-bg, #fdfaf2); }
+    .fig [stroke="#fff"] { stroke: var(--fig-bg, #fdfaf2); }
+    .fig [fill="#f6efd9"] { fill: var(--fig-area, #f6efd9); }
+    .fig [stroke="#f6efd9"] { stroke: var(--fig-area, #f6efd9); }
+    .fig [stroke="#c8003f"] { stroke: var(--fig-heat, #c8003f); }
+    .fig [fill="#c8003f"] { fill: var(--fig-heat, #c8003f); }
+    .fig [stroke="#d4aa00"] { stroke: var(--fig-gold, #d4aa00); }
+    .fig [fill="#d4aa00"] { fill: var(--fig-gold, #d4aa00); }
+    .fig [stroke="#0086d4"] { stroke: var(--fig-flow, #0086d4); }
+    .fig [fill="#0086d4"] { fill: var(--fig-flow, #0086d4); }
+    .fig [stroke="#00a86b"] { stroke: var(--fig-structure, #00a86b); }
+    .fig [fill="#00a86b"] { fill: var(--fig-structure, #00a86b); }
+    .fig [fill="#8f7200"] { fill: var(--fig-gold-ink, #8f7200); }
+    .fig [font-size="11"] { font-size: 10px; }
+    .fig [font-size="12"] { font-size: 11px; }
+    .fig [font-size="13"] { font-size: 12px; }
+    .fig [font-size="16"] { font-size: 14px; }
+    .fig [font-size="18"] { font-size: 15px; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#000"/>
+    </marker>
+    <marker id="arrow-flow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0086d4"/>
+    </marker>
+    <marker id="arrow-structure" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#00a86b"/>
+    </marker>
+  </defs>
+  <rect x="100" y="110" width="400" height="10" fill="#f6efd9" stroke="#000" stroke-width="2"/>
+  <path d="M100,122 l-11,18 h22 z" fill="none" stroke="#000" stroke-width="2"/>
+  <path d="M500,122 l-11,18 h22 z" fill="none" stroke="#000" stroke-width="2"/>
+  <polyline points="150,120 150,125 142,127.5 158,132.5 142,137.5 158,142.5 142,147.5 158,152.5 150,155 150,160" fill="none" stroke="#d4aa00" stroke-width="2" stroke-linejoin="round"/><line x1="138" y1="160" x2="162" y2="160" stroke="#000" stroke-width="2"/>
+  <polyline points="200,120 200,125 192,127.5 208,132.5 192,137.5 208,142.5 192,147.5 208,152.5 200,155 200,160" fill="none" stroke="#d4aa00" stroke-width="2" stroke-linejoin="round"/><line x1="188" y1="160" x2="212" y2="160" stroke="#000" stroke-width="2"/>
+  <polyline points="250,120 250,125 242,127.5 258,132.5 242,137.5 258,142.5 242,147.5 258,152.5 250,155 250,160" fill="none" stroke="#d4aa00" stroke-width="2" stroke-linejoin="round"/><line x1="238" y1="160" x2="262" y2="160" stroke="#000" stroke-width="2"/>
+  <polyline points="300,120 300,125 292,127.5 308,132.5 292,137.5 308,142.5 292,147.5 308,152.5 300,155 300,160" fill="none" stroke="#d4aa00" stroke-width="2" stroke-linejoin="round"/><line x1="288" y1="160" x2="312" y2="160" stroke="#000" stroke-width="2"/>
+  <polyline points="350,120 350,125 342,127.5 358,132.5 342,137.5 358,142.5 342,147.5 358,152.5 350,155 350,160" fill="none" stroke="#d4aa00" stroke-width="2" stroke-linejoin="round"/><line x1="338" y1="160" x2="362" y2="160" stroke="#000" stroke-width="2"/>
+  <polyline points="400,120 400,125 392,127.5 408,132.5 392,137.5 408,142.5 392,147.5 408,152.5 400,155 400,160" fill="none" stroke="#d4aa00" stroke-width="2" stroke-linejoin="round"/><line x1="388" y1="160" x2="412" y2="160" stroke="#000" stroke-width="2"/>
+  <polyline points="450,120 450,125 442,127.5 458,132.5 442,137.5 458,142.5 442,147.5 458,152.5 450,155 450,160" fill="none" stroke="#d4aa00" stroke-width="2" stroke-linejoin="round"/><line x1="438" y1="160" x2="462" y2="160" stroke="#000" stroke-width="2"/>
+  <line x1="150" y1="84.78" x2="150" y2="102" stroke="#00a86b" stroke-width="2" marker-end="url(#arrow-structure)"/>
+  <line x1="200" y1="70.18" x2="200" y2="102" stroke="#00a86b" stroke-width="2" marker-end="url(#arrow-structure)"/>
+  <line x1="250" y1="60.43" x2="250" y2="102" stroke="#00a86b" stroke-width="2" marker-end="url(#arrow-structure)"/>
+  <line x1="300" y1="57" x2="300" y2="102" stroke="#00a86b" stroke-width="2" marker-end="url(#arrow-structure)"/>
+  <line x1="350" y1="60.43" x2="350" y2="102" stroke="#00a86b" stroke-width="2" marker-end="url(#arrow-structure)"/>
+  <line x1="400" y1="70.18" x2="400" y2="102" stroke="#00a86b" stroke-width="2" marker-end="url(#arrow-structure)"/>
+  <line x1="450" y1="84.78" x2="450" y2="102" stroke="#00a86b" stroke-width="2" marker-end="url(#arrow-structure)"/>
+  <text x="300" y="43" text-anchor="middle"><tspan font-style="italic">q</tspan> = −100 sin(π<tspan font-style="italic">x</tspan>/<tspan font-style="italic">L</tspan>)</text>
+  <text x="524" y="147"><tspan font-style="italic">k</tspan> = 1000</text>
+  <line x1="100" y1="185" x2="500" y2="185" stroke="#000" stroke-width="1" stroke-dasharray="4 3" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text x="300" y="205" text-anchor="middle"><tspan font-style="italic">L</tspan> = 10</text>
+</svg>

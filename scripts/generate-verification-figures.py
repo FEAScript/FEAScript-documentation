@@ -194,6 +194,50 @@ def tplp01_meshes():
     return svg(680, 390, body, "Code_Aster TPLP01: Gmsh meshes read from lshape_triang_quadratic.msh and lshape_quad_quadratic.msh")
 
 
+def lshape_source():
+    frame = Frame(170, 400, 400)
+    body = [outline([frame(x, y) for x, y in LSHAPE], filled=True)]
+    body += [edge([frame(x, y) for x, y in LSHAPE + LSHAPE[:1]], COLD)]
+    zero = f"{italic('T')} = 0 °C"
+    body += label(*frame(0, 0.4), zero, bname("left"), "left")
+    body += label(*frame(0.8, 0.6), zero, bname("right"), "right")
+    body += label(*frame(0.4, 0.8), zero, bname("insulated"), "top")
+    body += label(*frame(0.2, 0), zero, bname("insulated"), "bottom")
+    bx, by = frame(0.4, 0.2)
+    body += [text(bx + 14, by + 5, zero, anchor="start"), text(bx + 14, by + 21, bname("insulated"), 12, "#666", "start")]
+    px, py = frame(0.2, 0.6)
+    body += [dot(px, py, 4), text(px + 10, py + 5, "(0.2, 0.6)", 12, "#666", "start")]
+    px, py = frame(0.4, 0.4)
+    body += [text(px, py - 24, f"{italic('k')} = 1 W/(m·K), {italic('Q')} = 1000 W/m³")]
+    body += dimension(frame(0, 0)[0], frame(0, 0)[1] + 70, frame(0.8, 0)[0], frame(0, 0)[1] + 70, "0.8 m", offset_y=20)
+    body += dimension(frame(0.8, 0)[0] + 80, frame(0, 0.4)[1], frame(0.8, 0)[0] + 80, frame(0, 0.8)[1], "0.4 m", offset_x=14, rotate=90)
+    return svg(680, 520, body, "L-shaped domain with a uniform heat source and T = 0 on the whole boundary")
+
+
+def unit_square(comment, conditions, colors, inside):
+    """The unit square with a condition on each side (bottom, left, top, right) and lines of text inside."""
+    frame = Frame(230, 290, 220)
+    x0, y0 = frame(0, 0)
+    x1, y1 = frame(1, 1)
+    body = [rectangle(frame, 1, 1)] + rectangle_edges(frame, 1, 1, colors)
+    middles = {"bottom": ((x0 + x1) / 2, y0), "left": (x0, (y0 + y1) / 2), "top": ((x0 + x1) / 2, y1), "right": (x1, (y0 + y1) / 2)}
+    for (side, middle), condition in zip(middles.items(), conditions):
+        body += label(*middle, condition, bname(side), side)
+    body += [text((x0 + x1) / 2, (y0 + y1) / 2 - 10 + 24 * k, line) for k, line in enumerate(inside)]
+    body += dimension(x0, y0 + 60, x1, y0 + 60, "1", offset_y=20)
+    body += dimension(x0 - 70, y0, x0 - 70, y1, "1", offset_x=-10, rotate=-90)
+    return svg(680, 390, body, comment)
+
+
+def heat_manufactured():
+    return unit_square(
+        "Manufactured solution of heat conduction: unit square with T = 0 on the boundary",
+        [f"{italic('T')} = 0"] * 4,
+        (COLD,) * 4,
+        [f"{italic('k')} = 1 + {italic('x')}", f"{italic('T')} = sin(π{italic('x')}) sin(π{italic('y')})"],
+    )
+
+
 def varying_coefficients():
     body = [text(40, 40, "1D", 16, anchor="start", weight="bold")]
     frame = Frame(60, 150, 260)
@@ -284,6 +328,69 @@ def couette_meshes():
         3,
         "Couette flow meshes: structured 4 x 2, and Gmsh rect_quad_quadratic.msh and rect_triang_quadratic.msh",
     )
+
+
+def poiseuille():
+    frame = Frame(130, 200, 160)
+    x0, y0 = frame(0, 0)
+    x1, y1 = frame(3, 0.5)
+    body = [rectangle(frame, 3, 0.5)] + rectangle_edges(frame, 3, 0.5, (INK, FLOW, INK, ZERO))
+    body += label((x0 + x1) / 2, y1, "No slip", bname("top"), "top")
+    body += label((x0 + x1) / 2, y0, "No slip", bname("bottom"), "bottom")
+    body += label(x0, (y0 + y1) / 2, f"{italic('u')} = 1", bname("left"), "left")
+    body += label(x1, (y0 + y1) / 2, "Stress-free", bname("right"), "right")
+    profiles = [(x0, [0.5] * 5), (frame(2.2, 0)[0], [6 * t * (1 - t) / 2 for t in (0.1, 0.3, 0.5, 0.7, 0.9)])]
+    for xp, lengths in profiles:
+        for t, length in zip((0.1, 0.3, 0.5, 0.7, 0.9), lengths):
+            _, py = frame(0, 0.5 * t)
+            body += [f'<line x1="{fmt(xp)}" y1="{fmt(py)}" x2="{fmt(xp + 90 * length)}" y2="{fmt(py)}" stroke="{FLOW}" stroke-width="2" marker-end="url(#arrow-flow)"/>']
+    xd, _ = frame(2, 0)
+    body += [f'<line x1="{fmt(xd)}" y1="{fmt(y0)}" x2="{fmt(xd)}" y2="{fmt(y1)}" stroke="#000" stroke-width="1" stroke-dasharray="4 3"/>']
+    body += [text(xd - 8, (y0 + y1) / 2 + 5, f"compared from {italic('x')} = 4{italic('H')}", 12, "#666", "end")]
+    body += dimension(x0, y0 + 60, x1, y0 + 60, f"{italic('L')} = 3", offset_y=20)
+    body += dimension(x0 - 60, y0, x0 - 60, y1, f"{italic('H')} = 0.5", offset_x=-10, rotate=-90)
+    return svg(720, 300, body, "Poiseuille flow: 3 x 0.5 channel with a uniform inlet and a stress-free outlet")
+
+
+def varying_viscosity():
+    velocity = f"{italic('u')} = {italic('x')}, {italic('v')} = −{italic('y')}"
+    return unit_square(
+        "Creeping flow with the viscosity 1 + x: unit square with the exact velocity on the boundary",
+        [velocity] * 4,
+        (FLOW,) * 4,
+        [f"{italic('μ')} = 1 + {italic('x')}", f"{italic('p')} = 2{italic('x')}"],
+    )
+
+
+def channel_cylinder():
+    frame = Frame(110, 210, 290)
+    x0, y0 = frame(0, 0)
+    x1, y1 = frame(2, 0.4)
+    xc, yc = frame(0.6, 0.2)
+    body = [rectangle(frame, 2, 0.4)] + rectangle_edges(frame, 2, 0.4, (INK, FLOW, INK, ZERO))
+    body += [f'<circle cx="{fmt(xc)}" cy="{fmt(yc)}" r="{fmt(0.05 * 290)}" fill="#fff" stroke="#000" stroke-width="4"/>']
+    body += label((x0 + x1) / 2, y1, "No slip", bname("walls"), "top")
+    body += label((x0 + x1) / 2, y0, "No slip", bname("walls"), "bottom")
+    body += label(x0, (y0 + y1) / 2, f"{italic('u')} = 1 m/s", bname("inlet"), "left")
+    body += label(x1, (y0 + y1) / 2, "Stress-free", bname("outlet"), "right")
+    for t in (0.1, 0.3, 0.5, 0.7, 0.9):
+        _, py = frame(0, 0.4 * t)
+        body += [f'<line x1="{fmt(x0)}" y1="{fmt(py)}" x2="{fmt(x0 + 45)}" y2="{fmt(py)}" stroke="{FLOW}" stroke-width="2" marker-end="url(#arrow-flow)"/>']
+    body += [text(xc + 28, yc - 2, "No slip, radius 0.05 m", anchor="start"), text(xc + 28, yc + 14, bname("cylinder"), 12, "#666", "start")]
+    body += dimension(x0, y0 + 60, x1, y0 + 60, "2 m", offset_y=20)
+    body += dimension(x0 - 55, y0, x0 - 55, y1, "0.4 m", offset_x=-10, rotate=-90)
+    return svg(780, 310, body, "Cylinder of radius 0.05 m at (0.6, 0.2) in a 2 m x 0.4 m channel")
+
+
+def channel_cylinder_mesh():
+    """The part of the mesh around the cylinder, 0.4 m <= x <= 0.8 m."""
+    frame = Frame(80 - 0.4 * 800, 340, 800)
+    polygons = read_gmsh(os.path.join(MESHES, "channel_cylinder_triang_quadratic.msh"))
+    shown = [polygon for polygon in polygons if 0.4 <= sum(x for x, _ in polygon) / len(polygon) <= 0.8]
+    body = gmsh_mesh(frame, shown)
+    body += [text(frame(0.6, 0)[0], 366, f"The mesh around the cylinder; {len(polygons)} P2-P1 triangles in all", 13)]
+    body += [text(frame(0.6, 0)[0], 384, "channel_cylinder_triang_quadratic.msh", 12, "#666")]
+    return svg(480, 400, body, "Cylinder in a channel: part of the mesh channel_cylinder_triang_quadratic.msh")
 
 
 # ── Front propagation ───────────────────────────────────────────────────────
@@ -384,6 +491,62 @@ def uniform_load():
     return svg(600, 410, body, "Beams under a uniform load q: simply supported and cantilever, four cubic Hermite elements")
 
 
+def beam_bar(y):
+    return f'<rect x="100" y="{y - 5}" width="400" height="10" fill="{AREA}" stroke="#000" stroke-width="2"/>'
+
+
+def pin(x, y):
+    return f'<path d="M{x},{y + 7} l-11,18 h22 z" fill="none" stroke="#000" stroke-width="2"/>'
+
+
+def load_arrow(x, y, length):
+    return f'<line x1="{x}" y1="{fmt(y - 13 - length)}" x2="{x}" y2="{y - 13}" stroke="{STRUCTURE}" stroke-width="2" marker-end="url(#arrow-structure)"/>'
+
+
+def spring(x, y, height, coils=6, amplitude=8):
+    """A vertical spring from (x, y) down to the ground, drawn as a zigzag."""
+    points = [(x, y), (x, y + 5)]
+    points += [(x + (amplitude if k % 2 else -amplitude), y + 5 + (k + 0.5) * (height - 10) / coils) for k in range(coils)]
+    points += [(x, y + height - 5), (x, y + height)]
+    path = " ".join(f"{fmt(a)},{fmt(b)}" for a, b in points)
+    ground = f'<line x1="{x - 12}" y1="{y + height}" x2="{x + 12}" y2="{y + height}" stroke="#000" stroke-width="2"/>'
+    return f'<polyline points="{path}" fill="none" stroke="{GOLD}" stroke-width="2" stroke-linejoin="round"/>{ground}'
+
+
+def two_stiffnesses():
+    y = 100
+    power = lambda mantissa, exponent: f'{mantissa} × 10<tspan dy="-6" font-size="11">{exponent}</tspan>'
+    body = [f'<rect x="100" y="{y - 8}" width="200" height="16" fill="{AREA}" stroke="#000" stroke-width="2"/>']
+    body += [f'<rect x="300" y="{y - 4}" width="200" height="8" fill="{AREA}" stroke="#000" stroke-width="2"/>']
+    body += [f'<line x1="100" y1="{y - 40}" x2="100" y2="{y + 40}" stroke="#000" stroke-width="4"/>', '<g stroke="#000" stroke-width="1">']
+    body += [f'  <line x1="100" y1="{y - 36 + 14 * k}" x2="88" y2="{y - 24 + 14 * k}"/>' for k in range(5)]
+    body += ["</g>", dot(300, y), load_arrow(500, y, 50), text(512, y - 45, f"{italic('P')} = −1000", anchor="start")]
+    body += [text(200, y - 22, f"{italic('EI')} = {power(2, 5)}"), text(400, y - 22, f"{italic('EI')} = {power(5, 4)}")]
+    body += dimension(100, y + 50, 300, y + 50, "2", offset_y=20) + dimension(300, y + 50, 500, y + 50, "2", offset_y=20)
+    return svg(620, 190, body, "Cantilever with two bending stiffnesses and a tip load")
+
+
+def elastic_foundation():
+    y = 115
+    body = [beam_bar(y), pin(100, y), pin(500, y)]
+    body += [spring(150 + 50 * k, y + 5, 40) for k in range(7)]
+    body += [load_arrow(100 + 50 * k, y, 45 * math.sin(math.pi * k / 8)) for k in range(1, 8)]
+    body += [text(300, y - 72, f"{italic('q')} = −100 sin(π{italic('x')}/{italic('L')})")]
+    body += [text(524, y + 32, f"{italic('k')} = 1000", anchor="start")]
+    body += dimension(100, y + 70, 500, y + 70, f"{italic('L')} = 10", offset_y=20)
+    return svg(620, 220, body, "Simply supported beam on an elastic foundation under a sine load")
+
+
+def spring_support():
+    y = 90
+    body = [beam_bar(y), pin(100, y), spring(500, y + 5, 45), load_arrow(300, y, 45)]
+    body += [dot(100, y), dot(300, y), dot(500, y)]
+    body += [text(312, y - 45, f"{italic('P')} = −1000", anchor="start"), text(100, y + 44, "Pinned")]
+    body += [text(516, y + 32, f"{italic('k')} = 2000", anchor="start")]
+    body += dimension(100, y + 70, 500, y + 70, f"{italic('L')} = 4", offset_y=20)
+    return svg(620, 195, body, "Beam on a pin and a spring with a force at midspan")
+
+
 # ── General-form PDE ────────────────────────────────────────────────────────
 
 
@@ -396,6 +559,17 @@ def advection_diffusion():
     body += [text(300, y - 20, f"{italic('u″')} − Pe {italic('u′')} = 0")]
     body += dimension(x0, y + 35, x1, y + 35, "1", offset_y=20)
     return svg(600, 150, body, "Advection-diffusion: 1D domain [0, 1] with u fixed at both ends")
+
+
+def general_form_manufactured():
+    x0, x1, y = 100, 500, 80
+    body = [f'<line x1="{x0}" y1="{y}" x2="{x1}" y2="{y}" stroke="#000" stroke-width="2"/>']
+    body += [end_dot(x0, y, "#000"), end_dot(x1, y, "#000")]
+    body += [text(x0, y - 38, f"{italic('u')} = 0"), text(x0, y - 20, bname("left"), 12, "#666")]
+    body += [text(x1, y - 38, f"{italic('u')} = 1 + sin 2"), text(x1, y - 20, bname("right"), 12, "#666")]
+    body += [text(300, y - 20, f"({italic('A')}{italic('u′')})′ + {italic('B')}{italic('u′')} + {italic('C')}{italic('u')} = {italic('D')}")]
+    body += dimension(x0, y + 35, x1, y + 35, "1", offset_y=20)
+    return svg(600, 150, body, "Manufactured solution of the general-form PDE: 1D domain [0, 1] with u fixed at both ends")
 
 
 FIGURES = {
@@ -413,6 +587,16 @@ FIGURES = {
     "cantilever-geometry.svg": cantilever,
     "uniform-load-geometry.svg": uniform_load,
     "advection-diffusion-geometry.svg": advection_diffusion,
+    "lshape-source-geometry.svg": lshape_source,
+    "heat-manufactured-geometry.svg": heat_manufactured,
+    "poiseuille-geometry.svg": poiseuille,
+    "varying-viscosity-geometry.svg": varying_viscosity,
+    "channel-cylinder-geometry.svg": channel_cylinder,
+    "channel-cylinder-mesh.svg": channel_cylinder_mesh,
+    "two-stiffnesses-geometry.svg": two_stiffnesses,
+    "elastic-foundation-geometry.svg": elastic_foundation,
+    "spring-support-geometry.svg": spring_support,
+    "general-form-manufactured-geometry.svg": general_form_manufactured,
 }
 
 if __name__ == "__main__":

@@ -37,9 +37,39 @@ remaining deviations are round-off. The table gives the largest deviation from t
 The test requires every nodal value to match within `1e-10`:
 [`creepingFlow2DCouette`](https://github.com/FEAScript/FEAScript-core/tree/main/tests/verification/analytical/creepingFlow2DCouette).
 
+## Poiseuille flow
+
+A channel of length $L = 3$ and height $H = 0.5$, $\mu = 2$, with a uniform velocity of 1 at the inlet, fixed walls and a
+stress-free outlet.
+
+![Poiseuille flow channel with a uniform inlet, fixed walls and a stress-free outlet](/assets/verification/poiseuille-geometry.svg)
+
+Away from the inlet the exact solution is
+
+$$
+u = \frac{6 Q \, y (H - y)}{H^3}, \qquad v = 0, \qquad p = \frac{12 \mu Q (L - x)}{H^3},
+$$
+
+where $Q$ is the flow rate per unit depth, computed from the velocities prescribed at the inlet nodes. The disturbance of
+the uniform inlet falls as $e^{-7.5 x / H}$, so the nodes from $x = 4H$ on are compared. The table gives the largest
+deviation there, relative to the mean velocity and to the pressure at the inlet.
+
+| Elements        | Mesh          | $u$     | $v$     | $p$     |
+| --------------- | ------------- | ------- | ------- | ------- |
+| Q2-Q1 quads     | 48 × 8        | 1.6e-13 | 1.8e-13 | 1.7e-14 |
+| P2-P1 triangles | 384 triangles | 1.6e-13 | 2.5e-13 | 1.8e-14 |
+
+The elements reproduce Poiseuille flow exactly; the deviations are what is left of the inlet disturbance. The test
+requires every value to match within `1e-10`:
+[`creepingFlow2DPoiseuille`](https://github.com/FEAScript/FEAScript-core/tree/main/tests/verification/analytical/creepingFlow2DPoiseuille).
+
 ## Varying viscosity
 
-The unit square with $\mu = 1 + x$. The stagnation flow
+The unit square with $\mu = 1 + x$ and the exact velocity on the whole boundary.
+
+![Unit square with the viscosity 1 + x and the exact velocity on every side](/assets/verification/varying-viscosity-geometry.svg)
+
+The stagnation flow
 
 $$
 u = x, \qquad v = -y, \qquad p = 2x
@@ -62,6 +92,10 @@ A channel 2 m long and 0.4 m high, with a cylinder of radius 0.05 m at (0.6, 0.2
 1 m/s at the inlet and zero on the walls and the cylinder, and the outlet is stress-free. At the inlet corners, where
 the velocity jumps, the nodes take the zero velocity of the walls. The mesh, made with Gmsh, has 2331 P2-P1 triangles
 with curved edges on the cylinder.
+
+![Channel with a cylinder, a uniform inlet, no-slip walls and a stress-free outlet](/assets/verification/channel-cylinder-geometry.svg)
+
+![Mesh of P2-P1 triangles around the cylinder](/assets/verification/channel-cylinder-mesh.svg)
 
 The quantity compared is the drag, the force of the fluid on the cylinder per unit depth. There is no closed-form
 solution, so the reference comes from [scikit-fem](https://github.com/kinnala/scikit-fem) 10.0.2, on the same mesh and

@@ -6,7 +6,7 @@ sidebar_position: 3
 
 <img className="physics-logo" src="/assets/physics/general-form-pde.svg" alt="" />
 
-Verification of [`generalFormPDE`](../models/general-form-pde) against a closed-form solution. All results are from
+Verification of [`generalFormPDE`](../models/general-form-pde) against closed-form solutions. All results are from
 FEAScript-core 0.5.0.
 
 ## Advection–diffusion
@@ -47,3 +47,29 @@ $\mathrm{Pe} = 5$ on 32 linear elements. The largest difference is 2.2e-16 (tole
 
 Test:
 [`advectionDiffusion1DGeneralForm`](https://github.com/FEAScript/FEAScript-core/tree/main/tests/verification/analytical/advectionDiffusion1DGeneralForm).
+
+## Manufactured solution
+
+All four coefficients vary with $x$ on $0 \le x \le 1$:
+
+$$
+\frac{d}{dx}\left( A \frac{du}{dx} \right) + B \frac{du}{dx} + C u = D, \qquad
+A = 1 + x, \quad B = x, \quad C = -(1 + x^2).
+$$
+
+The source $D$ is chosen so that $u(x) = \sin(2x) + x^3$ is the exact solution, and both ends have the `constantValue`
+condition with its values.
+
+![General-form PDE on a line of length 1, with u = 0 at the left end and u = 1 + sin 2 at the right end](/assets/verification/general-form-manufactured-geometry.svg)
+
+The table gives the largest deviation from the exact solution over all nodes, and the order of convergence between the
+last two meshes. In 1D the nodal values of quadratic elements converge at fourth order, faster than the solution
+between the nodes. The linear systems are solved with `lusolve`.
+
+| Elements  | 8 elements | 16 elements | 32 elements | 64 elements | Order | Expected |
+| --------- | ---------- | ----------- | ----------- | ----------- | ----- | -------- |
+| Linear    | 7.0e-5     | 1.7e-5      | 4.3e-6      | 1.1e-6      | 2.00  | 2        |
+| Quadratic | 4.0e-6     | 2.6e-7      | 1.6e-8      | 1.0e-9      | 3.99  | 4        |
+
+The test requires every order to be within 0.2 of the expected one:
+[`generalFormPDE1DManufactured`](https://github.com/FEAScript/FEAScript-core/tree/main/tests/verification/analytical/generalFormPDE1DManufactured).

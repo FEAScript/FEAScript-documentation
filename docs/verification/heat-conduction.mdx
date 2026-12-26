@@ -7,8 +7,9 @@ sidebar_position: 2
 <img className="physics-logo" src="/assets/physics/heat-transfer.svg" alt="" />
 
 Verification of [`heatConduction`](../models/heat-conduction) against published benchmarks and closed-form
-solutions, and against another finite element library. The results are from FEAScript-core 0.4.0, except the
-L-shaped domain with a heat source, the manufactured solution and NAFEMS T4 on triangles, added with 0.5.0. All are solved with `lusolve`.
+solutions, and against another finite element library. The results are from FEAScript-core 0.4.0, except NAFEMS T4 on
+triangles, the L-shaped domain with a heat source and the manufactured solution, which are from 0.5.0. All are solved
+with `lusolve`.
 
 The benchmark tests run on one mesh each. The convergence studies below were run for these pages with the same
 setups on a sequence of structured meshes, refined by a factor of 2 each time.
@@ -139,7 +140,11 @@ project, SFM or AFNOR.
 ## Heat source in an L-shaped domain
 
 The domain and the meshes of [TPLP01](#code_aster-tplp01), with $k = 1$ W/(m·K), a uniform source
-$Q = 1000$ W/m³ and 0 °C on the whole boundary. This problem has no closed-form solution, so the reference comes from
+$Q = 1000$ W/m³ and 0 °C on the whole boundary.
+
+![L-shaped domain with a uniform heat source, 0 °C on the whole boundary, and the point (0.2, 0.6)](/assets/verification/lshape-source-geometry.svg)
+
+This problem has no closed-form solution, so the reference comes from
 [scikit-fem](https://github.com/kinnala/scikit-fem) 10.0.2: quadratic triangles on uniform grids of up to 98,304
 elements, extrapolated from the last three grids (Richardson extrapolation).
 
@@ -154,7 +159,15 @@ The largest deviation is 0.033 %. The test checks both quantities with a relativ
 ## Manufactured solution
 
 The unit square with $k = 1 + x$ and $T = 0$ on the boundary. The heat source is chosen so that
-$T = \sin(\pi x) \sin(\pi y)$ is the exact solution. The table gives the error in the L2 norm on meshes with 8, 16 and 32
+$T = \sin(\pi x) \sin(\pi y)$ is the exact solution:
+
+$$
+Q = 2 \pi^2 (1 + x) \sin(\pi x) \sin(\pi y) - \pi \cos(\pi x) \sin(\pi y).
+$$
+
+![Unit square with T = 0 on every side](/assets/verification/heat-manufactured-geometry.svg)
+
+The table gives the error in the L2 norm on meshes with 8, 16 and 32
 elements along a side, and the order of convergence between the last two.
 
 | Elements            | 8      | 16     | 32     | Order | Expected |
