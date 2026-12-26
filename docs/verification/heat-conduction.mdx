@@ -8,7 +8,7 @@ sidebar_position: 2
 
 Verification of [`heatConduction`](../models/heat-conduction) against published benchmarks and closed-form
 solutions, and against another finite element library. The results are from FEAScript-core 0.4.0, except the
-L-shaped domain with a heat source, added with 0.5.0. All are solved with `lusolve`.
+L-shaped domain with a heat source, the manufactured solution and NAFEMS T4 on triangles, added with 0.5.0. All are solved with `lusolve`.
 
 The benchmark tests run on one mesh each. The convergence studies below were run for these pages with the same
 setups on a sequence of structured meshes, refined by a factor of 2 each time.
@@ -39,7 +39,9 @@ converge at second order on the finer meshes, quadratic elements at fourth order
 
 ![NAFEMS T4: error at point E against element size, for linear and quadratic elements, logarithmic axes](/assets/verification/nafems-t4-convergence.svg)
 
-The test checks the 12 × 20 quadratic mesh against 18.3 °C with a tolerance of 0.1 °C:
+On 871 quadratic triangles of 0.05 m the result is 18.2655 °C.
+
+The test checks the 12 × 20 quadratic mesh and the triangles against 18.3 °C with a tolerance of 0.1 °C:
 [`heatConduction2DNafemsT4`](https://github.com/FEAScript/FEAScript-core/tree/main/tests/verification/benchmark/heatConduction2DNafemsT4).
 This is an independent reproduction of the T4 problem and is not sponsored, endorsed, or affiliated with NAFEMS.
 
@@ -148,6 +150,22 @@ elements, extrapolated from the last three grids (Richardson extrapolation).
 
 The largest deviation is 0.033 %. The test checks both quantities with a relative tolerance of `1e-3`:
 [`heatConduction2DLShapeSource`](https://github.com/FEAScript/FEAScript-core/tree/main/tests/verification/benchmark/heatConduction2DLShapeSource).
+
+## Manufactured solution
+
+The unit square with $k = 1 + x$ and $T = 0$ on the boundary. The heat source is chosen so that
+$T = \sin(\pi x) \sin(\pi y)$ is the exact solution. The table gives the error in the L2 norm on meshes with 8, 16 and 32
+elements along a side, and the order of convergence between the last two.
+
+| Elements            | 8      | 16     | 32     | Order | Expected |
+| ------------------- | ------ | ------ | ------ | ----- | -------- |
+| Linear quads        | 7.5e-3 | 1.9e-3 | 4.7e-4 | 2.00  | 2        |
+| Quadratic quads     | 2.5e-4 | 3.1e-5 | 3.8e-6 | 3.00  | 3        |
+| Linear triangles    | 7.1e-3 | 1.8e-3 | 4.6e-4 | 1.99  | 2        |
+| Quadratic triangles | 1.7e-4 | 2.2e-5 | 2.7e-6 | 2.99  | 3        |
+
+The test requires every order to be within 0.2 of the expected one:
+[`heatConduction2DManufactured`](https://github.com/FEAScript/FEAScript-core/tree/main/tests/verification/analytical/heatConduction2DManufactured).
 
 ## Spatially varying coefficients
 

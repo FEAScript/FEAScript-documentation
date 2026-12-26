@@ -13,14 +13,15 @@ with Taylor–Hood mixed elements.
 
 $$
 \begin{aligned}
--\mu \, \nabla^2 \bar{u} + \nabla p &= 0 && \text{(momentum)}, \\
+-\nabla \cdot \left( \mu \left( \nabla \bar{u} + \nabla \bar{u}^T \right) \right) + \nabla p &= 0 && \text{(momentum)}, \\
 \nabla \cdot \bar{u} &= 0 && \text{(continuity)},
 \end{aligned}
 \qquad \text{in} \quad D,
 $$
 
 where $\bar{u} = (u, v)$ is the velocity, $p$ the pressure and $\mu$ the dynamic viscosity. Inertia and body
-forces are neglected, which is valid when the Reynolds number is much smaller than one.
+forces are neglected, which is valid when the Reynolds number is much smaller than one. For a constant viscosity the
+viscous term simplifies to $-\mu \, \nabla^2 \bar{u}$, since $\nabla \cdot \bar{u} = 0$.
 
 :::note
 With velocity boundary conditions only, a constant viscosity does not change the velocity field: the pressure
@@ -45,7 +46,7 @@ or a quadratic Gmsh mesh with quadrilaterals or triangles.
 
 ## Weak form
 
-With $\phi^i$ the quadratic (velocity) and $\psi^k$ the linear (pressure) basis functions, the Galerkin residuals
+For a constant viscosity, with $\phi^i$ the quadratic (velocity) and $\psi^k$ the linear (pressure) basis functions, the Galerkin residuals
 are
 
 $$
@@ -59,6 +60,22 @@ $$
 Integration by parts leaves the boundary term
 $\oint_{\partial D} \phi^i \left( \mu \, \partial \bar{u} / \partial n - p \, \bar{n} \right) dt$, which is zero on
 stress-free boundaries. The model is linear, so the system is solved once.
+
+When the viscosity varies over the mesh, the viscous terms become
+
+$$
+\int_{D} \mu \, \nabla \phi^i \cdot \left( \nabla u + \frac{\partial \bar{u}}{\partial x} \right) dS, \qquad
+\int_{D} \mu \, \nabla \phi^i \cdot \left( \nabla v + \frac{\partial \bar{u}}{\partial y} \right) dS,
+$$
+
+and the boundary term is the traction,
+$\oint_{\partial D} \phi^i \left( \mu \left( \nabla \bar{u} + \nabla \bar{u}^T \right) \cdot \bar{n} - p \, \bar{n} \right) dt$.
+
+:::note
+A stress-free boundary therefore means $\mu \, \partial \bar{u} / \partial n - p \, \bar{n} = 0$ for a constant viscosity and
+zero traction for a varying one. The first lets a developed channel flow leave undisturbed; with the second the flow
+spreads a little at the outlet. Place the outlet away from the region of interest.
+:::
 
 ### Pressure level
 

@@ -6,8 +6,8 @@ sidebar_position: 4
 
 <img className="physics-logo" src="/assets/physics/creeping-flow.svg" alt="" />
 
-Verification of [`creepingFlow`](../models/creeping-flow) against a closed-form solution and against another finite
-element library. The results are from FEAScript-core 0.4.0 for Couette flow and 0.5.0 for the cylinder, solved with
+Verification of [`creepingFlow`](../models/creeping-flow) against closed-form solutions and against another finite
+element library. The results are from FEAScript-core 0.4.0 for Couette flow and 0.5.0 for the other cases, solved with
 `lusolve`.
 
 ## Couette flow
@@ -37,6 +37,25 @@ remaining deviations are round-off. The table gives the largest deviation from t
 The test requires every nodal value to match within `1e-10`:
 [`creepingFlow2DCouette`](https://github.com/FEAScript/FEAScript-core/tree/main/tests/verification/analytical/creepingFlow2DCouette).
 
+## Varying viscosity
+
+The unit square with $\mu = 1 + x$. The stagnation flow
+
+$$
+u = x, \qquad v = -y, \qquad p = 2x
+$$
+
+is an exact solution, in which the part of $\nabla \bar{u}^T$ in the viscous term gives half of the pressure gradient. The
+elements reproduce it exactly. The table gives the largest deviation over all nodes.
+
+| Elements        | Mesh         | $\max \lvert u - x \rvert$ | $\max \lvert v + y \rvert$ | $\max \lvert p - 2x \rvert$ |
+| --------------- | ------------ | -------------------------- | -------------------------- | --------------------------- |
+| Q2-Q1 quads     | 4 × 4        | 1.0e-15                    | 9.3e-16                    | 1.9e-13                     |
+| P2-P1 triangles | 64 triangles | 1.6e-15                    | 8.9e-16                    | 8.0e-14                     |
+
+The test requires every nodal value to match within `1e-10`:
+[`creepingFlow2DVaryingViscosity`](https://github.com/FEAScript/FEAScript-core/tree/main/tests/verification/analytical/creepingFlow2DVaryingViscosity).
+
 ## Cylinder in a channel
 
 A channel 2 m long and 0.4 m high, with a cylinder of radius 0.05 m at (0.6, 0.2) and $\mu = 1$ Pa·s. The velocity is
@@ -55,5 +74,7 @@ extrapolated from this mesh and two finer ones (Richardson extrapolation).
 
 On the same mesh the two programs agree to all the digits given. The deviation of 0.44 % from the extrapolated value
 is the error of the mesh; it falls slowly, with order about 1, because of the velocity jump at the inlet corners.
+
+With a viscosity of $1 + x$ Pa·s the drag on the same mesh is 50.8790987936 N/m in both programs.
 
 The test: [`creepingFlow2DCylinder`](https://github.com/FEAScript/FEAScript-core/tree/main/tests/verification/benchmark/creepingFlow2DCylinder).
